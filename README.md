@@ -1,21 +1,19 @@
-# Hoja de personaje D&D 3.5 (versión independiente)
+# Hoja de personaje D&D 3.5
 
-Versión de la hoja que no depende de Claude: se publica en GitHub Pages, se instala
-como app en PC y Android, funciona sin conexión y guarda los personajes en cada dispositivo.
+Hoja de personaje interactiva para D&D 3.5. Se abre en el navegador, se instala como app
+en PC y Android, funciona sin conexión y guarda los personajes en cada dispositivo.
 
-## Estructura
-- `build.py` — genera `site/` a partir de `../hoja-dnd/index.html` (la versión de Claude).
-- `static/` — manifest e íconos.
-- `sw.template.js` — service worker (la versión se pone sola en cada build).
-- `site/` — lo que se publica (es la raíz del repositorio de GitHub Pages).
+**Abrir:** https://flack6481.github.io/hoja-dnd35/
 
-## Llevar mejoras de la hoja a esta versión
-```
-python3 build.py
-```
-y subir el contenido de `site/` al repositorio. Si un parche ya no encuentra su ancla
-(porque la hoja cambió mucho), el script se detiene y dice cuál ajustar.
+## Instalar como app
+- **PC (Chrome o Edge):** abre el link y usa el ícono de instalar en la barra de direcciones.
+- **Android (Chrome):** abre el link, menú ⋮ → «Agregar a pantalla principal» o «Instalar app».
 
-## Datos de los usuarios
-Cada persona guarda en su navegador (localStorage, clave `dnd35-hoja-v1`).
-En «Chars → Copia de seguridad» pueden descargar/abrir archivos `.json`.
+## Respaldar o pasar personajes
+En **Chars → Copia de seguridad**: «Descargar todos (.json)» y luego «Abrir archivo .json…»
+en el otro dispositivo.
+
+## Para mantenerlo
+- `index.html`, `manifest.webmanifest`, `sw.js`, `icons/` — el sitio publicado.
+- `tools/build.py` — genera el sitio a partir de la hoja original (versión de Claude):
+  `python3 tools/build.py ruta/a/hoja/index.html` y copiar el resultado de `tools/site/` a la raíz.

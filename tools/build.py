@@ -14,7 +14,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 SRC = Path(sys.argv[1]) if len(sys.argv) > 1 else HERE.parent / "hoja-dnd" / "index.html"
-OUT = HERE / "site"
+OUT = HERE / "site"  # luego se copia a la raíz del repo
 
 html = SRC.read_text(encoding="utf-8")
 
