@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0c0a11">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<title>Hoja de personaje D&amp;D 3.5</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=IM+Fell+English+SC&family=IM+Fell+English:ital@0;1&family=Alegreya:ital,wght@0,400;0,700;1,400&family=Alegreya+SC:wght@600;800&family=Alegreya+Sans+SC:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0c0a11;--p:#120e19;--p2:#1a1424;--ink:#efe6d2;--mut:#ab9f8a;--line:rgba(205,170,110,.24);--line2:rgba(205,170,110,.45);--acc:#c9a0ff;--acc2:#7c3aed;--gold:#d8b46a;
+--race:#f0b85a;--class:#bb90ff;--dm:#ff70ae;--extra:#45d0c0;--temp:#ff7a7a;--abil:#8fb4ff;--misc:#b3aa98;--ok:#6ee7a0;
+--lb:linear-gradient(180deg,#2c1f42,#1a1229);--lbt:#f6ecd6;--box:rgba(255,255,255,.07);--boxb:rgba(216,180,106,.45);--cbox:rgba(0,0,0,.28);--tbox:linear-gradient(180deg,#2d1d4a,#1a1030);--tboxt:#fff;
+--nav:rgba(12,9,18,.94);--btn:rgba(76,29,149,.38);--btnb:rgba(160,110,240,.6);--btnt:#e6d6ff;--th:#2a0f2a;--tht:#f4dfff;--glow:rgba(124,58,237,.35);
+--tex:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.5 0 0 0 0 0.4 0 0 0 0 0.3 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+--glowbg:radial-gradient(1100px 420px at 30% -140px,rgba(124,58,237,.3),transparent 70%)}
+:root[data-skin=light]{color-scheme:light;--bg:#e8d9b5;--p:#f5ebd3;--p2:#f8f0dc;--ink:#2b1d10;--mut:#6d5a40;--line:rgba(92,60,28,.3);--line2:rgba(92,60,28,.6);--acc:#7d1f2c;--acc2:#5b2a86;--gold:#8a6420;
+--race:#9a5a00;--class:#5b2a86;--dm:#b0245e;--extra:#0d7466;--temp:#b42318;--abil:#2b5aa8;--misc:#5e5240;--ok:#1d7a45;
+--lb:linear-gradient(180deg,#2a1d12,#140d07);--lbt:#f7eed8;--box:#fffbf1;--boxb:#4a3520;--cbox:#e9dcbc;--tbox:linear-gradient(180deg,#3a2414,#1f130a);--tboxt:#f9efd6;
+--nav:#22160c;--btn:#7d1f2c;--btnb:#4d0f19;--btnt:#fbf1dc;--th:#3a2414;--tht:#f7ead0;--glow:rgba(125,31,44,.25);
+--tex:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.7' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.35 0 0 0 0 0.22 0 0 0 0 0.08 0 0 0 .16 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+--glowbg:radial-gradient(1200px 600px at 50% 0,rgba(255,248,225,.7),transparent 70%),radial-gradient(900px 700px at 100% 100%,rgba(120,70,20,.18),transparent 70%)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--tex),var(--glowbg),var(--bg);background-attachment:fixed;color:var(--ink);font:16px/1.5 Alegreya,Georgia,serif;overflow-x:clip;min-height:100vh;transition:background-color .4s,color .4s}
+a{color:var(--acc)}
+h1,h2,h3{font-family:'IM Fell English SC',Georgia,serif;font-weight:400;margin:0;line-height:1.1}
+button,input,select,textarea{font:inherit;color:inherit}
+input,select,textarea{background:var(--box);border:1px solid var(--line2);border-radius:6px;padding:7px 9px;font-size:16px;transition:border-color .18s,background .18s,box-shadow .18s;width:100%}
+input:hover,select:hover,textarea:hover{border-color:var(--acc)}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px var(--glow)}
+select option{background:var(--p);color:var(--ink)}
+textarea{min-height:120px;resize:vertical;line-height:1.5}
+label.f{display:grid;gap:3px;font:700 12px 'Alegreya Sans SC',sans-serif;letter-spacing:.05em;color:var(--mut)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:6px 14px;border-radius:7px;border:1px solid var(--btnb);background:var(--btn);color:var(--btnt);cursor:pointer;font:600 15px 'Alegreya SC',serif;letter-spacing:.03em;transition:all .2s cubic-bezier(.4,0,.2,1);white-space:nowrap;text-decoration:none}
+.btn:hover{box-shadow:0 0 18px var(--glow),0 0 0 1px var(--gold) inset;transform:translateY(-1px)}
+.btn:focus-visible,.ic:focus-visible,nav a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.btn.g{background:transparent;border-color:var(--line2);color:var(--mut)}
+.btn.g:hover{color:var(--ink);border-color:var(--acc)}
+.btn.on{background:var(--glow);border-color:var(--acc);color:var(--ink)}
+.btn.red{border-color:rgba(180,35,24,.6);background:rgba(180,35,24,.14);color:var(--temp)}
+.btn.sm{min-height:32px;padding:3px 10px;font-size:14px}
+.btn.lu{background:linear-gradient(135deg,#5b1530,#6d28d9);border:1px solid var(--gold);color:#fff5dc;font:400 17px 'IM Fell English SC',serif;letter-spacing:.06em;box-shadow:0 0 20px rgba(150,60,200,.4),inset 0 0 0 2px rgba(0,0,0,.25)}
+.btn.lu:hover{box-shadow:0 0 34px rgba(200,120,255,.6),inset 0 0 0 1px var(--gold);transform:translateY(-2px)}
+.ic{width:34px;height:34px;border-radius:7px;border:1px solid var(--line2);background:transparent;color:var(--mut);cursor:pointer;display:inline-grid;place-items:center;font-size:17px;line-height:1;flex:none;transition:all .15s}
+.ic:hover{color:var(--ink);border-color:var(--acc);background:var(--glow)}
+#mode{position:fixed;top:12px;right:14px;z-index:25;width:42px;height:42px;border-radius:50%;background:var(--p2);border:1px solid var(--line2);box-shadow:0 2px 10px rgba(0,0,0,.25)}
+nav{position:fixed;inset:0 auto 0 0;width:74px;background:var(--tex),var(--nav);border-right:2px solid var(--gold);display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 0;z-index:20}
+nav .logo{width:46px;height:46px;margin-bottom:12px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle,#7c3aed,#3b0f6e);border:1px solid var(--gold);box-shadow:0 0 22px rgba(124,58,237,.5)}
+nav a{width:58px;min-height:54px;border-radius:10px;display:grid;place-items:center;align-content:center;gap:2px;color:#b9a988;text-decoration:none;font:700 11px 'Alegreya Sans SC',sans-serif;letter-spacing:.04em;transition:all .2s;position:relative}
+nav a svg{width:22px;height:22px}
+nav a:hover{color:#f3e3bd;background:rgba(216,180,106,.12)}
+nav a.act{color:#fff3d6;background:rgba(124,58,237,.3);box-shadow:inset 0 0 0 1px rgba(216,180,106,.6),0 0 18px rgba(124,58,237,.35)}
+nav a.act::before{content:"";position:absolute;left:-8px;top:12px;bottom:12px;width:3px;border-radius:3px;background:var(--gold);box-shadow:0 0 10px var(--gold)}
+nav .st{margin-top:auto;font-size:11px;color:#b9a988;text-align:center;padding:0 4px}
+main{margin-left:74px;padding:20px clamp(14px,2.4vw,30px) 60px;max-width:1500px}
+.hero{display:grid;grid-template-columns:auto minmax(0,1fr);gap:22px;align-items:start;padding:4px 50px 18px 0;margin-bottom:18px;border-bottom:2px solid var(--line2);position:relative}
+.hero::after{content:"❦";position:absolute;left:50%;bottom:-14px;transform:translateX(-50%);background:var(--bg);padding:0 10px;color:var(--gold);font-size:18px;line-height:1}
+.pw{display:grid;gap:6px;justify-items:center}
+.por{position:relative;width:170px;height:220px;border-radius:12px;overflow:hidden;cursor:pointer;border:3px double var(--gold);box-shadow:0 0 0 4px var(--p),0 0 0 5px var(--line2),0 0 30px var(--glow);background:linear-gradient(160deg,#2a1a44,#0e0a16);display:grid;place-items:center;transition:transform .25s,box-shadow .25s;flex:none;color:var(--acc)}
+.por:hover{transform:translateY(-2px);box-shadow:0 0 0 4px var(--p),0 0 0 5px var(--gold),0 0 40px var(--glow)}
+.por img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:object-position .15s,transform .15s}
+.por span{position:absolute;inset:auto 0 0;font-size:13px;text-align:center;padding:5px;background:rgba(0,0,0,.65);color:#fff;opacity:0;transition:opacity .15s}
+.por:hover span{opacity:1}
+.por input{position:absolute;opacity:0;width:1px;height:1px}
+.adj{display:grid;gap:4px;width:170px;font-size:12px;color:var(--mut)}
+.adj input{padding:0;accent-color:var(--acc);border:0;background:none;box-shadow:none}
+.nmr{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.nm{flex:1 1 320px;font:700 clamp(30px,3.8vw,48px)/1.15 'Cinzel Decorative',Georgia,serif;border:0;background:transparent;padding:0;color:var(--ink);border-bottom:1px dashed transparent;border-radius:0;text-shadow:0 0 22px var(--glow)}
+.nm:hover{border-bottom-color:var(--line2)}
+.nm:focus{background:transparent;border-bottom-color:var(--acc);box-shadow:none}
+.nm::placeholder{color:var(--mut);opacity:.6}
+.clr{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 12px}
+.clv{display:inline-flex;align-items:baseline;gap:8px;padding:5px 12px;border-radius:8px;border:1px solid color-mix(in srgb,var(--c) 55%,transparent);background:color-mix(in srgb,var(--c) 12%,transparent);--c:var(--class)}
+.clv b{font:400 18px 'IM Fell English SC',serif;color:var(--ink)}
+.clv span{font:800 20px 'Alegreya SC',serif;color:var(--c)}
+.bio{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px 12px}
+.bio input,.bio select{border-width:0 0 1px;border-radius:0;background:transparent;padding:3px 2px;font-size:16px}
+.bio input:focus,.bio select:focus{box-shadow:none;background:var(--glow)}
+.bio label.f{font-size:11px}
+.sample{font-size:14px;color:var(--mut);margin-top:8px;font-style:italic}
+.grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:18px}
+.card{grid-column:span 6;background:var(--tex),linear-gradient(180deg,var(--p2),var(--p));border:1px solid var(--line2);border-radius:10px;padding:16px;box-shadow:inset 0 0 0 3px var(--p),inset 0 0 0 4px var(--line),0 4px 18px rgba(0,0,0,.12);animation:in .4s ease both}
+.card>h2{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;justify-content:flex-start;margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid var(--line2);font-size:22px;color:var(--ink);letter-spacing:.02em}
+.card>h2::before{content:"✦";color:var(--gold);font-size:13px;margin-right:-2px}
+.card>h2 small{font:italic 14px Alegreya,serif;color:var(--mut);letter-spacing:0}
+.card>h2 .btn{margin-left:auto}
+.s4{grid-column:span 4}.s5{grid-column:span 5}.s7{grid-column:span 7}.s8{grid-column:span 8}.s12{grid-column:span 12}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes pop{0%{transform:scale(1)}35%{transform:scale(1.16);box-shadow:0 0 18px var(--acc)}100%{transform:scale(1)}}
+.pop{animation:pop .45s ease}
+.lbk{background:var(--lb);border:1px solid var(--gold);border-radius:5px;padding:5px 10px;display:grid;align-content:center;min-height:44px;box-shadow:inset 0 0 0 2px rgba(0,0,0,.25)}
+.lbk b{font:400 21px/1 'IM Fell English SC',serif;color:var(--lbt);letter-spacing:.04em}
+.lbk small{font:700 10px 'Alegreya Sans SC',sans-serif;letter-spacing:.08em;color:color-mix(in srgb,var(--lbt) 70%,transparent);margin-top:2px}
+.bx{--c:var(--line2);width:58px;height:42px;border-radius:5px;display:grid;place-items:center;text-align:center;font:800 19px 'Alegreya SC',serif;padding:0 2px;position:relative;border:1.5px solid var(--boxb);background:var(--box);transition:all .2s}
+input.bx{display:block}
+.bx.c{background:var(--cbox);border-color:var(--line2);color:var(--ink);cursor:help}
+.bx.t{width:66px;height:48px;font:800 24px 'Alegreya SC',serif;background:var(--tbox);border:1.5px solid var(--gold);color:var(--tboxt);box-shadow:0 0 14px var(--glow)}
+.bx.w{width:auto;min-width:90px;padding:0 10px}
+.bx[class*=k-]{border-color:var(--c);color:var(--c);box-shadow:0 0 10px color-mix(in srgb,var(--c) 30%,transparent)}
+.bx.t[class*=k-]{color:var(--tboxt)}
+.bdg{position:absolute;top:-8px;right:-8px;font:800 11px 'Alegreya Sans SC',sans-serif;padding:0 4px;border-radius:4px;background:var(--c);color:var(--p);pointer-events:none}
+.k-race{--c:var(--race)}.k-class{--c:var(--class)}.k-dm{--c:var(--dm)}.k-extra{--c:var(--extra)}.k-temp{--c:var(--temp)}.k-abil{--c:var(--abil)}.k-misc{--c:var(--misc)}.k-base{--c:var(--misc)}
+.eq{display:flex;flex-wrap:wrap;gap:4px;align-items:flex-start}
+.cell{display:grid;justify-items:center;gap:4px}
+.cell>small{font:700 10.5px/1.1 'Alegreya Sans SC',sans-serif;letter-spacing:.04em;color:var(--mut);text-align:center;max-width:74px}
+.op{line-height:42px;color:var(--mut);font-weight:700;width:10px;text-align:center}
+.srow{display:grid;grid-template-columns:150px minmax(0,1fr);gap:12px;align-items:start;padding:9px 0;border-bottom:1px dotted var(--line2)}
+.srow:last-child{border:0}
+.abt{display:grid;grid-template-columns:minmax(110px,1.3fr) repeat(4,minmax(58px,72px));gap:10px 12px;align-items:center;justify-content:start}
+.abt .hd{font:700 10.5px/1.1 'Alegreya Sans SC',sans-serif;letter-spacing:.04em;color:var(--mut);text-align:center}
+.abt .bx{width:100%}
+.abt .orig{grid-column:2/-1;margin-top:-6px;font-size:13px;color:var(--mut);font-style:italic}
+.chip{--c:var(--misc);display:inline-flex;align-items:center;gap:4px;font:600 13px 'Alegreya Sans SC',sans-serif;padding:1px 7px;border-radius:5px;border:1px solid color-mix(in srgb,var(--c) 55%,transparent);background:color-mix(in srgb,var(--c) 12%,transparent);color:var(--c);white-space:nowrap;line-height:1.5}
+.legend{display:flex;flex-wrap:wrap;gap:6px;font-size:14px;color:var(--mut);align-items:center}
+.small{font-size:14px;color:var(--mut)}
+.links{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px;margin-top:8px}
+.hpbar{height:9px;border-radius:9px;background:var(--cbox);border:1px solid var(--line);overflow:hidden;margin:12px 0 10px}
+.hpbar i{display:block;height:100%;background:linear-gradient(90deg,#8b1a2b,#d9465f);box-shadow:0 0 10px #d9465f;transition:width .4s ease}
+.qk{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.qk input{width:70px;height:36px;text-align:center}
+.sub2{display:flex;flex-wrap:wrap;gap:16px;margin-top:12px;align-items:flex-start}
+.wp{border:1px solid var(--line2);border-radius:8px;padding:12px;margin-bottom:12px;background:color-mix(in srgb,var(--p) 60%,transparent);transition:border-color .2s}
+.wp:hover{border-color:var(--acc)}
+.wg{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1.1fr) minmax(0,1fr) minmax(0,.9fr);gap:8px}
+.wg2{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr) minmax(0,2fr);gap:8px;margin-top:8px}
+.wf{display:grid;gap:3px}
+.wf>small{font:700 10.5px 'Alegreya Sans SC',sans-serif;letter-spacing:.05em;color:var(--mut)}
+.wf .bx{width:100%;height:40px}
+.wf input{height:40px}
+.wname{font:400 18px 'IM Fell English SC',serif}
+.wx{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin-top:10px;padding-top:10px;border-top:1px dashed var(--line2)}
+details summary{cursor:pointer;list-style:none}
+details summary::-webkit-details-marker{display:none}
+.tg{font-size:14px;color:var(--mut);margin-top:8px;display:inline-block;font-style:italic}
+.tg:hover{color:var(--ink)}
+.ft{border-left:2px solid var(--c);padding:6px 0 6px 10px;margin:6px 0;--c:var(--class);transition:background .2s}
+.ft:hover{background:color-mix(in srgb,var(--c) 6%,transparent)}
+.ft.dm{--c:var(--dm)}
+.ft summary{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.ft b{font:400 17px 'IM Fell English SC',serif;color:var(--ink)}
+.lv{font:700 11px 'Alegreya Sans SC',sans-serif;color:var(--c);border:1px solid color-mix(in srgb,var(--c) 50%,transparent);border-radius:4px;padding:0 5px}
+.ft p{margin:6px 0 2px;font:italic 16px/1.45 'IM Fell English',Georgia,serif;color:var(--ink);opacity:.9}
+.ft a{font-size:13px}
+.nx{margin-top:10px;padding:8px 10px;border-radius:8px;background:color-mix(in srgb,var(--dm) 7%,transparent);border:1px dashed color-mix(in srgb,var(--dm) 45%,transparent);font-size:14px}
+.warn{padding:8px 12px;border-radius:8px;border:1px solid color-mix(in srgb,var(--temp) 55%,transparent);background:color-mix(in srgb,var(--temp) 9%,transparent);font-size:14px;margin:6px 0}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+table.srd{font:16px/1.35 Alegreya,Georgia,serif}
+table.srd th{background:var(--th);color:var(--tht);font:700 13px 'Alegreya Sans SC',sans-serif;letter-spacing:.04em;text-align:left;padding:7px 8px;border-bottom:2px solid var(--gold);white-space:nowrap}
+table.srd td{padding:5px 8px;border-bottom:1px solid var(--line)}
+table.srd tr:nth-child(even) td{background:color-mix(in srgb,var(--ink) 4%,transparent)}
+table.srd tr.cur td{background:color-mix(in srgb,var(--acc) 18%,transparent);font-weight:700}
+table.srd tr.fut td{color:var(--mut)}
+.skt{min-width:760px}
+.skt td,.skt th{padding:5px 4px;border-bottom:1px solid var(--line);text-align:center;vertical-align:middle}
+.skt th{font:700 10.5px 'Alegreya Sans SC',sans-serif;color:var(--mut);letter-spacing:.04em}
+.skt td:nth-child(2),.skt th:nth-child(2){text-align:left}
+.skt .bx{width:54px;height:36px;font-size:17px;margin:auto}
+.skt .bx.t{width:58px;height:38px;font-size:20px}
+.skt tr.cs td:nth-child(2){font-weight:700}
+.skt tr:not(.cs) td:nth-child(2){color:var(--mut)}
+.skt .sbi{width:110px;padding:3px 6px;font-size:15px;display:inline-block}
+.chk{width:22px;height:22px;accent-color:var(--acc);cursor:pointer}
+.cl{border:1px solid var(--line2);border-radius:8px;padding:12px;margin-bottom:12px}
+.cl .h{display:grid;grid-template-columns:minmax(0,1fr) 90px auto;gap:10px;align-items:end}
+.ov{margin-top:10px;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.hint{font:italic 13px Alegreya,serif;color:var(--mut);letter-spacing:0}
+.hint.d{color:var(--dm)}
+.list{display:grid;gap:10px}
+.pc{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px;border:1px solid var(--line2);border-radius:10px;background:var(--p);transition:all .2s}
+.pc.cur{border-color:var(--acc);box-shadow:0 0 18px var(--glow)}
+.pc .por{width:64px;height:80px;border-radius:8px;border-width:2px;box-shadow:none}
+.empty{color:var(--mut);font-style:italic;font-size:15px}
+.note{font-size:14px;color:var(--mut);margin-top:8px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+.xr{display:grid;grid-template-columns:auto minmax(0,1.4fr) minmax(0,1.2fr) 70px minmax(0,1.4fr) auto;gap:8px;align-items:center;padding:6px 0;border-bottom:1px dotted var(--line2)}
+.ed{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:10px}
+.pgh{display:grid;gap:6px;padding:4px 50px 16px 0;margin-bottom:16px;border-bottom:2px solid var(--line2)}
+.pgh h1{font-size:clamp(30px,4vw,46px)}
+.tag{font:700 12px 'Alegreya Sans SC',sans-serif;letter-spacing:.12em;color:var(--gold)}
+#pop{position:fixed;z-index:40;background:var(--p2);border:1px solid var(--gold);border-radius:8px;padding:8px 10px;font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.35);display:none;max-width:260px}
+#pop.on{display:block;animation:in .15s ease}
+#pop div{display:flex;justify-content:space-between;gap:14px;padding:2px 0}
+#toast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%) translateY(20px);opacity:0;background:var(--p2);border:1px solid var(--gold);padding:8px 14px;border-radius:8px;transition:all .25s;pointer-events:none;z-index:60;font-size:15px}
+#toast.on{opacity:1;transform:translateX(-50%)}
+#lvl{position:fixed;inset:0;z-index:50;background:rgba(8,5,12,.8);backdrop-filter:blur(6px);display:none;overflow:auto;padding:24px 12px}
+#lvl.on{display:block;animation:fade .3s ease}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.lvm{max-width:840px;margin:0 auto;background:var(--tex),linear-gradient(180deg,var(--p2),var(--p));border:2px solid var(--gold);border-radius:14px;overflow:hidden;box-shadow:0 0 60px rgba(150,60,220,.4)}
+.burst{position:relative;text-align:center;padding:38px 16px 26px;overflow:hidden;background:radial-gradient(circle at 50% 60%,rgba(201,140,255,.38),transparent 60%),linear-gradient(180deg,#1b1028,#2a1640);color:#f6ecd6}
+.rays{position:absolute;inset:-60%;background:repeating-conic-gradient(from 0deg,rgba(232,190,120,.14) 0 8deg,transparent 8deg 20deg);animation:spin 18s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.lvT{position:relative;font:700 clamp(40px,8vw,68px)/1 'Cinzel Decorative',serif;letter-spacing:.04em;background:linear-gradient(180deg,#fff7dd,#e9c46a 55%,#b47b1e);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 18px rgba(233,196,106,.6));animation:lvin .8s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes lvin{from{transform:scale(.3);opacity:0}to{transform:none;opacity:1}}
+.lvN{position:relative;font:400 24px 'IM Fell English SC',serif;margin-top:8px;animation:in .5s .35s both}
+.lvN b{font:800 32px 'Alegreya SC',serif;color:#f0c96a}
+.burst .small{color:#d9c9a8}
+.spark{position:absolute;bottom:0;width:6px;height:6px;border-radius:50%;background:#fff1c9;box-shadow:0 0 10px #e9c46a,0 0 20px #a855f7;animation:rise 2.4s ease-out infinite;opacity:0}
+@keyframes rise{0%{transform:translateY(0) scale(.6);opacity:0}15%{opacity:1}100%{transform:translateY(-200px) scale(1.2);opacity:0}}
+.lvs{padding:16px 20px;border-top:1px solid var(--line2);animation:in .5s both}
+.lvs h3{font-size:21px;margin-bottom:10px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline}
+.lvs h3 small{font:italic 14px Alegreya,serif;color:var(--mut)}
+.gains{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
+.gn{border:1px solid var(--line2);border-radius:8px;padding:8px 10px;background:var(--p)}
+.gn small{display:block;font:700 11px 'Alegreya Sans SC',sans-serif;letter-spacing:.05em;color:var(--mut)}
+.gn span{font:800 21px 'Alegreya SC',serif}
+.gn.up{border-color:var(--ok);box-shadow:0 0 14px color-mix(in srgb,var(--ok) 25%,transparent)}
+.gn.up span b,.okc{color:var(--ok)}
+.hpr{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:4px 0}
+.hpr input{width:64px;text-align:center}
+.die{display:inline-block}
+.die.roll{animation:roll .5s ease}
+@keyframes roll{0%{transform:rotate(0)}100%{transform:rotate(720deg)}}
+.skl{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:6px}
+.skr{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:6px;align-items:center;padding:4px 8px;border-radius:6px;border:1px solid transparent;font-size:15px}
+.skr.on{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 8%,transparent)}
+.skr .ic{width:30px;height:30px}
+.rem{font:800 24px 'Alegreya SC',serif;color:var(--ok)}
+.rem.z{color:var(--mut)}
+.abp{display:flex;flex-wrap:wrap;gap:8px}
+.lvf{display:flex;justify-content:flex-end;gap:10px;padding:16px 20px;border-top:1px solid var(--line2);position:sticky;bottom:0;background:var(--p)}
+.noanim *{animation:none!important}
+@media(max-width:1180px){.s4,.s5,.s7,.s8,.card{grid-column:span 12}}
+@media(min-width:1181px) and (max-width:1400px){.abt{grid-template-columns:minmax(100px,1.2fr) repeat(4,minmax(52px,64px))}}
+@media(max-width:760px){
+ nav{inset:auto 0 0 0;width:auto;height:66px;flex-direction:row;justify-content:space-around;padding:6px 4px calc(6px + env(safe-area-inset-bottom));border-right:0;border-top:2px solid var(--gold)}
+ nav .logo,nav .st{display:none}
+ nav a{width:auto;flex:1;min-height:52px}
+ nav a.act::before{left:20%;right:20%;top:-8px;bottom:auto;width:auto;height:3px}
+ main{margin-left:0;padding-bottom:100px}
+ .hero{grid-template-columns:minmax(0,1fr);padding-right:0}
+ .pw{justify-items:start}
+ .por{width:140px;height:182px}
+ .srow{grid-template-columns:minmax(0,1fr)}
+ .abt{grid-template-columns:minmax(84px,1.1fr) repeat(4,minmax(0,1fr));gap:8px}
+ .lbk b{font-size:18px}
+ .wg{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .wg2{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .wg2>:last-child{grid-column:1/-1}
+ .xr{grid-template-columns:auto minmax(0,1fr) 70px auto}
+ .xr .xt{grid-column:2/-1}
+ .cl .h{grid-template-columns:minmax(0,1fr) 80px}
+ .cl .h>:last-child{grid-column:1/-1}
+ .bx{width:50px}
+ .bx.t{width:58px}
+ #toast{bottom:90px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<nav id="nav" aria-label="Secciones">
+ <div class="logo" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"><path d="M12 2l8.5 5v10L12 22l-8.5-5V7z"/><path d="M12 2l-4.5 13h9zM3.5 7l4 8M20.5 7l-4 8M7.5 15L12 22l4.5-7"/></svg></div>
+ <a href="#hoja" data-v="hoja"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>Sheet</a>
+ <a href="#clase" data-v="clase"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14.5 3.5L20 3l-.5 5.5L9 19l-4-4z"/><path d="M7 13l4 4M4 20l3-3"/></svg>Class</a>
+ <a href="#pericias" data-v="pericias"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6h2M4 12h2M4 18h2M9 6h11M9 12h11M9 18h11"/></svg>Skills</a>
+ <a href="#bonos" data-v="bonos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2z"/></svg>Bonus</a>
+ <a href="#personajes" data-v="personajes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c.6-3.4 3-5.5 6-5.5s5.4 2.1 6 5.5"/><circle cx="17" cy="9" r="2.4"/><path d="M16 14.5c2.6 0 4.4 1.8 5 4.5"/></svg>Chars</a>
+ <div class="st" id="st">Cargando…</div>
+</nav>
+<button id="mode" class="ic" data-a="mode" aria-label="Cambiar entre modo claro y oscuro">☾</button>
+<main id="app"><p class="empty">Cargando la hoja…</p></main>
+<div id="pop"></div>
+<div id="lvl" role="dialog" aria-modal="true" aria-label="Level up"></div>
+<div id="toast" role="status"></div>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sg=n=>(n>=0?'+':'')+n;
+const md=x=>Math.floor((x-10)/2);
+const sum=a=>a.reduce((s,p)=>s+(+p.v||0),0);
+const num=v=>{const n=parseFloat(v);return isNaN(n)?0:n};
+const uid=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);
+const AB=['str','dex','con','int','wis','cha'];
+const ABN={str:'Strength',dex:'Dexterity',con:'Constitution',int:'Intelligence',wis:'Wisdom',cha:'Charisma'};
+const ABS={str:'STR',dex:'DEX',con:'CON',int:'INT',wis:'WIS',cha:'CHA'};
+const SRD='https://srd.dndtools.org/srd/';
+const core=n=>SRD+'classes/baseCore/'+n+'.html';
+const BABP={good:['Good (Fighter)',l=>l,core('fighter')],avg:['Average (Cleric)',l=>Math.floor(l*3/4),core('cleric')],poor:['Poor (Wizard)',l=>Math.floor(l/2),core('wizard')]};
+const SVP={g:['Good',l=>2+Math.floor(l/2)],p:['Poor',l=>Math.floor(l/3)]};
+const SVN=['Fortitude','Reflex','Will'],SVK=['fort','ref','will'],SVA=['con','dex','wis'];
+const SIZES={S:{n:'Small',ac:1,atk:1,grp:-4,hide:4},M:{n:'Medium',ac:0,atk:0,grp:0,hide:0},L:{n:'Large',ac:-1,atk:-1,grp:4,hide:-4}};
+const SK=[['appraise','Appraise','int'],['balance','Balance','dex',1],['bluff','Bluff','cha'],['climb','Climb','str',1],['concentration','Concentration','con'],['craft','Craft','int',0,0,1],['decipher','Decipher Script','int',0,1],['diplomacy','Diplomacy','cha'],['disable','Disable Device','int',0,1],['disguise','Disguise','cha'],['escape','Escape Artist','dex',1],['forgery','Forgery','int'],['gather','Gather Information','cha'],['animal','Handle Animal','cha',0,1],['heal','Heal','wis'],['hide','Hide','dex',1],['intimidate','Intimidate','cha'],['jump','Jump','str',1],['knowledge','Knowledge','int',0,1,1],['listen','Listen','wis'],['movesilently','Move Silently','dex',1],['openlock','Open Lock','dex',0,1],['perform','Perform','cha',0,0,1],['profession','Profession','wis',0,1,1],['ride','Ride','dex'],['search','Search','int'],['sensemotive','Sense Motive','wis'],['sleight','Sleight of Hand','dex',1,1],['spellcraft','Spellcraft','int',0,1],['spot','Spot','wis'],['survival','Survival','wis'],['swim','Swim','str',2],['tumble','Tumble','dex',1,1],['umd','Use Magic Device','cha',0,1],['userope','Use Rope','dex']];
+const SKD=Object.fromEntries(SK.map(s=>[s[0],{id:s[0],n:s[1],a:s[2],acp:s[3]||0,tr:s[4]||0,sub:s[5]||0}]));
+const RACES=[
+{id:'human',fav:'any',n:'Human',sz:'M',spd:30,ab:{},hum:1,tr:['Bonus feat at 1st level','+4 skill points at 1st level and +1 per level (included)','Favored class: any']},
+{id:'dwarf',fav:'fighter',n:'Dwarf',sz:'M',spd:20,ab:{con:2,cha:-2},tr:['Darkvision 60 ft.','Speed 20 ft., even in heavy armor','Stonecunning: +2 Search on unusual stonework','Stability: +4 vs bull rush and trip','+2 saves vs poison, spells and spell-like abilities','+1 attack vs orcs and goblinoids','+4 dodge AC vs giants','+2 Appraise and Craft related to stone or metal','Favored class: Fighter']},
+{id:'elf',fav:'wizard',n:'Elf',sz:'M',spd:30,ab:{dex:2,con:-2},sk:{listen:2,search:2,spot:2},tr:['Immune to magic sleep; +2 saves vs enchantment','Low-light vision','Proficient with longsword, rapier, longbow and shortbow','Notices secret doors within 5 ft.','Favored class: Wizard']},
+{id:'gnome',fav:'bard',n:'Gnome',sz:'S',spd:20,ab:{con:2,str:-2},sk:{listen:2},tr:['Low-light vision','+2 saves vs illusions','+1 attack vs kobolds and goblinoids','+4 dodge AC vs giants','+2 Craft (alchemy)','Speak with animals (burrowing mammal) 1/day','Favored class: Bard']},
+{id:'halfelf',fav:'any',n:'Half-Elf',sz:'M',spd:30,ab:{},sk:{listen:1,search:1,spot:1,diplomacy:2,gather:2},tr:['Immune to magic sleep; +2 saves vs enchantment','Low-light vision','Elven blood','Favored class: any']},
+{id:'halforc',fav:'barbarian',n:'Half-Orc',sz:'M',spd:30,ab:{str:2,int:-2,cha:-2},tr:['Darkvision 60 ft.','Orc blood','Favored class: Barbarian']},
+{id:'halfling',fav:'rogue',n:'Halfling',sz:'S',spd:20,ab:{dex:2,str:-2},sk:{climb:2,jump:2,movesilently:2,listen:2},sv:1,tr:['+1 on all saving throws (included)','+2 morale vs fear','+1 attack with thrown weapons and slings','Favored class: Rogue']},
+{id:'orc',fav:'barbarian',n:'Orc',sz:'M',spd:30,ab:{str:4,int:-2,wis:-2,cha:-2},src:SRD+'races/monstersAsRaces.html',tr:['Darkvision 60 ft.','Light sensitivity: dazzled in bright sunlight or within a daylight spell']},
+{id:'custom',fav:'',n:'Custom',sz:'M',spd:30,ab:{},tr:[]}];
+const FX=s=>s.trim().split('\n').filter(Boolean).map(l=>{const[lv,n,d,g]=l.split('|');return{lv:+lv,n:(n||'').trim(),d:(d||'').trim(),g:(g||n||'').trim()}});
+const CLASSES=[
+{id:'barbarian',n:'Barbarian',src:core('barbarian'),hd:12,bab:'good',sv:'gpp',sp:4,sk:'climb craft animal intimidate jump listen ride survival swim',auto:l=>[{t:'speed',v:10,l:'Fast Movement'}],f:FX(`
+1|Fast Movement|+10 ft. speed when not in heavy armor or carrying a heavy load (added to Speed).
+1|Illiteracy|Can't read or write until spending 2 skill points to learn.
+1|Rage 1/day|+4 Str, +4 Con, +2 Will, −2 AC. Lasts 3 + Con mod rounds; fatigued afterwards.|rage
+2|Uncanny Dodge|Keeps Dex bonus to AC when flat-footed.
+3|Trap Sense +1|Bonus on Reflex saves and AC against traps.|ts
+4|Rage 2/day|More rages per day.|rage
+5|Improved Uncanny Dodge|Can't be flanked except by a rogue 4+ levels higher.
+6|Trap Sense +2|Bonus vs traps.|ts
+7|Damage Reduction 1/—|Subtract 1 from the damage of each attack.|dr
+8|Rage 3/day|More rages per day.|rage
+9|Trap Sense +3|Bonus vs traps.|ts
+10|Damage Reduction 2/—|Subtract 2 from damage.|dr
+11|Greater Rage|Rage becomes +6 Str, +6 Con, +3 Will.|gr
+12|Rage 4/day|More rages per day.|rage
+12|Trap Sense +4|Bonus vs traps.|ts
+13|Damage Reduction 3/—|Subtract 3 from damage.|dr
+14|Indomitable Will|+4 on Will saves vs enchantment while raging.
+15|Trap Sense +5|Bonus vs traps.|ts
+16|Rage 5/day|More rages per day.|rage
+16|Damage Reduction 4/—|Subtract 4 from damage.|dr
+17|Tireless Rage|No longer fatigued after raging.
+18|Trap Sense +6|Bonus vs traps.|ts
+19|Damage Reduction 5/—|Subtract 5 from damage.|dr
+20|Mighty Rage|Rage becomes +8 Str, +8 Con, +4 Will.|gr
+20|Rage 6/day|More rages per day.|rage`)},
+{id:'bard',n:'Bard',src:core('bard'),hd:6,bab:'avg',sv:'pgg',sp:6,sk:'appraise balance bluff climb concentration craft decipher diplomacy disguise escape gather hide jump knowledge listen movesilently perform profession sensemotive sleight spellcraft swim tumble umd',f:FX(`
+1|Spells|Casts arcane spells spontaneously (Cha); no arcane failure in light armor.
+1|Bardic Knowledge|Check (bard level + Int mod) to recall lore about people, items or places.
+1|Bardic Music|Uses per day = bard level. Requires Perform ranks.
+1|Countersong|Perform check counters sonic or language-dependent magic.
+1|Fascinate|Fascinate creatures within 90 ft. (3 Perform ranks).
+1|Inspire Courage +1|Allies get +1 morale on saves vs charm and fear, and on attack and damage.|ic
+3|Inspire Competence|One ally gets +2 on skill checks.
+6|Suggestion|Make a suggestion to a fascinated creature.
+8|Inspire Courage +2|Better inspire courage.|ic
+9|Inspire Greatness|Allies get 2d10 temp HP, +2 attack and +1 Fort.
+12|Song of Freedom|Works like break enchantment.
+14|Inspire Courage +3|Better inspire courage.|ic
+15|Inspire Heroics|An ally gets +4 morale on saves and +4 dodge to AC.
+18|Mass Suggestion|Suggestion on every fascinated creature.
+20|Inspire Courage +4|Better inspire courage.|ic`)},
+{id:'cleric',n:'Cleric',src:core('cleric'),hd:8,bab:'avg',sv:'gpg',sp:2,sk:'concentration craft diplomacy heal knowledge profession spellcraft',f:FX(`
+1|Spells|Prepares divine spells (Wis).
+1|Aura|Aura matching his deity's alignment.
+1|Domains|Choose 2 domains: granted powers and a domain spell per spell level.
+1|Spontaneous Casting|Swap prepared spells for cure (good) or inflict (evil) spells.
+1|Turn or Rebuke Undead|3 + Cha mod times per day.`)},
+{id:'druid',n:'Druid',src:core('druid'),hd:8,bab:'avg',sv:'gpg',sp:4,sk:'concentration craft diplomacy animal heal knowledge listen profession ride spellcraft spot survival swim',f:FX(`
+1|Spells|Prepares divine spells (Wis). No metal armor.
+1|Animal Companion|A loyal animal that improves with level.
+1|Nature Sense|+2 on Knowledge (nature) and Survival.
+1|Wild Empathy|Improve animal attitudes (1d20 + level + Cha mod).
+2|Woodland Stride|Move through undergrowth at normal speed without damage.
+3|Trackless Step|Leaves no trail in natural surroundings.
+4|Resist Nature's Lure|+4 on saves vs spell-like abilities of fey.
+5|Wild Shape 1/day|Turn into a Small or Medium animal.|ws
+6|Wild Shape 2/day|More uses per day.|ws
+7|Wild Shape 3/day|More uses per day.|ws
+8|Wild Shape (Large)|Can become a Large animal.|wsz
+9|Venom Immunity|Immune to all poisons.
+10|Wild Shape 4/day|More uses per day.|ws
+11|Wild Shape (Tiny)|Can become a Tiny animal.|wsz
+12|Wild Shape (plant)|Can become a plant creature.|wsz
+13|A Thousand Faces|Change appearance at will.
+14|Wild Shape 5/day|More uses per day.|ws
+15|Timeless Body|No more aging penalties.
+15|Wild Shape (Huge)|Can become a Huge animal.|wsz
+16|Wild Shape (elemental 1/day)|Become a Small, Medium or Large elemental.|wse
+18|Wild Shape 6/day|More uses per day.|ws
+18|Wild Shape (elemental 2/day)|More elemental uses.|wse
+20|Wild Shape (elemental 3/day)|More elemental uses, Huge elemental allowed.|wse`)},
+{id:'fighter',n:'Fighter',src:core('fighter'),hd:10,bab:'good',sv:'gpp',sp:2,sk:'climb craft animal intimidate jump ride swim',f:FX([1,2,4,6,8,10,12,14,16,18,20].map(l=>l+'|Bonus Feat|Extra fighter bonus feat.|bf').join('\n'))},
+{id:'monk',n:'Monk',src:core('monk'),hd:8,bab:'avg',sv:'ggg',sp:4,sk:'balance climb concentration craft diplomacy escape hide jump knowledge listen movesilently perform profession sensemotive spot swim tumble',
+ auto:(l,M)=>{const r=[];const ac=Math.max(0,M('wis'))+Math.floor(l/5);if(ac)r.push({t:'ac',v:ac,l:'Monk AC Bonus'});if(l>=3)r.push({t:'speed',v:Math.min(60,Math.floor(l/3)*10),l:'Fast Movement'});return r},f:FX(`
+1|AC Bonus|Adds Wis mod (+1 per 5 levels) to AC when unarmored and unencumbered (added to AC).
+1|Flurry of Blows|Extra attack on a full attack, −2 on all attacks (improves with level).|fl
+1|Unarmed Strike|Improved Unarmed Strike; unarmed damage 1d6 at 1st level.
+1|Bonus Feat|Improved Grapple or Stunning Fist.|bf
+2|Bonus Feat|Combat Reflexes or Deflect Arrows.|bf
+2|Evasion|No damage on a successful Reflex save vs half-damage effects.
+3|Fast Movement|Extra speed when unarmored (added to Speed).
+3|Still Mind|+2 on saves vs enchantment.
+4|Ki Strike (magic)|Unarmed strikes count as magic.|ki
+4|Slow Fall|Reduces falling damage when near a wall.
+5|Purity of Body|Immune to normal diseases.
+6|Bonus Feat|Improved Disarm or Improved Trip.|bf
+7|Wholeness of Body|Heal 2 HP per monk level per day.
+9|Improved Evasion|Half damage even on a failed Reflex save.
+10|Ki Strike (lawful)|Unarmed strikes count as lawful.|ki
+11|Diamond Body|Immune to poison.
+11|Greater Flurry|Second extra attack in a flurry, no penalty.|fl
+12|Abundant Step|Dimension door 1/day.
+13|Diamond Soul|Spell resistance = level + 10.
+15|Quivering Palm|Slay with vibrations (1/week).
+16|Ki Strike (adamantine)|Unarmed strikes count as adamantine.|ki
+17|Timeless Body|No more aging penalties.
+17|Tongue of the Sun and Moon|Speak with any living creature.
+19|Empty Body|Become ethereal.
+20|Perfect Self|Becomes an outsider; DR 10/magic.`)},
+{id:'paladin',n:'Paladin',src:core('paladin'),hd:10,bab:'good',sv:'gpp',sp:2,sk:'concentration craft diplomacy animal heal knowledge profession ride sensemotive',
+ auto:(l,M)=>l>=2&&M('cha')>0?SVK.map(t=>({t,v:M('cha'),l:'Divine Grace'})):[],f:FX(`
+1|Aura of Good|Aura of good based on level.
+1|Detect Evil|At will, as the spell.
+1|Smite Evil 1/day|+Cha mod to attack and +level to damage vs an evil foe.|sm
+2|Divine Grace|Adds Cha mod to all saving throws (applied automatically).
+2|Lay on Hands|Heal level × Cha mod HP per day.
+3|Aura of Courage|Immune to fear; allies within 10 ft. get +4 vs fear.
+3|Divine Health|Immune to diseases.
+4|Turn Undead|As a cleric 3 levels lower.
+4|Spells|Divine spells (Wis).
+5|Smite Evil 2/day|More smites per day.|sm
+5|Special Mount|Summon a celestial mount.
+6|Remove Disease 1/week|More uses every 3 levels.
+10|Smite Evil 3/day|More smites per day.|sm
+15|Smite Evil 4/day|More smites per day.|sm
+20|Smite Evil 5/day|More smites per day.|sm`)},
+{id:'ranger',n:'Ranger',src:core('ranger'),hd:8,bab:'good',sv:'ggp',sp:6,sk:'climb concentration craft animal heal hide jump knowledge listen movesilently profession ride search spot survival swim userope',f:FX(`
+1|1st Favored Enemy|+2 on Bluff, Listen, Sense Motive, Spot, Survival and damage vs that type.|fe
+1|Track|Track as a bonus feat.
+1|Wild Empathy|Improve animal attitudes.
+2|Combat Style|Archery (Rapid Shot) or two-weapon (Two-Weapon Fighting).|cs
+3|Endurance|Endurance as a bonus feat.
+4|Animal Companion|As a druid of half level.
+4|Spells|Divine spells (Wis).
+5|2nd Favored Enemy|New favored enemy and +2 to an existing one.|fe
+6|Improved Combat Style|Manyshot or Improved Two-Weapon Fighting.|cs
+7|Woodland Stride|Move through undergrowth at normal speed.
+8|Swift Tracker|Track at normal speed without penalty.
+9|Evasion|No damage on a successful Reflex save vs half-damage effects.
+10|3rd Favored Enemy|New favored enemy and +2 to an existing one.|fe
+11|Combat Style Mastery|Improved Precise Shot or Greater Two-Weapon Fighting.|cs
+13|Camouflage|Hide in any natural terrain without cover.
+15|4th Favored Enemy|New favored enemy and +2 to an existing one.|fe
+17|Hide in Plain Sight|Hide in natural terrain even while observed.
+20|5th Favored Enemy|New favored enemy and +2 to an existing one.|fe`)},
+{id:'rogue',n:'Rogue',src:core('rogue'),hd:6,bab:'avg',sv:'pgp',sp:8,sk:'appraise balance bluff climb craft decipher diplomacy disable disguise escape forgery gather hide intimidate jump knowledge listen movesilently openlock perform profession search sensemotive sleight spot swim tumble umd userope',f:FX(`
+1|Sneak Attack +1d6|Extra damage vs flat-footed or flanked foes.|sa
+1|Trapfinding|Can find and disarm traps with DC over 20.
+2|Evasion|No damage on a successful Reflex save vs half-damage effects.
+3|Sneak Attack +2d6|More sneak attack damage.|sa
+3|Trap Sense +1|Bonus on Reflex saves and AC vs traps.|ts
+4|Uncanny Dodge|Keeps Dex bonus to AC when flat-footed.
+5|Sneak Attack +3d6|More sneak attack damage.|sa
+6|Trap Sense +2|Bonus vs traps.|ts
+7|Sneak Attack +4d6|More sneak attack damage.|sa
+8|Improved Uncanny Dodge|Can't be flanked.
+9|Sneak Attack +5d6|More sneak attack damage.|sa
+9|Trap Sense +3|Bonus vs traps.|ts
+10|Special Ability|Choose one: crippling strike, defensive roll, improved evasion, opportunist, skill mastery or slippery mind.|spa
+11|Sneak Attack +6d6|More sneak attack damage.|sa
+12|Trap Sense +4|Bonus vs traps.|ts
+13|Sneak Attack +7d6|More sneak attack damage.|sa
+13|Special Ability|Another special ability.|spa
+15|Sneak Attack +8d6|More sneak attack damage.|sa
+15|Trap Sense +5|Bonus vs traps.|ts
+16|Special Ability|Another special ability.|spa
+17|Sneak Attack +9d6|More sneak attack damage.|sa
+18|Trap Sense +6|Bonus vs traps.|ts
+19|Sneak Attack +10d6|More sneak attack damage.|sa
+19|Special Ability|Another special ability.|spa`)},
+{id:'sorcerer',n:'Sorcerer',src:core('sorcerer'),hd:4,bab:'poor',sv:'ppg',sp:2,sk:'bluff concentration craft knowledge profession spellcraft',f:FX(`
+1|Spells|Casts known arcane spells spontaneously (Cha).
+1|Summon Familiar|Gains a familiar that grants benefits.`)},
+{id:'wizard',n:'Wizard',src:core('wizard'),hd:4,bab:'poor',sv:'ppg',sp:2,sk:'concentration craft decipher knowledge profession spellcraft',f:FX(`
+1|Spells|Prepares arcane spells from a spellbook (Int).
+1|Summon Familiar|Gains a familiar that grants benefits.
+1|Scribe Scroll|Bonus feat.
+5|Bonus Feat|Metamagic, item creation or Spell Mastery.|bf
+10|Bonus Feat|Metamagic, item creation or Spell Mastery.|bf
+15|Bonus Feat|Metamagic, item creation or Spell Mastery.|bf
+20|Bonus Feat|Metamagic, item creation or Spell Mastery.|bf`)},
+{id:'monsterhunter',n:'Monster Hunter (Variant)',hb:1,src:'https://www.dandwiki.com/wiki/Monster_Hunter,_Variant_(3.5e_Class)',hd:8,bab:'avg',sv:'gpg',sp:6,sk:'appraise climb concentration craft animal heal hide jump knowledge listen movesilently ride search spot survival swim tumble userope',
+ auto:l=>l>=2?[{t:'init',v:4,l:"Hunter's Instinct"}]:[],f:FX(`
+1|Monster Hunter Code|Only uses gear he crafted; home at least a day's walk from civilization; up to 1 mount and 2 pets he trained. Multiclassing or breaking the code stops further Monster Hunter levels.
+1|Weapon and Armor Proficiency|Not proficient with any weapons, armor or shields; can't take proficiency feats.
+1|Crafter's Affinity|Proficient with any gear she crafts. Must have helped kill the creature it comes from. Others can't use her gear.|aff
+1|Magical Mastery|Crafts masterwork gear (DC 20) from magical creatures' remains. +1 every four levels (DC +5); counts as magic for damage but doesn't glow and isn't magical.|mm
+2|Hunter's Skill|+4 on checks to track creatures or forage.
+2|Hunter's Instinct|+4 initiative (applied automatically); always aware during surprise rounds.
+4|Magical Mastery +1|Crafted gear gains +1 (DC +5).|mm
+4|Bonus Feat|Extra feat.|bf
+6|Imbue Instinct +1|Crafted items grant a +1 competence bonus to the creature's highest skill.|ii
+7|Imbue Ability +1|Imbue a natural ability of the creature into the item (must make sense: regeneration on armor, attacks on weapons). Craft DC 10 + creature HD.|ia
+8|Magical Mastery +2|Crafted gear gains +2.|mm
+8|Bonus Feat|Extra feat.|bf
+10|Imbue Power +1|Imbue the creature's supernatural powers or spells. CL = half class level + Int mod; max spell level = half class level; save DCs use Int. Craft DC 10 + HD.|ip
+10|Crafter's Mastery|Weapon Focus with any weapon she crafts.|aff
+11|Hunter's Prowl|Full-round action: leap out of combat 5 ft. × Str mod with total concealment until attacking. Foes may Spot or Listen vs Hide.
+12|Magical Mastery +3|Crafted gear gains +3.|mm
+12|Imbue Instinct +2|+2 to the creature's two highest skills.|ii
+12|Bonus Feat|Extra feat.|bf
+13|Imbue Ability +2|One more natural ability per item.|ia
+14|Hunter's Mark|Attacks with crafted gear mark the target for 1d4 rounds with 1 bleed per round. Each hit refreshes the duration and adds +1 bleed.
+15|Imbue Power +2|One more use per day or spell.|ip
+16|Magical Mastery +4|Crafted gear gains +4.|mm
+16|Bonus Feat|Extra feat.|bf
+17|Lone Hunter|+4 AC and all saves with no adjacent allies; can't be flanked. Situational: turn it on in the Bonus tab.
+18|Imbue Instinct +3|+3 to the creature's three highest skills.|ii
+19|Imbue Ability +3|One more natural ability per item.|ia
+20|Magical Mastery +5|Crafted gear gains +5.|mm
+20|Imbue Power +3|One more use per day or spell.|ip
+20|Bonus Feat|Extra feat.|bf`)}];
+const TG=[['none','Reminder only'],...AB.map(a=>[a,ABN[a]]),['ac','Armor Class'],['fort','Fortitude'],['ref','Reflex'],['will','Will'],['saves','All saves'],['init','Initiative'],['atk','Attack (all weapons)'],['dmg','Damage (all weapons)'],['hp','Max HP'],['speed','Speed'],['grapple','Grapple'],['skills','All skills'],...SK.map(s=>['sk:'+s[0],'Skill: '+s[1]])];
+
+const defSkills=()=>SK.map(s=>({id:s[0],sub:'',r:0,m:0,cs:null}));
+function blank(){return{id:uid(),name:'',player:'',race:'human',size:'',xp:'',classes:[{cls:'fighter',lvl:1,ov:{},note:''}],ab:{str:10,dex:10,con:10,int:10,wis:10,cha:10},tmpS:{},bio:{align:'',deity:'',age:'',gender:'',height:'',weight:'',eyes:'',hair:'',skin:''},hp:{max:10,cur:10,nl:0,dr:''},ac:{armor:0,shield:0,nat:0,defl:0,dodge:0,misc:0,maxdex:'',acp:0},init:0,spd:0,grp:0,sv:{fort:{m:0,x:0,t:0},ref:{m:0,x:0,t:0},will:{m:0,x:0,t:0}},weapons:[],skills:defSkills(),extras:[],feats:'',gear:'',notes:'',cfeat:[],ccls:[],crace:{ab:{},spd:30,sz:'M',tr:''},img:'',upd:Date.now()}}
+function sample(){const c=blank();Object.assign(c,{name:'Example Hunter',race:'orc',classes:[{cls:'monsterhunter',lvl:3,ov:{bab:'good'},note:'DM agreement: Fighter base attack progression.'}],ab:{str:14,dex:14,con:13,int:15,wis:12,cha:8},hp:{max:20,cur:20,nl:0,dr:''},ac:{armor:2,shield:0,nat:0,defl:0,dodge:0,misc:0,maxdex:6,acp:0},
+ weapons:[{n:'Composite Shortbow',ab:'dex',enh:0,mi:0,dmg:'1d6',da:'none',dm:0,crit:'×3',rng:'60 ft.',ty:'Piercing',no:'Crafted from wyvern bone'},{n:'Bone Dagger',ab:'str',enh:0,mi:0,dmg:'1d4',da:'str',dm:0,crit:'19-20/×2',rng:'10 ft.',ty:'Piercing/Slashing',no:''}],
+ extras:[{n:'Troll-hide amulet',t:'ac',v:1,on:true,no:'Example bonus'},{n:'+4 vs giants (reminder)',t:'none',v:0,on:true,no:'A note that adds nothing'}],feats:'Point Blank Shot\nRapid Shot',sample:1});
+ const s=id=>c.skills.find(x=>x.id===id);s('survival').r=6;s('craft').sub='weapons';s('craft').r=6;s('spot').r=6;s('knowledge').sub='nature';s('knowledge').r=4;return c}
+
+const LS='dnd35-hoja-v1';
+let CH={},cur=null,S={orig:false,del:null,dcc:null},db=null,P='',W=null,PP=[];
+try{const o=JSON.parse(localStorage.getItem(LS)||'null');if(o&&o.CH){CH=o.CH;cur=o.cur}}catch(e){}
+if(!Object.keys(CH).length){const s=sample();CH[s.id]=s;cur=s.id}
+if(!CH[cur])cur=Object.keys(CH)[0];
+const C=()=>CH[cur];
+function fix(c){const b=blank();for(const k in b)if(c[k]==null)c[k]=b[k];for(const k of['ab','bio','hp','ac','sv','crace'])c[k]={...b[k],...c[k]};delete c.tmp;return c}
+Object.values(CH).forEach(fix);
+const pend=new Set();let tmr;
+const st=t=>{$('#st').textContent=t};
+const persist=()=>{try{localStorage.setItem(LS,JSON.stringify({CH,cur}))}catch(e){}};
+function save(id=cur){if(CH[id])CH[id].upd=Date.now();pend.add(id);persist();clearTimeout(tmr);tmr=setTimeout(flush,900);st(db?'Guardando…':'Guardado aquí')}
+async function flush(){if(!db){st('Guardado aquí');return}let bad=0;for(const id of[...pend]){pend.delete(id);try{if(CH[id])await db.doc(P+id).set(JSON.parse(JSON.stringify(CH[id])));else await db.doc(P+id).delete()}catch(e){bad=1;pend.add(id)}}st(bad?'Sin conexión':'Guardado ✓')}
+const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2200)};
+
+const raceOf=c=>{const r=RACES.find(x=>x.id===c.race)||RACES[0];if(r.id!=='custom')return r;const cr=c.crace||{};return{...r,n:cr.n||'Custom race',ab:cr.ab||{},spd:+cr.spd||30,sz:cr.sz||'M',tr:(cr.tr||'').split('\n').filter(Boolean),src:cr.src}};
+const allCls=c=>[...CLASSES,...(c.ccls||[]).map(k=>({...k,f:FX(k.ft||''),cc:1}))];
+const clsOf=(c,id)=>allCls(c).find(k=>k.id===id);
+const X=(c,t)=>c.extras.filter(x=>x.on!==false&&x.t===t&&num(x.v)).map(x=>({k:'extra',l:x.n||'Bonus',v:num(x.v)}));
+function calc(c){
+ const r=raceOf(c),sz=SIZES[c.size||r.sz]||SIZES.M,o={r,sz,ab:{}};
+ o.cls=c.classes.map((e,i)=>{const d=clsOf(c,e.cls);if(!d)return null;const ov=e.ov||{},l=Math.max(0,num(e.lvl));const bab=ov.bab||d.bab,sv=[0,1,2].map(i=>ov['s'+i]||d.sv[i]);const spO=ov.sp!==''&&ov.sp!=null;
+  return{i,e,d,l,bab,babOv:bab!==d.bab,sv,svOv:sv.map((v,i)=>v!==d.sv[i]),hd:num(ov.hd)||d.hd,hdOv:!!num(ov.hd)&&num(ov.hd)!==d.hd,sp:spO?num(ov.sp):d.sp,spOv:spO&&num(ov.sp)!==d.sp}}).filter(Boolean);
+ o.lvl=o.cls.reduce((s,k)=>s+k.l,0);
+ for(const a of AB){const base=num(c.ab[a]),p=[{k:'base',l:'Base',v:base}];if(r.ab[a])p.push({k:'race',l:r.n,v:+r.ab[a]});p.push(...X(c,a));const t=sum(p);const ts=c.tmpS&&c.tmpS[a]!==''&&c.tmpS[a]!=null?num(c.tmpS[a]):null;o.ab[a]={p,t,base,m:md(t),bm:md(base),ts,tm:ts!=null?md(ts):null,em:ts!=null?md(ts):md(t)}}
+ const M=a=>o.ab[a].em;o.M=M;
+ const au=[];o.cls.forEach(k=>k.d.auto&&au.push(...k.d.auto(k.l,M)));
+ const A=t=>au.filter(x=>x.t===t).map(x=>({k:'class',l:x.l,v:x.v}));
+ o.babP=o.cls.map(k=>({k:k.babOv?'dm':'class',l:k.d.n+' '+k.l,v:BABP[k.bab][1](k.l),orig:BABP[k.d.bab][1](k.l)}));
+ o.bab=sum(o.babP);o.babOrig=o.babP.reduce((s,p)=>s+p.orig,0);o.babK=o.cls.some(k=>k.babOv)?'dm':'';
+ o.sv={};SVK.forEach((s,i)=>{const bp=o.cls.map(k=>({k:k.svOv[i]?'dm':'class',l:k.d.n+' '+k.l,v:SVP[k.sv[i]][1](k.l)}));const ap=[];if(r.sv)ap.push({k:'race',l:r.n,v:r.sv});ap.push(...A(s),...X(c,s),...X(c,'saves'));const q=c.sv[s]||{};
+  const base=sum(bp),abm=M(SVA[i]);o.sv[s]={bp,base,bk:o.cls.some(k=>k.svOv[i])?'dm':'',abm,ap,au:sum(ap),t:base+abm+sum(ap)+num(q.m)+num(q.x)+num(q.t)}});
+ const dex=c.ac.maxdex!==''&&c.ac.maxdex!=null?Math.min(M('dex'),num(c.ac.maxdex)):M('dex');
+ const acA=[...A('ac'),...X(c,'ac')],acAu=sum(acA);
+ o.ac={dex,acA,acAu,t:10+num(c.ac.armor)+num(c.ac.shield)+dex+sz.ac+num(c.ac.nat)+num(c.ac.defl)+num(c.ac.dodge)+num(c.ac.misc)+acAu};
+ o.ac.touch=o.ac.t-num(c.ac.armor)-num(c.ac.shield)-num(c.ac.nat);o.ac.flat=o.ac.t-Math.max(0,dex)-num(c.ac.dodge);
+ o.inA=[...A('init'),...X(c,'init')];o.init=M('dex')+sum(o.inA)+num(c.init);
+ o.spA=[...A('speed'),...X(c,'speed')];o.spd=r.spd+sum(o.spA)+num(c.spd);
+ o.grA=X(c,'grapple');o.grp=o.bab+M('str')+sz.grp+sum(o.grA)+num(c.grp);
+ o.it=b=>{const n=Math.max(1,Math.min(4,Math.ceil(o.bab/5)||1));return Array.from({length:n},(_,i)=>sg(b-5*i)).join('/')};
+ o.hpX=X(c,'hp');o.hpMax=num(c.hp.max)+sum(o.hpX);
+ o.hpSug=o.cls.reduce((s,k,j)=>s+(j===0?k.hd+(k.l-1)*(Math.floor(k.hd/2)+1):k.l*(Math.floor(k.hd/2)+1)),0)+M('con')*o.lvl;
+ o.wp=c.weapons.map(w=>{const ab=w.ab==='dex'?M('dex'):w.ab==='none'?0:M('str');const ex=X(c,'atk');const t=o.bab+ab+sz.atk+num(w.enh)+num(w.mi)+sum(ex);
+  const s=M('str'),da=w.da==='str'?s:w.da==='str15'?(s>0?Math.floor(s*1.5):s):w.da==='half'?(s>0?Math.floor(s/2):s):0;const dx=X(c,'dmg');const dp=[{k:'abil',l:'STR',v:da},{k:'misc',l:'Enhancement',v:num(w.enh)},{k:'misc',l:'Misc',v:num(w.dm)},...dx];const dbn=sum(dp);
+  return{p:[{k:o.babK||'class',l:'BAB',v:o.bab},{k:'abil',l:w.ab==='dex'?'DEX':'STR',v:ab},{k:'race',l:'Size',v:sz.atk},{k:'misc',l:'Enhancement',v:num(w.enh)},{k:'misc',l:'Misc',v:num(w.mi)},...ex],t,ek:ex.length?'extra':'',dp,dmg:(w.dmg||'—')+(dbn?(dbn>0?'+':'')+dbn:''),dk:dx.length?'extra':''}});
+ o.sk=c.skills.map(s=>{const d=SKD[s.id];if(!d)return null;const cs=s.cs!=null?s.cs:o.cls.some(k=>(k.d.sk||'').split(/\s+/).includes(s.id));const ap=[];
+  if(r.sk&&r.sk[s.id])ap.push({k:'race',l:r.n,v:r.sk[s.id]});if(s.id==='hide'&&sz.hide)ap.push({k:'race',l:'Size',v:sz.hide});if(d.acp&&num(c.ac.acp))ap.push({k:'misc',l:'Armor check',v:-Math.abs(num(c.ac.acp))*d.acp});ap.push(...X(c,'skills'),...X(c,'sk:'+s.id));
+  return{s,d,cs,am:M(d.a),ap,au:sum(ap),t:M(d.a)+num(s.r)+num(s.m)+sum(ap)}});
+ const im=M('int');o.spPer=k=>Math.max(1,k.sp+im)+(r.hum?1:0);
+ o.spMax=o.cls.reduce((s,k,j)=>s+(j===0&&k.l>0?o.spPer(k)*4+(k.l-1)*o.spPer(k):k.l*o.spPer(k)),0);
+ o.spUsed=o.sk.filter(Boolean).reduce((s,x)=>s+num(x.s.r)*(x.cs?1:2),0);
+ o.feat=o.cls.map(k=>{const fs=[...k.d.f.filter(x=>x.lv>0),...c.cfeat.filter(x=>x.cls===k.e.cls).map(x=>({lv:num(x.lv),n:x.n,d:x.d,g:'cf'+x.n,src:x.src,dm:1}))].sort((a,b)=>a.lv-b.lv);const un=fs.filter(x=>x.lv<=k.l);const g={};un.forEach(x=>{(g[x.g]=g[x.g]||[]).push(x)});const list=Object.values(g).map(a=>({...a[a.length-1],cnt:a.length})).sort((a,b)=>a.lv-b.lv);return{k,list,next:fs.filter(x=>x.lv===k.l+1),all:fs}});
+ return o}
+
+const pp=parts=>`data-pp="${PP.push(parts.filter(p=>p.v||p.k==='base'))-1}"`;
+const kOf=p=>{const m=p.filter(x=>x.v&&['dm','race','extra','temp','class'].includes(x.k));return m.length?m[0].k:''};
+const cb=(key,v,kind,parts,cls='')=>`<span class="bx c ${cls} ${kind?'k-'+kind:''}" data-k="${key}" ${parts?pp(parts):''}>${v}</span>`;
+const ib=(b,v,cls='',x='',isn=true)=>`<input class="bx ${cls}" data-b="${b}" data-t="${isn?'n':'s'}" ${isn?'inputmode="numeric"':''} value="${esc(v)}" ${x}>`;
+const cell=(h,lb)=>`<div class="cell">${h}${lb?`<small>${lb}</small>`:''}</div>`;
+const eq=(items,ops=true)=>`<div class="eq">${items.map((x,i)=>(!ops||i===0?'':i===1?'<span class="op">=</span>':'<span class="op">+</span>')+cell(x[0],x[1])).join('')}</div>`;
+const inp=(b,v,t='n',x='')=>`<input data-b="${b}" data-t="${t}" ${t==='n'?'inputmode="numeric"':''} value="${esc(v)}" ${x}>`;
+const sel=(b,v,opts,x='')=>`<select data-b="${b}" ${x}>${opts.map(([k,n])=>`<option value="${esc(k)}" ${String(k)===String(v)?'selected':''}>${esc(n)}</option>`).join('')}</select>`;
+const fld=(l,h)=>`<label class="f">${l}${h}</label>`;
+const link=(u,t='Source ↗')=>u&&/^https:\/\//.test(u)?`<a href="${esc(u)}" target="_blank" rel="noopener">${t}</a>`:'';
+const imgSt=c=>{const q=c.imgP||{x:50,y:25,z:100};return`object-position:${num(q.x)}% ${num(q.y)}%;transform:scale(${(num(q.z)||100)/100});transform-origin:${num(q.x)}% ${num(q.y)}%`};
+const portrait=(c,big)=>`<label class="por" title="Cambiar imagen">${c.img?`<img ${big?'id="pimg"':''} src="${esc(c.img)}" style="${imgSt(c)}" alt="">`:`<svg width="${big?64:34}" height="${big?64:34}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"><path d="M12 2l8.5 5v10L12 22l-8.5-5V7z"/><path d="M12 2l-4.5 13h9zM3.5 7l4 8M20.5 7l-4 8M7.5 15L12 22l4.5-7"/></svg>`}${big?'<span>Cambiar imagen</span><input type="file" accept="image/*" data-a="img">':''}</label>`;
+const legend=()=>`<div class="legend">Colores: <span class="chip k-race">Race</span><span class="chip k-class">Class</span><span class="chip k-dm">DM / homebrew</span><span class="chip k-extra">Custom bonus</span><span class="chip k-temp">Temporary</span> · Toca una casilla gris para ver de dónde sale el número.</div>`;
+const isHB=k=>k.babOv||k.svOv.some(Boolean)||k.hdOv||k.spOv||k.d.hb||k.d.cc;
+const lbk=(b,s)=>`<div class="lbk"><b>${b}</b><small>${s}</small></div>`;
+
+function vHoja(){const c=C(),o=calc(c);const B=c.bio;
+ const abil=`<div class="abt"><span></span><span class="hd">Ability score</span><span class="hd">Ability modifier</span><span class="hd">Temporary score</span><span class="hd">Temporary modifier</span>
+ ${AB.map(a=>{const x=o.ab[a],k=kOf(x.p),diff=x.t-x.base;return`${lbk(ABS[a],ABN[a])}<div style="position:relative">${ib('abt.'+a,x.t,k?'k-'+k:'','data-abt="'+a+'" aria-label="'+ABN[a]+' score"')}<span data-k="bd${a}">${diff?`<span class="bdg ${k?'k-'+k:''}">${sg(diff)}</span>`:''}</span></div>${cb('m'+a,sg(x.m),'',x.p)}${ib('tmpS.'+a,c.tmpS[a]??'','','aria-label="Temporary '+ABN[a]+'"')}${cb('tm'+a,x.tm!=null?sg(x.tm):'','temp')}
+ ${S.orig?`<span class="orig" data-k="or${a}">${diff?`Original ${x.base} (${sg(x.bm)}) · `+x.p.filter(p=>p.k!=='base').map(p=>esc(p.l)+' '+sg(p.v)).join(', '):'Sin modificadores'}</span>`:''}`}).join('')}</div>`;
+ const hpPct=Math.max(0,Math.min(100,(num(c.hp.cur)/(o.hpMax||1))*100));
+ const saves=SVK.map((s,i)=>{const x=o.sv[s],q=c.sv[s];return`<div class="srow">${lbk(SVN[i].toUpperCase(),'('+ABN[SVA[i]].toLowerCase()+')')}${eq([[cb('sv'+s,sg(x.t),'',null,'t'),'Total'],[cb('svb'+s,sg(x.base),x.bk,x.bp),'Base save'],[cb('sva'+s,sg(x.abm),'',[{k:'abil',l:ABS[SVA[i]],v:x.abm}]),'Ability modifier'],[ib(`sv.${s}.m`,q.m),'Magic modifier'],[ib(`sv.${s}.x`,q.x),'Misc modifier'],[ib(`sv.${s}.t`,q.t),'Temporary modifier'],...(x.ap.length?[[cb('svo'+s,sg(x.au),kOf(x.ap),x.ap),'Race / class / bonus']]:[])])}</div>`}).join('');
+ const babLinks=o.cls.map(k=>`<span>${esc(k.d.n)}: ${k.babOv?`<b style="color:var(--dm)">${BABP[k.bab][0]}</b> (acuerdo DM; original ${BABP[k.d.bab][0]})`:BABP[k.bab][0]} · ${link(BABP[k.bab][2],'tabla de progresión ↗')}${k.babOv?' · '+link(k.d.src,'tabla original de la clase ↗'):''}</span>`).join('');
+ const feats=o.feat.map(f=>`<div style="margin-bottom:14px"><div class="clr" style="margin:0 0 4px"><span class="chip ${isHB(f.k)?'k-dm':'k-class'}">${esc(f.k.d.n)} ${f.k.l}</span>${link(f.k.d.src,'Source ↗')}</div>
+  ${f.list.length?f.list.map(x=>`<details class="ft${x.dm?' dm':''}"><summary><span class="lv">Lv ${x.lv}</span><b>${esc(x.n)}${x.cnt>1&&x.g==='bf'?' ×'+x.cnt:''}</b></summary><p>${esc(x.d)}</p>${link(x.src||f.k.d.src)}</details>`).join(''):'<p class="empty">Nada todavía.</p>'}
+  ${f.next.length?`<div class="nx"><b>Next level (${f.k.l+1}):</b> ${f.next.map(x=>esc(x.n)).join(', ')}</div>`:''}</div>`).join('');
+ const races=RACES.map(r=>[r.id,r.n]);
+ const q=c.imgP||{x:50,y:25,z:100};
+ return`<section class="hero"><div class="pw">${portrait(c,1)}${c.img?`<details class="adj"><summary class="tg">Ajustar encuadre ▾</summary><label>Vertical<input type="range" min="0" max="100" data-b="imgP.y" data-t="n" data-img="1" value="${num(q.y)}"></label><label>Horizontal<input type="range" min="0" max="100" data-b="imgP.x" data-t="n" data-img="1" value="${num(q.x)}"></label><label>Zoom<input type="range" min="100" max="250" data-b="imgP.z" data-t="n" data-img="1" value="${num(q.z)||100}"></label></details>`:''}</div><div>
+  <div class="nmr"><input class="nm" data-b="name" data-t="s" value="${esc(c.name)}" placeholder="Character name" aria-label="Character name"><button class="btn lu" data-a="lvup">✦ Level up</button></div>
+  <div class="clr">${o.cls.map(k=>`<span class="clv ${isHB(k)?'k-dm':''}" title="Class and level"><b>${esc(k.d.n)}</b><span data-k="cl${k.i}">${k.l}</span></span>`).join('')}<span class="chip" data-k="clvl" style="font-size:13px;padding:5px 10px">Character level ${o.lvl}</span><a class="btn g sm" href="#clase">Editar clases</a></div>
+  <div class="bio">${fld('Player',inp('player',c.player,'s'))}${fld('Race',sel('race',c.race,races))}${fld('Alignment',inp('bio.align',B.align,'s'))}${fld('Deity',inp('bio.deity',B.deity,'s'))}${fld('Size',sel('size',c.size,[['',(SIZES[o.r.sz]||SIZES.M).n+' (race)'],...Object.entries(SIZES).map(([k,v])=>[k,v.n])]))}${['age','gender','height','weight','eyes','hair','skin'].map(k=>fld(k[0].toUpperCase()+k.slice(1),inp('bio.'+k,B[k],'s'))).join('')}</div>
+  ${c.sample?'<p class="sample">Personaje de ejemplo: edítalo o crea el tuyo en Chars.</p>':''}</div></section>
+ <div class="grid">
+ <section class="card s5"><h2>Abilities <button class="btn sm ${S.orig?'on':'g'}" data-a="orig">${S.orig?'Ocultar original':'Ver original'}</button></h2>${abil}</section>
+ <section class="card s7"><h2>Combat</h2>
+  <div class="srow">${lbk('HP','hit points')}<div>${eq([[ib('hp.max',c.hp.max,'t'),'Total'],[ib('hp.cur',c.hp.cur),'Wounds / current HP'],[ib('hp.nl',c.hp.nl),'Nonlethal damage'],[ib('hp.dr',c.hp.dr,'w','',false),'Damage reduction']],false)}
+   <div class="hpbar" data-k="hpb"><i style="width:${hpPct}%"></i></div>
+   <div class="qk"><span class="small">Rápido:</span><input id="hpn" inputmode="numeric" value="1" aria-label="Cantidad"><button class="btn red sm" data-a="hp" data-d="-1">Daño</button><button class="btn sm" data-a="hp" data-d="1">Curar</button><span class="small" data-k="hps">${o.hpX.length?'Bonos a PG máx.: '+o.hpX.map(p=>esc(p.l)+' '+sg(p.v)).join(', ')+' · ':''}Sugerido por DG y CON: ${Math.floor(o.hpSug)}</span></div></div></div>
+  <div class="srow">${lbk('AC','armor class')}<div>${eq([[cb('ac',o.ac.t,'',null,'t'),'Total'],[cb('ac10','10'),''],[ib('ac.armor',c.ac.armor),'Armor bonus'],[ib('ac.shield',c.ac.shield),'Shield bonus'],[cb('acd',sg(o.ac.dex),'',[{k:'abil',l:'DEX',v:o.ac.dex}]),'Dex modifier'],[cb('acs',sg(o.sz.ac),o.sz.ac?'race':'',[{k:'race',l:'Size '+o.sz.n,v:o.sz.ac}]),'Size modifier'],[ib('ac.nat',c.ac.nat),'Natural armor'],[ib('ac.defl',c.ac.defl),'Deflection'],[ib('ac.dodge',c.ac.dodge),'Dodge'],[ib('ac.misc',c.ac.misc),'Misc modifier'],...(o.ac.acA.length?[[cb('aco',sg(o.ac.acAu),kOf(o.ac.acA),o.ac.acA),'Class / bonus']]:[])])}
+   <div class="sub2">${cell(cb('act',o.ac.touch),'Touch')}${cell(cb('acf',o.ac.flat),'Flat-footed')}${cell(ib('ac.maxdex',c.ac.maxdex),'Max Dex')}${cell(ib('ac.acp',c.ac.acp),'Armor check penalty')}</div></div></div>
+  <div class="srow">${lbk('INITIATIVE','modifier')}${eq([[cb('in',sg(o.init),'',null,'t'),'Total'],[cb('ind',sg(o.M('dex')),'',[{k:'abil',l:'DEX',v:o.M('dex')}]),'Dex modifier'],[ib('init',c.init),'Misc modifier'],...(o.inA.length?[[cb('ino',sg(sum(o.inA)),kOf(o.inA),o.inA),'Class / bonus']]:[])])}</div>
+  <div class="srow">${lbk('SPEED','feet')}${eq([[cb('sp',o.spd,'',null,'t'),'Total'],[cb('spr',o.r.spd,'race',[{k:'race',l:o.r.n,v:o.r.spd}]),'Base ('+esc(o.r.n)+')'],[ib('spd',c.spd),'Misc'],...(o.spA.length?[[cb('spo',sg(sum(o.spA)),kOf(o.spA),o.spA),'Class / bonus']]:[])])}</div>
+ </section>
+ <section class="card s7"><h2>Saving throws</h2>${saves}</section>
+ <section class="card s5"><h2>Base attack bonus</h2>
+  <div class="srow">${lbk('BAB','base attack')}<div>${eq([[cb('bab',o.it(o.bab),o.babK,o.babP,'t w'),'Total']])}${S.orig&&o.babOrig!==o.bab?`<div class="small">Original de la clase: ${o.it(o.babOrig)}</div>`:''}</div></div>
+  <div class="links" style="display:grid">${babLinks}</div>
+  <div class="srow" style="margin-top:8px">${lbk('GRAPPLE','modifier')}${eq([[cb('gr',sg(o.grp),'',null,'t'),'Total'],[cb('grb',sg(o.bab),o.babK,o.babP),'Base attack bonus'],[cb('grs',sg(o.M('str')),'',[{k:'abil',l:'STR',v:o.M('str')}]),'Strength modifier'],[cb('grz',sg(o.sz.grp),o.sz.grp?'race':'',[{k:'race',l:'Size',v:o.sz.grp}]),'Size modifier'],[ib('grp',c.grp),'Misc modifier'],...(o.grA.length?[[cb('gro',sg(sum(o.grA)),'extra',o.grA),'Bonus']]:[])])}</div></section>
+ <section class="card s7"><h2>Attacks <small>BAB ${o.it(o.bab)}${o.babK?' · progresión cambiada por acuerdo con el DM':''}</small></h2>
+  <div class="links" style="margin:0 0 12px">${o.cls.map(k=>`<span>Verificar ataque base de ${esc(k.d.n)}: ${link(BABP[k.bab][2],BABP[k.bab][0]+' ↗')}${k.babOv?' · '+link(k.d.src,'original ↗'):''}</span>`).join('')}</div>
+  ${c.weapons.map((w,i)=>{const x=o.wp[i];return`<div class="wp"><div class="wg"><div class="wf"><small>Attack</small><input class="wname" data-b="weapons.${i}.n" data-t="s" value="${esc(w.n)}" placeholder="Weapon name"></div><div class="wf"><small>Attack bonus</small>${cb('wa'+i,o.it(x.t),x.ek||o.babK,x.p,'t w')}</div><div class="wf"><small>Damage</small>${cb('wd'+i,esc(x.dmg),x.dk,x.dp,'w')}</div><div class="wf"><small>Critical</small><input data-b="weapons.${i}.crit" data-t="s" value="${esc(w.crit)}"></div></div>
+   <div class="wg2"><div class="wf"><small>Range</small><input data-b="weapons.${i}.rng" data-t="s" value="${esc(w.rng)}"></div><div class="wf"><small>Type</small><input data-b="weapons.${i}.ty" data-t="s" value="${esc(w.ty)}"></div><div class="wf"><small>Notes</small><input data-b="weapons.${i}.no" data-t="s" value="${esc(w.no)}"></div></div>
+   <details><summary class="tg">Cálculo del arma ▾</summary><div class="wx">${fld('Attack ability',sel(`weapons.${i}.ab`,w.ab,[['str','STR (melee)'],['dex','DEX (ranged)'],['none','None']]))}${fld('Enhancement',inp(`weapons.${i}.enh`,w.enh))}${fld('Attack misc',inp(`weapons.${i}.mi`,w.mi))}${fld('Damage dice',inp(`weapons.${i}.dmg`,w.dmg,'s'))}${fld('STR to damage',sel(`weapons.${i}.da`,w.da,[['str','×1'],['str15','×1.5 (two-handed)'],['half','×0.5 (off-hand)'],['none','None']]))}${fld('Damage misc',inp(`weapons.${i}.dm`,w.dm))}<button class="btn red sm" data-a="delw" data-i="${i}" style="align-self:end">Quitar arma</button></div></details></div>`}).join('')||'<p class="empty">Sin armas todavía.</p>'}
+  <button class="btn" data-a="addw">+ Añadir arma</button></section>
+ <section class="card s5"><h2>Class features <small>desbloqueadas</small></h2>${feats||'<p class="empty">Elige una clase.</p>'}<a class="btn g sm" href="#clase">Tabla completa y habilidades propias</a></section>
+ <section class="card s12">${legend()}</section>
+ </div>`}
+
+function vClase(){const c=C(),o=calc(c);const all=allCls(c);const cr=c.crace;
+ return`<div class="pgh"><div class="tag">Race, class & progression</div><h1>Construcción del personaje</h1><p class="small" style="max-width:75ch">Si tu DM acordó algo distinto a la clase original, cámbialo aquí: se marca en <span class="chip k-dm">rosa</span> y la tabla muestra el valor original entre paréntesis.</p></div>
+ <div class="grid">
+ <section class="card s5"><h2>Race</h2>${fld('Race',sel('race',c.race,RACES.map(r=>[r.id,r.n+(Object.keys(r.ab).length?' ('+Object.entries(r.ab).map(([a,v])=>ABS[a]+' '+sg(v)).join(', ')+')':'')])))}
+  ${c.race==='custom'?`<div class="ed">${fld('Name',inp('crace.n',cr.n||'','s'))}${AB.map(a=>fld(ABS[a],inp('crace.ab.'+a,cr.ab[a]||''))).join('')}${fld('Speed',inp('crace.spd',cr.spd))}${fld('Size',sel('crace.sz',cr.sz,Object.entries(SIZES).map(([k,v])=>[k,v.n])))}${fld('Source (https link)',inp('crace.src',cr.src||'','s'))}</div>${fld('Traits (one per line)','<textarea data-b="crace.tr" data-t="s">'+esc(cr.tr)+'</textarea>')}`:''}
+  <div style="margin:10px 0">${Object.entries(o.r.ab).map(([a,v])=>`<span class="chip k-race">${ABS[a]} ${sg(v)}</span> `).join('')}</div>
+  ${o.r.tr.map(t=>`<div class="ft" style="--c:var(--race)">${esc(t)}</div>`).join('')}${link(o.r.src||SRD+'races/races.html','Race source ↗')}</section>
+ <section class="card s7"><h2>Classes & levels</h2>
+  ${o.cls.map(k=>`<div class="cl"><div class="h">${fld('Class',sel(`classes.${k.i}.cls`,k.e.cls,all.map(d=>[d.id,d.n+(d.pr?' (prestige)':d.hb||d.cc?' (homebrew)':'')])))}${fld('Level',`<input data-lv="${k.i}" inputmode="numeric" value="${k.l}">`)}${c.classes.length>1?`<button class="btn red sm" data-a="delc" data-i="${k.i}">Quitar</button>`:'<span></span>'}</div>
+   <details ${isHB(k)&&!k.d.hb?'open':''}><summary class="tg">Personalizar progresión (acuerdos con el DM) ▾</summary><div class="ov">
+    ${fld('Base attack',sel(`classes.${k.i}.ov.bab`,k.e.ov.bab||'',[['','Original: '+BABP[k.d.bab][0]],...Object.entries(BABP).map(([x,v])=>[x,v[0]])])+`<span class="hint ${k.babOv?'d':''}">${k.babOv?'Cambiado':'Sin cambios'}</span>`)}
+    ${[0,1,2].map(j=>fld(SVN[j],sel(`classes.${k.i}.ov.s${j}`,k.e.ov['s'+j]||'',[['','Original: '+SVP[k.d.sv[j]][0]],['g','Good'],['p','Poor']])+`<span class="hint ${k.svOv[j]?'d':''}">${k.svOv[j]?'Cambiado':'Sin cambios'}</span>`)).join('')}
+    ${fld('Hit die',sel(`classes.${k.i}.ov.hd`,k.e.ov.hd||'',[['','Original: d'+k.d.hd],...[4,6,8,10,12].map(x=>[x,'d'+x])]))}
+    ${fld('Skill points / level',inp(`classes.${k.i}.ov.sp`,k.e.ov.sp??'','n','placeholder="Original '+k.d.sp+'"'))}
+   </div>${fld('Nota del acuerdo','<textarea data-b="classes.'+k.i+'.note" data-t="s" style="min-height:60px">'+esc(k.e.note||'')+'</textarea>')}</details></div>`).join('')}
+  <div class="bar"><span class="small">Para tomar una clase nueva (multiclase), usa ✦ Level up y elige la clase ahí. ${link('https://srd.dndtools.org/srd/classes/classes.html#multiclass-characters','Reglas de multiclase ↗')}</span><span class="small">Character level ${o.lvl}</span></div></section>
+ ${o.feat.map(f=>{const k=f.k,d=k.d;const it=n=>{const a=[];for(let x=n;a.length<4&&(x>0||!a.length);x-=5)a.push(sg(x));return a.join('/')};
+  const rows=Array.from({length:Math.max(20,k.l)},(_,j)=>j+1).map(l=>`<tr class="${l===k.l?'cur':l>k.l?'fut':''}"><td>${l}</td><td>${it(BABP[k.bab][1](l))}${k.babOv?` <span class="small">(${it(BABP[d.bab][1](l))})</span>`:''}</td>${[0,1,2].map(j=>`<td>${sg(SVP[k.sv[j]][1](l))}${k.svOv[j]?` <span class="small">(${sg(SVP[d.sv[j]][1](l))})</span>`:''}</td>`).join('')}<td>${esc(f.all.filter(x=>x.lv===l).map(x=>x.n).join(', '))}</td></tr>`).join('');
+  return`<section class="card s12"><h2>${esc(d.n)} <small>level ${k.l} · ${link(d.src,'official source ↗')}</small></h2>
+   <div class="clr" style="margin:0 0 10px"><span class="chip ${k.babOv?'k-dm':'k-class'}">BAB ${BABP[k.bab][0]}</span>${[0,1,2].map(j=>`<span class="chip ${k.svOv[j]?'k-dm':'k-class'}">${SVN[j]} ${SVP[k.sv[j]][0]}</span>`).join('')}<span class="chip ${k.hdOv?'k-dm':'k-class'}">Hit die d${k.hd}</span><span class="chip ${k.spOv?'k-dm':'k-class'}">${k.sp} + Int skill points</span></div>
+   ${k.e.note?`<p class="nx" style="margin-top:0">${esc(k.e.note)}</p>`:''}
+   <div class="scroll"><table class="srd"><thead><tr><th>Level</th><th>Base attack bonus</th><th>Fort</th><th>Ref</th><th>Will</th><th>Special</th></tr></thead><tbody>${rows}</tbody></table></div>
+   <h3 style="font-size:15px;margin:16px 0 6px">All class features</h3>${f.all.map(x=>`<details class="ft${x.dm?' dm':''}" ${x.lv>k.l?'style="opacity:.6"':''}><summary><span class="lv">Lv ${x.lv}</span><b>${esc(x.n)}</b>${x.lv>k.l?'<span class="small">bloqueada</span>':''}</summary><p>${esc(x.d)}</p>${link(x.src||d.src)}</details>`).join('')}
+   ${c.cfeat.map((x,j)=>x.cls===k.e.cls?`<div class="small">Propia: ${esc(x.n)} (lv ${esc(x.lv)}) <button class="btn red sm" data-a="delcf" data-i="${j}">Quitar</button></div>`:'').join('')}
+   <details style="margin-top:10px"><summary class="btn g sm">+ Añadir habilidad propia o del DM</summary><div class="ed" data-cf="${esc(k.e.cls)}">${fld('Level','<input name="lv" inputmode="numeric" value="'+k.l+'">')}${fld('Name','<input name="n">')}${fld('Short description','<input name="d">')}${fld('Link (https)','<input name="src">')}<button class="btn sm" data-a="addcf" style="align-self:end">Guardar</button></div></details></section>`}).join('')}
+ <section class="card s12"><h2>Crear clase homebrew</h2><p class="small">Para clases que no están en la lista. Se guarda en este personaje y aparece en el selector.</p>
+  <div class="ed" id="ccf">${fld('Name','<input name="n">')}${fld('Source link (https)','<input name="src">')}${fld('Hit die','<select name="hd">'+[4,6,8,10,12].map(x=>`<option value="${x}" ${x===8?'selected':''}>d${x}</option>`).join('')+'</select>')}${fld('Base attack','<select name="bab">'+Object.entries(BABP).map(([x,v])=>`<option value="${x}" ${x==='avg'?'selected':''}>${v[0]}</option>`).join('')+'</select>')}${[0,1,2].map(j=>fld(SVN[j],`<select name="s${j}"><option value="g">Good</option><option value="p" selected>Poor</option></select>`)).join('')}${fld('Skill points','<input name="sp" inputmode="numeric" value="2">')}<label class="chip" style="align-self:end;font-size:14px;padding:6px 10px"><input type="checkbox" class="chk" name="pr" style="width:18px;height:18px"> Prestige class</label></div>
+  ${fld('Requisitos (si es de prestigio)','<textarea id="ccrq" style="min-height:60px" placeholder="BAB +5, Survival 8 ranks, Track…"></textarea>')}
+  ${fld('Class features: una por línea, formato nivel | nombre | descripción','<textarea id="ccft" placeholder="1 | Rage | +4 Str while angry"></textarea>')}
+  ${fld('Class skills','<div style="display:flex;flex-wrap:wrap;gap:6px">'+SK.map(s=>`<label class="chip"><input type="checkbox" class="chk" name="sk" value="${s[0]}" style="width:16px;height:16px">${s[1]}</label>`).join('')+'</div>')}
+  <div class="bar" style="margin-top:10px"><button class="btn" data-a="addcc">Crear clase</button></div>
+  ${(c.ccls||[]).map(k=>`<div class="small">Clase propia: <b>${esc(k.n)}</b> <button class="btn red sm" data-a="delcc" data-id="${esc(k.id)}">${S.dcc===k.id?'Confirmar borrar':'Borrar'}</button></div>`).join('')}</section>
+ </div>`}
+
+function vPericias(){const c=C(),o=calc(c);
+ return`<div class="pgh"><div class="tag">Skills</div><h1>Skills</h1>
+  <div class="clr"><span class="chip ${o.spUsed>o.spMax?'k-temp':'k-class'}" data-k="spu" style="font-size:13px;padding:4px 10px">Skill points used ${o.spUsed} / ${o.spMax}</span><span class="chip" style="font-size:13px;padding:4px 10px">Max ranks ${o.lvl+3} (class) / ${(o.lvl+3)/2} (cross-class)</span></div>
+  <p class="small" style="max-width:80ch">Las de clase se marcan solas según tus clases (puedes cambiar la casilla). Cross-class cuesta 2 puntos por rango. El total de puntos asume que la primera clase fue la de 1er nivel y usa tu INT actual.</p></div>
+ <section class="card s12" style="padding:10px"><div class="scroll"><table class="skt"><thead><tr><th>Class?</th><th>Skill name</th><th>Key ability</th><th>Skill modifier</th><th></th><th>Ability modifier</th><th></th><th>Ranks</th><th></th><th>Misc modifier</th><th></th><th>Race / bonus</th><th></th></tr></thead><tbody>
+ ${o.sk.map((x,i)=>x?`<tr class="${x.cs?'cs':''}"><td><input type="checkbox" class="chk" data-b="skills.${i}.cs" data-t="c" ${x.cs?'checked':''} aria-label="Class skill"></td><td>${esc(x.d.n)}${x.d.sub?` (<input class="sbi" data-b="skills.${i}.sub" data-t="s" value="${esc(x.s.sub)}" placeholder="type">)`:''}${x.d.tr?' <span class="small" title="Trained only">■</span>':''}</td><td>${x.d.a}${x.d.acp?'*':''}</td><td>${cb('sk'+i,sg(x.t),'',null,'t')}</td><td>=</td><td>${cb('ska'+i,sg(x.am),'',[{k:'abil',l:ABS[x.d.a],v:x.am}])}</td><td>+</td><td>${ib(`skills.${i}.r`,x.s.r)}</td><td>+</td><td>${ib(`skills.${i}.m`,x.s.m)}</td><td>+</td><td>${cb('sko'+i,x.ap.length?sg(x.au):'',kOf(x.ap),x.ap)}</td><td>${x.d.sub?`<button class="ic" data-a="dups" data-i="${i}" title="Añadir otra">+</button>`:''}${x.d.sub&&c.skills.filter(s=>s.id===x.s.id).length>1?`<button class="ic" data-a="dels" data-i="${i}" title="Quitar">×</button>`:''}</td></tr>`:'').join('')}
+ </tbody></table></div><p class="note">■ trained only · * armor check penalty applies (se edita en AC)</p></section>`}
+
+function vBonos(){const c=C();
+ return`<div class="pgh"><div class="tag">Bonuses, feats & notes</div><h1>Custom bonuses</h1><p class="small" style="max-width:75ch">Objetos mágicos, conjuros activos, acuerdos con el DM o cualquier extra. Cada bono se suma donde corresponda y se marca en <span class="chip k-extra">verde agua</span>. Desmarca la casilla cuando no aplique.</p></div>
+ <div class="grid"><section class="card s12"><h2>Bonuses</h2>
+  ${c.extras.map((x,i)=>`<div class="xr"><input type="checkbox" class="chk" data-b="extras.${i}.on" data-t="c" ${x.on!==false?'checked':''} aria-label="Active"><div>${inp(`extras.${i}.n`,x.n,'s','placeholder="Name"')}</div><div class="xt">${sel(`extras.${i}.t`,x.t,TG)}</div>${inp(`extras.${i}.v`,x.v)}<div class="xt">${inp(`extras.${i}.no`,x.no||'','s','placeholder="Note"')}</div><button class="ic" data-a="delx" data-i="${i}" aria-label="Quitar">×</button></div>`).join('')||'<p class="empty">Sin bonos todavía.</p>'}
+  <div class="bar" style="margin-top:10px"><button class="btn" data-a="addx">+ Añadir bono</button></div></section>
+ <section class="card s4"><h2>Feats</h2><textarea data-b="feats" data-t="s" placeholder="One feat per line">${esc(c.feats)}</textarea></section>
+ <section class="card s4"><h2>Equipment</h2><textarea data-b="gear" data-t="s" placeholder="Items, coins, monster parts…">${esc(c.gear)}</textarea></section>
+ <section class="card s4"><h2>Notes</h2><textarea data-b="notes" data-t="s" placeholder="Backstory, allies, quests…">${esc(c.notes)}</textarea></section></div>`}
+
+function vPj(){const ids=Object.keys(CH).sort((a,b)=>(CH[b].upd||0)-(CH[a].upd||0));
+ return`<div class="pgh"><div class="tag">Characters</div><h1>Tus personajes</h1><p class="small">${db?'Se guardan en tu cuenta y los ves desde cualquier dispositivo.':'Se guardan solo en este dispositivo. Usa «Copia de seguridad» para respaldarlos o pasarlos a otro equipo.'}</p></div>
+ <div class="bar"><button class="btn" data-a="newc">+ Nuevo personaje</button></div>
+ <div class="list">${ids.map(id=>{const c=CH[id],o=calc(c);return`<div class="pc ${id===cur?'cur':''}">${portrait(c)}<div><div class="wname">${esc(c.name||'Unnamed')}</div><div class="clr" style="margin:4px 0 0"><span class="chip k-race">${esc(o.r.n)}</span>${o.cls.map(k=>`<span class="chip ${isHB(k)?'k-dm':'k-class'}">${esc(k.d.n)} ${k.l}</span>`).join('')}</div></div>
+  <div class="bar" style="margin:0"><button class="btn sm" data-a="open" data-id="${id}">Abrir</button><button class="btn g sm" data-a="dup" data-id="${id}">Duplicar</button>${ids.length>1?`<button class="btn red sm" data-a="delp" data-id="${id}">${S.del===id?'¿Seguro? Borrar':'Borrar'}</button>`:''}</div></div>`}).join('')}</div>
+ <section class="card s12" style="margin-top:20px"><h2>Copia de seguridad</h2><p class="small">Descarga tus personajes como archivo para respaldarlos o pasarlos a otro equipo (PC o celular). Al abrir un archivo se agregan aquí; si ya existía el mismo personaje, se actualiza.</p>
+  <div class="bar"><button class="btn" data-a="xexp">Descargar personaje abierto (.json)</button><button class="btn" data-a="xexpall">Descargar todos (.json)</button><button class="btn" data-a="ximp">Abrir archivo .json…</button><input type="file" id="ximpf" accept=".json,application/json" multiple hidden></div><p class="small" style="margin:10px 0 4px">O como texto:</p><div class="bar"><button class="btn g" data-a="exp">Copiar personaje abierto</button><button class="btn g" data-a="imp">Importar lo pegado</button></div><textarea id="io" placeholder="Pega aquí el texto de un personaje"></textarea></section>`}
+
+function openW(ci,to,nc){const c=C();let from=0;if(nc){ci=-1;to=1}else{const e=c.classes[ci];if(!e)return;from=num(e.lvl);if(to<=from)return}W={ci,nc:nc||'',from,to,hp:[],sk:{},ab:{},ft:{},seen:W?W.seen:0,cross:0,req:0};const o=calcW();for(let i=0;i<to-from;i++)W.hp.push(Math.floor(o.k.hd/2)+1);rW()}
+function calcW(){const c=C(),b=calc(c),cc=JSON.parse(JSON.stringify(c));let idx=W.ci;if(W.nc){cc.classes.push({cls:W.nc,lvl:1,ov:{},note:''});idx=cc.classes.length-1}else cc.classes[W.ci].lvl=W.to;const a=calc(cc);const k=a.cls.find(x=>x.i===idx);
+ const n=W.to-W.from,per=a.spPer(k),sp=per*n;const lvls=[];for(let l=b.lvl+1;l<=a.lvl;l++)lvls.push(l);
+ const abN=lvls.filter(l=>l%4===0).length,featN=lvls.filter(l=>l===1||l%3===0).length;const fe=a.feat.find(f=>f.k.i===idx);const nf=fe?fe.all.filter(x=>x.lv>W.from&&x.lv<=W.to):[];const bfN=nf.filter(x=>x.g==='bf').length;
+ const warn=[];const mh=a.cls.some(x=>x.d.id==='monsterhunter');if(mh&&a.cls.length>1)warn.push("Monster Hunter Code: a Monster Hunter who multiclasses can't gain more Monster Hunter levels and can't craft new Monster Hunter gear (Ex Monster Hunters).");
+ return{b,a,k,idx,n,sp,per,abN,featN,bfN,nf,warn,used:Object.values(W.sk).reduce((s,v)=>s+v,0)}}
+function rW(){const o=calcW(),{b,a,k}=o,con=a.M('con');const box=$('#lvl');const sc=box.scrollTop;
+ const g=(l,x,y)=>`<div class="gn ${y!==x?'up':''}"><small>${l}</small><span>${x}${y!==x?` → <b>${y}</b>`:''}</span></div>`;
+ const hpT=W.hp.reduce((s,v)=>s+Math.max(1,num(v)+con),0);
+ const skr=a.sk.map((x,i)=>x&&(x.cs||W.cross||W.sk[i])?`<div class="skr ${W.sk[i]?'on':''}"><span>${esc(x.d.n)}${x.s.sub?' ('+esc(x.s.sub)+')':''}${x.cs?'':' <span class="small">cc</span>'}</span><span class="small">${num(x.s.r)}${W.sk[i]?` → <b class="okc">${num(x.s.r)+W.sk[i]*(x.cs?1:.5)}</b>`:''}</span><button class="ic" data-a="wsk" data-i="${i}" data-d="-1" aria-label="Quitar punto">−</button><button class="ic" data-a="wsk" data-i="${i}" data-d="1" aria-label="Añadir punto">+</button></div>`:'').join('');
+ const rem=o.sp-o.used;
+ box.innerHTML=`<div class="lvm ${W.seen?'noanim':''}"><div class="burst"><div class="rays"></div>${Array.from({length:16},(_,i)=>`<i class="spark" style="left:${(i*37)%100}%;animation-delay:${(i*0.17).toFixed(2)}s"></i>`).join('')}
+  <div class="lvT">LEVEL UP!</div><div class="lvN">${esc(k.d.n)} <b>${W.to}</b></div><div class="small" style="position:relative">Character level ${b.lvl} → ${a.lvl}</div></div>
+  <section class="lvs" style="animation-delay:.15s"><h3>Class for this level <small>${link('https://srd.dndtools.org/srd/classes/classes.html#multiclass-characters','Multiclass rules ↗')}</small></h3><select data-wc="1">${C().classes.map((e,i)=>{const d=clsOf(C(),e.cls);return d?`<option value="e${i}" ${!W.nc&&W.ci===i?'selected':''}>${esc(d.n)}: ${num(e.lvl)} → ${num(e.lvl)+(!W.nc&&W.ci===i?W.to-W.from:1)}</option>`:''}).join('')}<optgroup label="New class (multiclass)">${allCls(C()).filter(d=>!C().classes.some(e=>e.cls===d.id)).map(d=>`<option value="n${esc(d.id)}" ${W.nc===d.id?'selected':''}>${esc(d.n)}${d.pr?' (prestige)':''}: 1st level</option>`).join('')}</optgroup></select>
+  ${o.warn.map(w=>`<div class="warn">⚠ ${esc(w)}</div>`).join('')}${k.d.pr?`<div class="warn"><b>Prestige requirements:</b> ${esc(k.d.req||'Sin requisitos anotados.')}<label style="display:flex;gap:8px;align-items:center;margin-top:6px"><input type="checkbox" class="chk" data-wreq="1" ${W.req?'checked':''}> Cumplo los requisitos</label></div>`:''}</section>
+  <section class="lvs" style="animation-delay:.25s"><h3>Lo que ganaste</h3><div class="gains">${g('Base attack',b.it(b.bab),a.it(a.bab))}${SVK.map((s,i)=>g(SVN[i],sg(b.sv[s].t),sg(a.sv[s].t))).join('')}${g('Initiative',sg(b.init),sg(a.init))}${g('Max ranks',b.lvl+3,a.lvl+3)}${g('Hit points',b.hpMax,b.hpMax+hpT)}</div></section>
+  <section class="lvs" style="animation-delay:.4s"><h3>Hit points <small>d${k.hd} ${sg(con)} CON por nivel</small></h3>${W.hp.map((v,i)=>`<div class="hpr"><span class="small">Nivel ${W.from+i+1}:</span><span class="die" id="die${i}">🎲</span><input data-w="${i}" inputmode="numeric" value="${esc(v)}" aria-label="Resultado del dado"><button class="btn sm" data-a="wroll" data-i="${i}">Tirar d${k.hd}</button><button class="btn g sm" data-a="wavg" data-i="${i}">Promedio</button><span class="small">= ${Math.max(1,num(v)+con)} PG</span></div>`).join('')}<div class="small" style="margin-top:6px">Total: <b id="whp" class="okc">+${hpT} PG</b></div></section>
+  <section class="lvs" style="animation-delay:.55s"><h3>Skill points <small>${o.per} por nivel (${k.sp} ${sg(a.M('int'))} INT${a.r.hum?' +1 human':''})</small></h3><div class="clr" style="margin:0 0 10px"><span class="rem ${rem<=0?'z':''}">${rem}</span><span class="small">de ${o.sp} por repartir</span><button class="btn g sm" data-a="wcross">${W.cross?'Solo de clase':'Mostrar cross-class'}</button></div><div class="skl">${skr}</div></section>
+  ${o.abN?`<section class="lvs"><h3>Ability score increase <small>+1 a una característica${o.abN>1?' (×'+o.abN+')':''}</small></h3><div class="abp">${AB.map(x=>`<button class="btn ${W.ab[x]?'on':'g'}" data-a="wab" data-x="${x}">${ABS[x]} ${a.ab[x].t}${W.ab[x]?' → '+(a.ab[x].t+W.ab[x]):''}</button>`).join('')}</div></section>`:''}
+  ${o.featN+o.bfN?`<section class="lvs"><h3>New feats <small>${o.featN?o.featN+' por nivel de personaje':''}${o.featN&&o.bfN?' + ':''}${o.bfN?o.bfN+' bonus feat de clase':''}</small></h3>${Array.from({length:o.featN+o.bfN},(_,i)=>`<input data-wf="${i}" value="${esc(W.ft[i]||'')}" placeholder="${i<o.featN?'Feat':'Bonus feat'}" style="margin-bottom:6px">`).join('')}</section>`:''}
+  <section class="lvs" style="animation-delay:.7s"><h3>New class features</h3>${o.nf.length?o.nf.map((x,i)=>`<div class="ft" style="animation:in .4s ${(.8+i*.12).toFixed(2)}s both"><b>${esc(x.n)}</b> <span class="lv">Lv ${x.lv}</span><p>${esc(x.d)}</p>${link(x.src||k.d.src)}</div>`).join(''):'<p class="empty">Sin habilidades nuevas en este nivel; revisa la tabla de la clase.</p>'}</section>
+  <div class="lvf"><button class="btn g" data-a="wx">Cancelar</button><button class="btn lu" data-a="wok">✦ Aplicar subida de nivel</button></div></div>`;
+ box.classList.add('on');box.scrollTop=sc;W.seen=1;document.body.style.overflow='hidden'}
+function closeW(){W=null;$('#lvl').classList.remove('on');$('#lvl').innerHTML='';document.body.style.overflow=''}
+function applyW(){const c=C(),o=calcW(),con=o.a.M('con');const hp=W.hp.reduce((s,v)=>s+Math.max(1,num(v)+con),0);
+ if(o.k.d.pr&&!W.req){toast('Marca que cumples los requisitos de prestigio');return}if(W.nc)c.classes.push({cls:W.nc,lvl:1,ov:{},note:''});else c.classes[W.ci].lvl=W.to;c.hp.max=num(c.hp.max)+hp;c.hp.cur=num(c.hp.cur)+hp;
+ for(const i in W.sk){const x=o.a.sk[i];if(x)c.skills[i].r=num(c.skills[i].r)+W.sk[i]*(x.cs?1:.5)}
+ for(const a in W.ab)c.ab[a]=num(c.ab[a])+W.ab[a];
+ const fts=Object.values(W.ft).map(s=>s.trim()).filter(Boolean);if(fts.length)c.feats=(c.feats?c.feats.replace(/\s+$/,'')+'\n':'')+fts.map(f=>f+' (lv '+o.a.lvl+')').join('\n');
+ const nm=o.k.d.n,to=W.to;closeW();save();render();toast('✦ '+nm+' nivel '+to+'. +'+hp+' PG')}
+
+const V={hoja:vHoja,clase:vClase,pericias:vPericias,bonos:vBonos,personajes:vPj};
+let view='hoja';const prev={};
+const bump=e=>{e.classList.remove('pop');void e.offsetWidth;e.classList.add('pop')};
+function render(){const a=document.activeElement,key=a&&a.dataset&&a.dataset.b;
+ const opened=[...document.querySelectorAll('#app details[open]')].map(d=>d.dataset.o||'').filter(Boolean);const y=window.scrollY;
+ PP=[];$('#app').innerHTML=V[view]();
+ document.querySelectorAll('#app details').forEach((d,i)=>{d.dataset.o=view+i;if(opened.includes(view+i))d.open=true});
+ document.querySelectorAll('nav a').forEach(n=>n.classList.toggle('act',n.dataset.v===view));
+ document.querySelectorAll('#app [data-k]').forEach(e=>{const k=e.dataset.k,v=e.textContent;if(prev[k]!==undefined&&prev[k]!==v)bump(e);prev[k]=v});
+ if(key){const n=document.querySelector(`#app [data-b="${CSS.escape(key)}"]`);if(n)n.focus({preventScroll:true})}
+ window.scrollTo(0,y)}
+function soft(){PP=[];const t=document.createElement('div');t.innerHTML=V[view]();const m=new Map();t.querySelectorAll('[data-k]').forEach(e=>m.set(e.dataset.k,e));
+ document.querySelectorAll('#app [data-k]').forEach(e=>{const n=m.get(e.dataset.k);if(!n)return;const cl=n.className;if(e.className.replace(/\s*pop/,'')!==cl)e.className=cl;if(n.dataset.pp!=null)e.dataset.pp=n.dataset.pp;
+  if(e.innerHTML!==n.innerHTML){e.innerHTML=n.innerHTML;bump(e)}prev[e.dataset.k]=e.textContent});
+ const ae=document.activeElement;t.querySelectorAll('input[data-b]').forEach(n=>{const e=document.querySelector(`#app [data-b="${CSS.escape(n.dataset.b)}"]`);if(!e||e===ae)return;if(n.type==='checkbox')e.checked=n.hasAttribute('checked');else{const v=n.getAttribute('value')??'';if(e.value!==v){e.value=v;if(e.dataset.abt)bump(e)}}e.className=n.className})}
+function route(){const h=location.hash.slice(1);const nv=V[h]?h:'hoja';if(nv!==view){view=nv;Object.keys(prev).forEach(k=>delete prev[k]);render();window.scrollTo(0,0)}else render()}
+
+function setP(o,path,v){const k=path.split('.');let t=o;for(let i=0;i<k.length-1;i++){if(t[k[i]]==null)t[k[i]]={};t=t[k[i]]}t[k[k.length-1]]=v}
+function getP(o,path){return path.split('.').reduce((t,k)=>t==null?t:t[k],o)}
+function val(e){if(e.dataset.t==='c')return e.checked;if(e.dataset.t==='s'||e.tagName==='SELECT')return e.value;const s=e.value.trim();if(s==='')return'';const n=parseFloat(s);return isNaN(n)?'':n}
+document.addEventListener('input',e=>{const t=e.target;
+ if(t.dataset.w!=null&&W){W.hp[+t.dataset.w]=t.value;const o=calcW(),con=o.a.M('con');const tot=W.hp.reduce((s,v)=>s+Math.max(1,num(v)+con),0);$('#whp').textContent='+'+tot+' PG';t.parentElement.lastElementChild.textContent='= '+Math.max(1,num(t.value)+con)+' PG';return}
+ if(t.dataset.wf!=null&&W){W.ft[+t.dataset.wf]=t.value;return}
+ if(t.dataset.img){const c=C();if(!c.imgP)c.imgP={x:50,y:25,z:100};setP(c,t.dataset.b,num(t.value));save();const im=$('#pimg');if(im)im.setAttribute('style',imgSt(c));return}
+ if(!t.dataset.b||t.tagName==='SELECT'||t.type==='checkbox')return;const c=C();
+ if(t.dataset.abt){const v=val(t);if(v==='')return;const a=t.dataset.abt,o=calc(c);c.ab[a]=v-(o.ab[a].t-o.ab[a].base)}
+ else setP(c,t.dataset.b,val(t));
+ if(c.sample&&t.dataset.b==='name')delete c.sample;save();if(t.dataset.t!=='s'||/^(weapons|crace)/.test(t.dataset.b))soft()});
+document.addEventListener('change',e=>{const t=e.target;if(t.dataset.a==='img')return loadImg(t);const c=C();
+ if(t.dataset.wc&&W){const v=t.value;if(v[0]==='e'){const i=+v.slice(1);openW(i,num(c.classes[i].lvl)+1)}else openW(-1,1,v.slice(1));return}
+ if(t.dataset.wreq&&W){W.req=t.checked;return}
+ if(t.dataset.lv!=null){const i=+t.dataset.lv,old=num(c.classes[i].lvl),nv=Math.max(1,Math.min(40,Math.round(num(t.value))||old));if(nv>old){t.value=old;openW(i,nv)}else if(nv<old){c.classes[i].lvl=nv;save();render();toast('Nivel bajado a '+nv)}else t.value=old;return}
+ if(!t.dataset.b)return;
+ if(t.tagName==='SELECT'||t.type==='checkbox'){if(/^classes\.\d+\.cls$/.test(t.dataset.b))c.classes[+t.dataset.b.split('.')[1]].ov={};setP(c,t.dataset.b,val(t));save();render()}
+ else if(t.dataset.abt)soft()});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset&&e.target.dataset.lv!=null)e.target.blur();if(e.key==='Escape'&&W)closeW()});
+const pop=$('#pop');
+document.addEventListener('click',e=>{const q=e.target.closest('[data-pp]');
+ if(q&&PP[+q.dataset.pp]){const ps=PP[+q.dataset.pp];if(!ps.length){pop.classList.remove('on')}else{pop.innerHTML=ps.map(p=>`<div><span class="${p.k==='base'?'':'k-'+p.k}" style="color:${p.k==='base'?'inherit':'var(--c)'}">${esc(p.l)}</span><b>${sg(p.v)}</b></div>`).join('');const r=q.getBoundingClientRect();pop.classList.add('on');pop.style.left=Math.max(8,Math.min(innerWidth-pop.offsetWidth-8,r.left))+'px';pop.style.top=(r.bottom+6+pop.offsetHeight>innerHeight?r.top-pop.offsetHeight-6:r.bottom+6)+'px'}}else pop.classList.remove('on');
+ const b=e.target.closest('[data-a]');if(!b||b.tagName==='INPUT')return;const a=b.dataset.a,c=C(),i=+b.dataset.i;let ok=1;
+ if(W&&['wroll','wavg','wsk','wcross','wab'].includes(a)){const o=calcW();
+  if(a==='wroll'){W.hp[i]=1+Math.floor(Math.random()*o.k.hd);rW();const d=$('#die'+i);if(d){d.classList.add('roll')}}
+  else if(a==='wavg'){W.hp[i]=Math.floor(o.k.hd/2)+1;rW()}
+  else if(a==='wsk'){const x=o.a.sk[i],d=+b.dataset.d,cu=W.sk[i]||0;if(d>0){if(o.sp-o.used<=0){toast('No te quedan puntos');return}const max=x.cs?o.a.lvl+3:(o.a.lvl+3)/2;if(num(x.s.r)+(cu+1)*(x.cs?1:.5)>max){toast('Llegaste al máximo de rangos');return}}W.sk[i]=Math.max(0,cu+d);if(!W.sk[i])delete W.sk[i];rW()}
+  else if(a==='wcross'){W.cross=!W.cross;rW()}
+  else if(a==='wab'){const x=b.dataset.x;const used=Object.values(W.ab).reduce((s,v)=>s+v,0);if(W.ab[x])delete W.ab[x];else if(used<o.abN)W.ab[x]=1;else W.ab={[x]:1};rW()}
+  return}
+ if(a==='wx'){closeW();return}if(a==='wok'){applyW();return}
+ if(a==='lvup'){let j=0;c.classes.forEach((e,x)=>{if(num(e.lvl)>num(c.classes[j].lvl))j=x});openW(j,num(c.classes[j].lvl)+1);return}
+ if(a==='mode'){setMode(document.documentElement.dataset.skin==='light'?'dark':'light');return}
+ if(a==='hp'){const n=Math.abs(num($('#hpn').value)||1);c.hp.cur=num(c.hp.cur)+n*(+b.dataset.d);const m=calc(c).hpMax;if(c.hp.cur>m)c.hp.cur=m;save();soft();return}
+ else if(a==='orig'){S.orig=!S.orig;ok=0}
+ else if(a==='addw')c.weapons.push({n:'',ab:'str',enh:0,mi:0,dmg:'1d8',da:'str',dm:0,crit:'×2',rng:'',ty:'',no:''});
+ else if(a==='delw')c.weapons.splice(i,1);
+ else if(a==='addx')c.extras.push({n:'',t:'ac',v:1,on:true,no:''});
+ else if(a==='delx')c.extras.splice(i,1);
+ else if(a==='addc')c.classes.push({cls:'fighter',lvl:1,ov:{},note:''});
+ else if(a==='delc')c.classes.splice(i,1);
+ else if(a==='dups'){const s=c.skills[i];c.skills.splice(i+1,0,{id:s.id,sub:'',r:0,m:0,cs:null})}
+ else if(a==='dels')c.skills.splice(i,1);
+ else if(a==='addcf'){const w=b.closest('[data-cf]'),q=n=>w.querySelector(`[name=${n}]`).value.trim();if(!q('n')){toast('Ponle un nombre');return}c.cfeat.push({cls:w.dataset.cf,lv:num(q('lv'))||1,n:q('n'),d:q('d'),src:q('src')});toast('Habilidad añadida')}
+ else if(a==='delcf')c.cfeat.splice(i,1);
+ else if(a==='addcc'){const w=$('#ccf'),q=n=>w.querySelector(`[name=${n}]`).value.trim();if(!q('n')){toast('Ponle un nombre a la clase');return}
+  const ft=$('#ccft').value.split('\n').map(l=>l.split('|').map(s=>s.trim())).filter(x=>x[0]&&x[1]).map(x=>`${num(x[0])||1}|${x[1].replace(/\|/g,'/')}|${(x[2]||'').replace(/\|/g,'/')}`).join('\n');
+  const k={id:'cc'+uid(),n:q('n'),src:q('src'),hd:num(q('hd')),bab:q('bab'),sv:q('s0')+q('s1')+q('s2'),sp:num(q('sp'))||2,sk:[...document.querySelectorAll('[name=sk]:checked')].map(x=>x.value).join(' '),ft,pr:w.querySelector('[name=pr]').checked?1:0,req:$('#ccrq').value.trim()};c.ccls.push(k);toast('Clase creada. Tómala con ✦ Level up o cámbiala en el selector de clase.')}
+ else if(a==='delcc'){const id=b.dataset.id;if(S.dcc!==id){S.dcc=id;ok=0}else{c.ccls=c.ccls.filter(k=>k.id!==id);c.classes=c.classes.filter(x=>x.cls!==id);if(!c.classes.length)c.classes.push({cls:'fighter',lvl:1,ov:{},note:''});c.cfeat=c.cfeat.filter(x=>x.cls!==id);S.dcc=null}}
+ else if(a==='newc'){const n=blank();CH[n.id]=n;cur=n.id;save(n.id);location.hash='hoja';return}
+ else if(a==='open'){cur=b.dataset.id;persist();location.hash='hoja';return}
+ else if(a==='dup'){const n=JSON.parse(JSON.stringify(CH[b.dataset.id]));n.id=uid();n.name=(n.name||'Unnamed')+' (copy)';delete n.sample;CH[n.id]=n;save(n.id)}
+ else if(a==='delp'){const id=b.dataset.id;if(S.del!==id){S.del=id;render();return}delete CH[id];S.del=null;if(cur===id)cur=Object.keys(CH)[0];save(id);render();return}
+ else if(a==='exp'){navigator.clipboard.writeText(JSON.stringify(c)).then(()=>toast('Copiado'),()=>{$('#io').value=JSON.stringify(c);toast('Cópialo desde el cuadro')});return}
+ else if(a==='imp'){try{const n=fix(JSON.parse($('#io').value));n.id=uid();CH[n.id]=n;cur=n.id;save(n.id);toast('Importado');location.hash='hoja'}catch(x){toast('Ese texto no es un personaje válido')}return}
+ else return;
+ if(ok)save();render()});
+window.addEventListener('scroll',()=>pop.classList.remove('on'),{passive:true});
+function loadImg(t){const f=t.files&&t.files[0];if(!f)return;const im=new Image();im.onload=()=>{const k=Math.min(1,520/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=Math.round(im.width*k);cv.height=Math.round(im.height*k);cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);C().img=cv.toDataURL('image/jpeg',.85);C().imgP={x:50,y:25,z:100};URL.revokeObjectURL(im.src);save();render();toast('Imagen actualizada')};im.onerror=()=>toast('No pude leer esa imagen');im.src=URL.createObjectURL(f)}
+
+function setMode(m){document.documentElement.dataset.skin=m;$('#mode').textContent=m==='light'?'☾':'☀';try{localStorage.setItem('dnd35-mode',m)}catch(e){}}
+{let m=null;try{m=localStorage.getItem('dnd35-mode')}catch(e){}if(!m){const th=document.documentElement.dataset.theme;m=th==='light'||th==='dark'?th:(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')}setMode(m)}
+window.addEventListener('hashchange',route);
+view=V[location.hash.slice(1)]?location.hash.slice(1):'hoja';
+render();st('Guardado aquí');
+
+const xname=c=>(String(c.name||'personaje').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^\w-]+/g,'_').replace(/^_+|_+$/g,'')||'personaje');
+function xdl(obj,fn){const u=URL.createObjectURL(new Blob([JSON.stringify(obj,null,1)],{type:'application/json'}));const a=document.createElement('a');a.href=u;a.download=fn;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
+function xadd(n){if(!n||typeof n!=='object'||!n.classes||!n.ab)throw 0;n=fix(n);if(!n.id)n.id=uid();delete n.sample;
+ const ex=CH[n.id];if(ex&&(ex.upd||0)>(n.upd||0)){n.id=uid();n.name=(n.name||'')+' (importado)'}
+ CH[n.id]=n;pend.add(n.id);return n.id}
+async function ximport(files){let ok=0,bad=0,last=null;
+ for(const f of files){try{const d=JSON.parse(await f.text());const list=Array.isArray(d)?d:(d&&Array.isArray(d.chars)?d.chars:[d]);for(const c of list){try{last=xadd(c);ok++}catch(e){bad++}}}catch(e){bad++}}
+ if(last){const s=Object.values(CH).filter(c=>c.sample);if(s.length&&Object.keys(CH).length>s.length)s.forEach(c=>delete CH[c.id]);cur=last;persist();render()}
+ toast(ok?(ok===1?'Personaje importado':ok+' personajes importados')+(bad?' ('+bad+' con error)':''):'Ese archivo no tiene personajes válidos')}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
+ if(a==='xexp'){const c=C();xdl(c,xname(c)+'.dnd35.json');toast('Descargado')}
+ else if(a==='xexpall'){const all=Object.values(CH).filter(c=>!c.sample);if(!all.length)return toast('No hay personajes propios todavía');xdl({app:'dnd35-hoja',ver:1,date:new Date().toISOString(),chars:all},'personajes-dnd35-'+new Date().toISOString().slice(0,10)+'.json');toast('Descargados '+all.length)}
+ else if(a==='ximp'){const f=$('#ximpf');if(f){f.value='';f.click()}}});
+document.addEventListener('change',e=>{if(e.target.id==='ximpf'&&e.target.files.length)ximport([...e.target.files])});
+document.addEventListener('dragover',e=>{if(e.dataTransfer&&[...e.dataTransfer.types].includes('Files'))e.preventDefault()});
+document.addEventListener('drop',e=>{const fs=[...(e.dataTransfer?e.dataTransfer.files:[])].filter(f=>/\.json$/i.test(f.name));if(fs.length){e.preventDefault();ximport(fs)}});
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+if('serviceWorker'in navigator&&location.protocol!=='file:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+}
+</script>
+</body>
+</html>
