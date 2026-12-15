@@ -51,7 +51,7 @@ patch(
 patch(
     '<button class="btn g" data-a="exp">Copiar personaje abierto</button>',
     '<button class="btn" data-a="xexp">Descargar personaje abierto (.json)</button>'
-    '<button class="btn" data-a="xexpall">Descargar todos (.json)</button>'
+    '<button class="btn" data-a="xexpall">Descargar todo, con la campaña (.json)</button>'
     '<button class="btn" data-a="ximp">Abrir archivo .json…</button>'
     '<input type="file" id="ximpf" accept=".json,application/json" multiple hidden>'
     '</div><p class="small" style="margin:10px 0 4px">O como texto:</p><div class="bar">'
@@ -71,13 +71,13 @@ function xdl(obj,fn){const u=URL.createObjectURL(new Blob([JSON.stringify(obj,nu
 function xadd(n){if(!n||typeof n!=='object'||!n.classes||!n.ab)throw 0;n=fix(n);if(!n.id)n.id=uid();delete n.sample;
  const ex=CH[n.id];if(ex&&(ex.upd||0)>(n.upd||0)){n.id=uid();n.name=(n.name||'')+' (importado)'}
  CH[n.id]=n;pend.add(n.id);return n.id}
-async function ximport(files){let ok=0,bad=0,last=null;
- for(const f of files){try{const d=JSON.parse(await f.text());const list=Array.isArray(d)?d:(d&&Array.isArray(d.chars)?d.chars:[d]);for(const c of list){try{last=xadd(c);ok++}catch(e){bad++}}}catch(e){bad++}}
+async function ximport(files){let ok=0,bad=0,last=null,camp='';
+ for(const f of files){try{const d=JSON.parse(await f.text());if(d&&d.camp&&typeof d.camp==='object'&&!Array.isArray(d.camp)){if((d.camp.upd||0)>=(CP.upd||0)){CP=fixCP(d.camp);persistCP();camp=' Campaña actualizada (bestiario, grupo y diario).'}else camp=' La campaña de este equipo es más nueva, así que la dejé como estaba.';if(!Array.isArray(d.chars)||!d.chars.length){if(view==='inicio')render();continue}}const list=Array.isArray(d)?d:(d&&Array.isArray(d.chars)?d.chars:[d]);for(const c of list){try{last=xadd(c);ok++}catch(e){bad++}}}catch(e){bad++}}
  if(last){const s=Object.values(CH).filter(c=>c.sample);if(s.length&&Object.keys(CH).length>s.length)s.forEach(c=>delete CH[c.id]);cur=last;persist();render()}
- toast(ok?(ok===1?'Personaje importado':ok+' personajes importados')+(bad?' ('+bad+' con error)':''):'Ese archivo no tiene personajes válidos')}
+ if(camp&&!last&&view==='inicio')render();toast(ok?(ok===1?'Personaje importado':ok+' personajes importados')+(bad?' ('+bad+' con error)':'')+camp:camp?camp.trim():'Ese archivo no tiene personajes válidos')}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
  if(a==='xexp'){const c=C();xdl(c,xname(c)+'.dnd35.json');toast('Descargado')}
- else if(a==='xexpall'){const all=Object.values(CH).filter(c=>!c.sample);if(!all.length)return toast('No hay personajes propios todavía');xdl({app:'dnd35-hoja',ver:1,date:new Date().toISOString(),chars:all},'personajes-dnd35-'+new Date().toISOString().slice(0,10)+'.json');toast('Descargados '+all.length)}
+ else if(a==='xexpall'){const all=Object.values(CH).filter(c=>!c.sample);if(!all.length&&!CP.upd)return toast('No hay personajes ni campaña propios todavía');xdl({app:'dnd35-hoja',ver:1,date:new Date().toISOString(),chars:all,camp:CP},'personajes-dnd35-'+new Date().toISOString().slice(0,10)+'.json');toast('Descargados '+all.length)}
  else if(a==='ximp'){const f=$('#ximpf');if(f){f.value='';f.click()}}});
 document.addEventListener('change',e=>{if(e.target.id==='ximpf'&&e.target.files.length)ximport([...e.target.files])});
 document.addEventListener('dragover',e=>{if(e.dataTransfer&&[...e.dataTransfer.types].includes('Files'))e.preventDefault()});
@@ -115,8 +115,16 @@ SPELLS = SRC.parent / "spells35.js"
 if not SPELLS.exists():
     sys.exit("ERROR: falta spells35.js junto a index.html")
 shutil.copy(SPELLS, OUT / "spells35.js")
+# Bestiario (monstruos del SRD + índice de dandwiki) y referencias de reglas: se cargan al abrir el inicio.
+EXTRA = []
+for name in ("monsters35.js", "ref35.js"):
+    f = SRC.parent / name
+    if not f.exists():
+        sys.exit(f"ERROR: falta {name} junto a index.html")
+    shutil.copy(f, OUT / name)
+    EXTRA.append(f.read_bytes())
 
-ver = hashlib.sha256(html.encode() + DICE.read_bytes() + SPELLS.read_bytes()).hexdigest()[:10]
+ver = hashlib.sha256(html.encode() + DICE.read_bytes() + SPELLS.read_bytes() + b"".join(EXTRA)).hexdigest()[:10]
 sw = (HERE / "sw.template.js").read_text(encoding="utf-8").replace("__VERSION__", ver)
 (OUT / "sw.js").write_text(sw, encoding="utf-8")
 print(f"OK: site/ generado desde {SRC.name} (versión {ver})")
