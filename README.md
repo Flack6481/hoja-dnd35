@@ -16,5 +16,7 @@ en el otro dispositivo.
 ## Para mantenerlo
 - `index.html`, `manifest.webmanifest`, `sw.js`, `icons/`, `dice3d.js` — el sitio publicado
   (`dice3d.js` son los dados 3D; su fuente está en `tools/dice/`).
+- `bg/` — fondos del menú del d20: pinturas de dominio público de Wikimedia Commons, ya difuminadas.
+  Cada una muestra su autor, título y link a la fuente en la página.
 - `tools/build.py` — genera el sitio a partir de la hoja original (versión de Claude):
   `python3 tools/build.py ruta/a/hoja/index.html` y copiar el resultado de `tools/site/` a la raíz.

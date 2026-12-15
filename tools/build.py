@@ -124,7 +124,17 @@ for name in ("monsters35.js", "ref35.js"):
     shutil.copy(f, OUT / name)
     EXTRA.append(f.read_bytes())
 
+# Fondos del menú del d20: pinturas de dominio público (Wikimedia Commons), ya difuminadas.
+BGDIR = SRC.parent / "bg"
+BG = sorted(BGDIR.glob("*.jpg")) if BGDIR.exists() else []
+if BG:
+    (OUT / "bg").mkdir()
+for f in BG:
+    shutil.copy(f, OUT / "bg" / f.name)
+    EXTRA.append(f.read_bytes())
+
 ver = hashlib.sha256(html.encode() + DICE.read_bytes() + SPELLS.read_bytes() + b"".join(EXTRA)).hexdigest()[:10]
-sw = (HERE / "sw.template.js").read_text(encoding="utf-8").replace("__VERSION__", ver)
+bg_shell = "".join(f", './bg/{f.name}'" for f in BG)
+sw = (HERE / "sw.template.js").read_text(encoding="utf-8").replace("__VERSION__", ver).replace("__BG__", bg_shell)
 (OUT / "sw.js").write_text(sw, encoding="utf-8")
 print(f"OK: site/ generado desde {SRC.name} (versión {ver})")
