@@ -212,17 +212,36 @@ function init() {
   const scene = new Scene();
   const camera = new PerspectiveCamera(30, 1, 1, 400);
   camera.position.set(0, 40, 14); camera.lookAt(0, 0, 0);
+  camera.updateMatrixWorld();
   scene.add(new HemisphereLight(0xfff3dc, 0x3a2350, 1.9));
   const dl = new DirectionalLight(0xffffff, 2.4); dl.position.set(-8, 22, 12); scene.add(dl);
   const dl2 = new DirectionalLight(0xc9a0ff, .6); dl2.position.set(10, 8, -6); scene.add(dl2);
-  R = { canvas, renderer, scene, camera, dice: [], raf: 0, done: null, shTex: shadowTex() };
+  // shPool: sombras reutilizables. Si se desechan, three.js borra su shader y lo recompila en cada tirada.
+  R = { canvas, renderer, scene, camera, dice: [], raf: 0, done: null, shTex: shadowTex(), shGeo: new PlaneGeometry(1, 1), shPool: [], sized: false, compiled: false, cP: null, wait: false, tok: 0 };
+  // Hasta la primera tirada el lienzo queda en 1×1: precargar no reserva memoria de video de pantalla completa.
   const rs = () => {
+    if (!R.sized) return;
     renderer.setSize(innerWidth, innerHeight, false);
     camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
-    if (R.dice.length && !R.raf) renderer.render(scene, camera);
+    if (R.dice.length && !R.raf && !R.wait) renderer.render(scene, camera);
   };
-  addEventListener('resize', rs); rs();
+  R.rs = rs;
+  renderer.setSize(1, 1, false);
+  addEventListener('resize', rs);
   return R;
+}
+function shMesh() {
+  const m = R.shPool.pop();
+  if (m) return m;
+  const s = new Mesh(R.shGeo, new MeshBasicMaterial({ map: R.shTex, transparent: true, depthWrite: false }));
+  s.rotation.x = -Math.PI / 2;
+  return s;
+}
+// Compila los shaders una sola vez y sin congelar la página (KHR_parallel_shader_compile cuando existe).
+function compile(obj) {
+  if (R.compiled) return Promise.resolve();
+  if (!R.cP) R.cP = R.renderer.compileAsync(obj, R.camera, R.scene).then(() => { R.compiled = true }, () => { R.cP = null });
+  return R.cP;
 }
 const ray = new Raycaster(), plane = new Plane(V(0, 1, 0), 0);
 function toWorld(x, y) {
@@ -235,20 +254,60 @@ function randAxis() { const v = V(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)); return v.
 
 function clearNow() {
   if (!R) return;
-  cancelAnimationFrame(R.raf); R.raf = 0;
-  R.dice.forEach(d => { R.scene.remove(d.g); R.scene.remove(d.sh); d.sh.material.dispose(); d.sh.geometry.dispose() });
+  cancelAnimationFrame(R.raf); R.raf = 0; R.wait = false; R.tok++;
+  R.dice.forEach(d => { R.scene.remove(d.g); R.scene.remove(d.sh); R.shPool.push(d.sh) });
   R.dice = [];
   R.renderer.render(R.scene, R.camera);
 }
 
+let SUP = null;
 export function supported() {
-  try { const c = document.createElement('canvas'); return !!(window.WebGLRenderingContext && (c.getContext('webgl2') || c.getContext('webgl'))) } catch (e) { return false }
+  if (R) return true;
+  if (SUP !== null) return SUP;
+  try {
+    const c = document.createElement('canvas');
+    const gl = window.WebGLRenderingContext && (c.getContext('webgl2') || c.getContext('webgl'));
+    SUP = !!gl;
+    const lc = gl && gl.getExtension('WEBGL_lose_context'); if (lc) lc.loseContext();
+  } catch (e) { SUP = false }
+  return SUP;
+}
+
+// Deja todo listo en ratos libres (al acercarse a un botón de tirar): renderizador, shaders y texturas.
+const idle = f => window.requestIdleCallback ? requestIdleCallback(f, { timeout: 800 }) : setTimeout(f, 40);
+const warmed = new Set();
+export function prewarm(theme) {
+  const th = theme === 'light' ? 'light' : 'dark';
+  if (warmed.has(th) || !supported()) return;
+  warmed.add(th);
+  const todo = [20, 6, 8, 10, 4, 12];
+  const next = () => {
+    try {
+      if (R && R.raf) return idle(next); // no quitarle tiempo a una tirada en curso
+      if (!R) { init(); return idle(next) }
+      if (!R.compiled) {
+        if (!R.cP) {
+          const A = dieAsset(20, th), g = new Group(), sh = shMesh();
+          g.add(new Mesh(A.geo, A.mat), new LineSegments(A.edges, A.emat), sh);
+          compile(g).then(() => { R.shPool.push(sh); idle(next) });
+        }
+        return;
+      }
+      const n = todo.shift();
+      if (n == null) return;
+      R.renderer.initTexture(dieAsset(n, th).mat.map);
+      if (n === 20) R.renderer.initTexture(R.shTex);
+      idle(next);
+    } catch (e) { }
+  };
+  idle(next);
 }
 
 // list: [{sides, value}], opts: {from:{x,y}, theme:'dark'|'light', area:{x0,x1,y0,y1} en px}
 export function roll(list, opts = {}) {
   init(); clearNow();
   const { canvas, scene, camera, renderer } = R;
+  if (!R.sized) { R.sized = true; R.rs() }
   clearTimeout(R.fadeT); canvas.style.transition = 'none'; canvas.style.opacity = '1';
   void canvas.offsetWidth; canvas.style.transition = 'opacity .45s ease';
   const W = innerWidth, H = innerHeight;
@@ -269,15 +328,17 @@ export function roll(list, opts = {}) {
     }
     ends.push(best);
   });
+  const texs = new Set([R.shTex]);
   list.forEach((it, k) => {
     const A = dieAsset(it.sides, theme);
+    texs.add(A.mat.map);
     const s = rpx * wpp * A.size;
     const g = new Group();
     const m = new Mesh(A.geo, A.mat); g.add(m);
     const e = new LineSegments(A.edges, A.emat); e.scale.setScalar(1.003); g.add(e);
     g.scale.setScalar(s);
-    const sh = new Mesh(new PlaneGeometry(1, 1), new MeshBasicMaterial({ map: R.shTex, transparent: true, depthWrite: false }));
-    sh.rotation.x = -Math.PI / 2; sh.position.y = .01;
+    const sh = shMesh();
+    sh.position.y = .01;
     scene.add(sh); scene.add(g);
     const p1 = toWorld(ends[k].x, ends[k].y);
     const p0 = toWorld(from.x + 30, from.y + (k - (list.length - 1) / 2) * rpx * .9);
@@ -290,12 +351,19 @@ export function roll(list, opts = {}) {
       rest: A.inr * s, s, so: theme === 'light' ? .5 : .8, Hh: rnd(7, 9) * rpx * wpp, delay: k * 70 + rnd(0, 60), dur: rnd(1250, 1650), verts: A.sh.verts
     });
   });
+  texs.forEach(t => renderer.initTexture(t));
   const q1 = new Quaternion(), q2 = new Quaternion(), tv = new Vector3();
-  const t0 = performance.now();
   const end = Math.max(...R.dice.map(d => d.delay + d.dur));
-  return new Promise(res => {
+  const tok = ++R.tok;
+  R.wait = true;
+  return compile(scene).then(() => new Promise(res => {
+    if (tok !== R.tok) return res([]);
+    R.wait = false;
     R.done = res;
+    // El reloj parte en el primer cuadro: si ese cuadro tarda, no se salta el comienzo del lanzamiento.
+    let t0 = -1;
     const step = now => {
+      if (t0 < 0) t0 = now;
       const t = now - t0;
       for (const d of R.dice) {
         const u = Math.max(0, Math.min(1, (t - d.delay) / d.dur));
@@ -322,7 +390,7 @@ export function roll(list, opts = {}) {
       else { R.raf = 0; const pos = R.dice.map(d => toScreen(d.g.position)); R.done = null; res(pos) }
     };
     R.raf = requestAnimationFrame(step);
-  });
+  }));
 }
 
 export function fade(ms = 450) {
