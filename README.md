@@ -14,6 +14,7 @@ En **Chars → Copia de seguridad**: «Descargar todos (.json)» y luego «Abrir
 en el otro dispositivo.
 
 ## Para mantenerlo
-- `index.html`, `manifest.webmanifest`, `sw.js`, `icons/` — el sitio publicado.
+- `index.html`, `manifest.webmanifest`, `sw.js`, `icons/`, `dice3d.js` — el sitio publicado
+  (`dice3d.js` son los dados 3D; su fuente está en `tools/dice/`).
 - `tools/build.py` — genera el sitio a partir de la hoja original (versión de Claude):
   `python3 tools/build.py ruta/a/hoja/index.html` y copiar el resultado de `tools/site/` a la raíz.

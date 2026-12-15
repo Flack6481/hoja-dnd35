@@ -251,6 +251,99 @@ table.srd tr.fut td{color:var(--mut)}
  .bx.t{width:58px}
  #toast{bottom:90px}
 }
+/* Armas: ataque y daño editables, modificadores con motivo */
+.wf>small{display:flex;align-items:center;gap:2px;min-height:22px}
+input.bx{text-align:center;padding:0 6px;cursor:text}
+.bx.dmg{font-size:17px}
+.rl{display:inline-grid;place-items:center;width:24px;height:22px;margin-left:2px;padding:0;border:0;background:none;color:var(--gold);cursor:pointer;border-radius:5px;transition:color .15s,background .15s}
+.rl svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linejoin:round}
+.rl:hover{color:var(--acc);background:var(--glow)}
+.rl:hover svg{animation:wob .5s ease}
+.wn{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.wn:empty{display:none}
+.wn.pop{animation:in .3s ease}
+.wn i{opacity:.75}
+.wx .wide{grid-column:span 2}
+.f.need input,.wmr.need>input:first-child{border-color:var(--dm);box-shadow:0 0 0 2px color-mix(in srgb,var(--dm) 25%,transparent)}
+.wm{display:grid;gap:2px;margin-top:12px;padding-top:10px;border-top:1px dashed var(--line2)}
+.wmh span{font:400 17px 'IM Fell English SC',serif}
+.wmh small{display:block;font:italic 13px Alegreya,serif;color:var(--mut);margin-bottom:4px}
+.chip.k-race{--c:var(--race)}.chip.k-class{--c:var(--class)}.chip.k-dm{--c:var(--dm)}.chip.k-extra{--c:var(--extra)}.chip.k-temp{--c:var(--temp)}.chip.k-abil{--c:var(--abil)}
+.wmr{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(142px,1.2fr) 64px 64px minmax(0,1.1fr) auto;gap:6px;align-items:end;padding:6px 0;border-bottom:1px dotted var(--line2)}
+.wmr .ic{height:38px;width:38px}
+.wm .btn{justify-self:start;margin-top:6px}
+details .btn.red{margin-top:12px}
+/* Bandeja de dados */
+@keyframes wob{0%,100%{transform:rotate(0)}30%{transform:rotate(-16deg)}65%{transform:rotate(10deg)}}
+@keyframes shk{0%{transform:translate(-4px,2px) rotate(-14deg)}50%{transform:translate(4px,-3px) rotate(12deg)}100%{transform:translate(-4px,2px) rotate(-14deg)}}
+@keyframes land{0%{transform:scale(1.3) rotate(30deg)}100%{transform:none}}
+#tray{position:fixed;top:66px;right:10px;z-index:24;width:72px;max-height:calc(100vh - 78px);overflow:auto;scrollbar-width:none;display:flex;flex-direction:column;align-items:stretch;gap:6px;padding:7px 5px 9px;background:var(--tex),var(--p);border:1px solid var(--line2);border-top:2px solid var(--gold);border-radius:12px;box-shadow:0 6px 22px rgba(0,0,0,.28)}
+#tray::-webkit-scrollbar{display:none}
+#tray .th{background:var(--lb);border:1px solid var(--gold);border-radius:5px;text-align:center;padding:3px 0 2px;font:400 15px 'IM Fell English SC',serif;color:var(--lbt);letter-spacing:.06em}
+#tray .dg{display:grid;gap:3px}
+.die{display:grid;justify-items:center;padding:4px 0 2px;border:1px solid transparent;border-radius:9px;background:transparent;color:var(--gold);cursor:pointer;transition:transform .15s,background .2s,border-color .2s,box-shadow .2s}
+.die svg{width:38px;height:38px;overflow:visible}
+.die span{font:700 11px 'Alegreya Sans SC',sans-serif;letter-spacing:.06em;color:var(--mut);line-height:1.2}
+.die:hover{background:var(--glow);border-color:var(--line2);box-shadow:0 0 14px var(--glow)}
+.die:hover svg{animation:wob .5s ease}
+.die:active{transform:scale(.9)}
+.die:focus-visible,.dsw:focus-visible,#dfab:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+.die .s,#dfab .s{fill:color-mix(in srgb,var(--acc2) 18%,transparent);stroke:currentColor;stroke-width:1.7;stroke-linejoin:round}
+.die .f,#dfab .f,#d2 .f{fill:none;stroke:currentColor;stroke-width:1;opacity:.5;stroke-linejoin:round}
+.die text{font:800 11px 'Alegreya SC',serif;fill:var(--ink);text-anchor:middle;dominant-baseline:central}
+.dopt{display:grid;gap:5px;padding-top:6px;border-top:1px dashed var(--line2)}
+.dq{display:grid;grid-template-columns:14px minmax(0,1fr);align-items:center;gap:2px;font:800 14px 'Alegreya SC',serif;color:var(--mut)}
+.dq input{height:32px;padding:2px 2px;text-align:center;font:800 16px 'Alegreya SC',serif;border-radius:5px;border-width:1.5px;border-color:var(--boxb);-moz-appearance:textfield}
+.dq input::-webkit-inner-spin-button{display:none}
+.dsw{height:28px;border-radius:14px;border:1px solid var(--line2);background:transparent;color:var(--mut);font:700 12px 'Alegreya Sans SC',sans-serif;letter-spacing:.08em;cursor:pointer;transition:all .15s}
+.dsw:hover{color:var(--ink);border-color:var(--acc);background:var(--glow)}
+#dlog{list-style:none;margin:0;padding:6px 0 0;border-top:1px dashed var(--line2);display:grid;gap:2px}
+#dlog:empty{display:none}
+#dlog li{display:grid;justify-items:center;line-height:1.1;padding:3px 1px;border-radius:5px}
+#dlog li:first-child{animation:in .3s ease;background:color-mix(in srgb,var(--gold) 10%,transparent)}
+#dlog li:nth-child(n+6){display:none}
+#dlog b{font:800 17px 'Alegreya SC',serif}
+#dlog small{font:600 10px 'Alegreya Sans SC',sans-serif;color:var(--mut);text-align:center;overflow-wrap:anywhere}
+#dlog .n20 b{color:var(--ok)}#dlog .n1 b{color:var(--temp)}
+#dfab{display:none}
+#d2{position:fixed;z-index:45;transform:translate(-50%,-50%);display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:12px;width:max-content;max-width:min(560px,84vw);pointer-events:none;opacity:0;transition:opacity .35s}
+#d2.on{opacity:1}
+#d2 .dd{width:76px;height:76px;color:#d8b46a;filter:drop-shadow(0 8px 10px rgba(0,0,0,.35))}
+#d2 .dd svg{width:100%;height:100%;overflow:visible}
+#d2 .s{fill:#4a2380;stroke:currentColor;stroke-width:1.5;stroke-linejoin:round}
+:root[data-skin=light] #d2 .s{fill:#7d1f2c}
+#d2 text{font:800 12px 'Alegreya SC',serif;fill:#f6d888;text-anchor:middle;dominant-baseline:central}
+:root[data-skin=light] #d2 text{fill:#fbf1dc}
+#d2 .dd.sh{animation:shk .13s linear infinite}
+#d2 .dd.ld{animation:land .45s cubic-bezier(.2,1.6,.4,1)}
+#dres{position:fixed;z-index:46;left:50%;top:30%;transform:translate(-50%,-100%) scale(.85);opacity:0;pointer-events:none;transition:opacity .3s,transform .4s cubic-bezier(.2,1.5,.4,1);display:grid;justify-items:center;gap:1px;padding:7px 18px 9px;min-width:130px;max-width:min(360px,90vw);text-align:center;background:var(--tbox);border:1.5px solid var(--gold);border-radius:10px;color:var(--tboxt);box-shadow:0 0 26px var(--glow),0 10px 30px rgba(0,0,0,.35)}
+#dres.on{opacity:1;transform:translate(-50%,-100%) scale(1)}
+#dres small{font:700 11px 'Alegreya Sans SC',sans-serif;letter-spacing:.08em;opacity:.8}
+#dres b{font:700 40px/1.05 'Cinzel Decorative',serif}
+#dres span{font:600 14px Alegreya,serif;opacity:.88}
+#dres em{font:700 13px 'Alegreya Sans SC',sans-serif;letter-spacing:.05em;font-style:normal;color:#ffd36e}
+#dres.n20{border-color:#6ee7a0;box-shadow:0 0 40px rgba(110,231,160,.5),0 10px 30px rgba(0,0,0,.35)}
+#dres.n1{border-color:#ff7a7a;box-shadow:0 0 34px rgba(255,90,90,.45),0 10px 30px rgba(0,0,0,.35)}
+#dres.n1 em{color:#ffb0b0}
+@media(min-width:761px){main{margin-right:88px}#mode{right:25px}}
+@media(max-width:760px){
+ #tray{top:auto;bottom:142px;left:8px;right:8px;width:auto;max-height:none;display:none;gap:8px;padding:8px}
+ #tray.open{display:flex;animation:in .2s ease}
+ #tray .th{display:none}
+ #tray .dg{grid-template-columns:repeat(6,minmax(0,1fr))}
+ .dopt{grid-template-columns:repeat(3,minmax(0,1fr));border-top:0;padding-top:0}
+ .dsw{height:32px}
+ #dlog{display:flex;justify-content:center;gap:14px}
+ #dlog li:nth-child(n+4){display:none}
+ #dfab{display:grid;place-items:center;position:fixed;right:14px;bottom:80px;z-index:26;width:54px;height:54px;border-radius:50%;padding:0;cursor:pointer;background:linear-gradient(135deg,#5b1530,#6d28d9);border:1px solid var(--gold);color:#fff5dc;box-shadow:0 0 18px rgba(150,60,200,.45)}
+ #dfab svg{width:32px;height:32px}
+ #dfab .s{fill:rgba(255,255,255,.08)}
+ #dfab[aria-expanded=true]{box-shadow:0 0 0 3px var(--gold),0 0 22px rgba(150,60,200,.6)}
+ .wmr{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .wmr>input:first-child{grid-column:1/-1}
+ .wmr>select{grid-column:1/-1}
+ .wx .wide{grid-column:1/-1}
+}
 @media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -269,6 +362,19 @@ table.srd tr.fut td{color:var(--mut)}
 <div id="pop"></div>
 <div id="lvl" role="dialog" aria-modal="true" aria-label="Level up"></div>
 <div id="toast" role="status"></div>
+<aside id="tray" aria-label="Dados">
+ <div class="th">Dice</div>
+ <div class="dg" id="dg"></div>
+ <div class="dopt">
+  <label class="dq" title="Cuántos dados tirar"><span>×</span><input id="dq" type="number" min="1" max="20" value="1" inputmode="numeric" aria-label="Cantidad de dados"></label>
+  <label class="dq" title="Modificador que se suma al total"><span>±</span><input id="dmod" type="number" value="0" aria-label="Modificador"></label>
+  <button id="dsw" class="dsw" type="button">3D</button>
+ </div>
+ <ol id="dlog" aria-label="Últimas tiradas"></ol>
+</aside>
+<button id="dfab" type="button" aria-label="Dados" aria-expanded="false"></button>
+<div id="d2" aria-hidden="true"></div>
+<div id="dres" role="status" aria-live="polite"></div>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -277,6 +383,9 @@ const sg=n=>(n>=0?'+':'')+n;
 const md=x=>Math.floor((x-10)/2);
 const sum=a=>a.reduce((s,p)=>s+(+p.v||0),0);
 const num=v=>{const n=parseFloat(v);return isNaN(n)?0:n};
+const pDice=s=>{const m=String(s||'').match(/\b(\d*)d(\d+)\b/i);return m&&+m[2]>0?{n:Math.max(1,+(m[1]||1)),d:+m[2]}:null};
+const xDice=s=>String(s||'').split(/[,;]|\s\+\s*/).map(t=>{const m=t.match(/\b(\d*)d(\d+)\b(.*)/i);return m&&+m[2]>0?{n:Math.max(1,+(m[1]||1)),d:+m[2],t:m[3].replace(/^[\s+]+/,'').trim()}:null}).filter(Boolean);
+const D20S='<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 2 35.6 11v18L20 38 4.4 29V11z"/><path d="M20 10.5 29.5 27H10.5z"/></svg>';
 const uid=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);
 const AB=['str','dex','con','int','wis','cha'];
 const ABN={str:'Strength',dex:'Dexterity',con:'Constitution',int:'Intelligence',wis:'Wisdom',cha:'Charisma'};
@@ -509,7 +618,7 @@ const TG=[['none','Reminder only'],...AB.map(a=>[a,ABN[a]]),['ac','Armor Class']
 const defSkills=()=>SK.map(s=>({id:s[0],sub:'',r:0,m:0,cs:null}));
 function blank(){return{id:uid(),name:'',player:'',race:'human',size:'',xp:'',classes:[{cls:'fighter',lvl:1,ov:{},note:''}],ab:{str:10,dex:10,con:10,int:10,wis:10,cha:10},tmpS:{},bio:{align:'',deity:'',age:'',gender:'',height:'',weight:'',eyes:'',hair:'',skin:''},hp:{max:10,cur:10,nl:0,dr:''},ac:{armor:0,shield:0,nat:0,defl:0,dodge:0,misc:0,maxdex:'',acp:0},init:0,spd:0,grp:0,sv:{fort:{m:0,x:0,t:0},ref:{m:0,x:0,t:0},will:{m:0,x:0,t:0}},weapons:[],skills:defSkills(),extras:[],feats:'',gear:'',notes:'',cfeat:[],ccls:[],crace:{ab:{},spd:30,sz:'M',tr:''},img:'',upd:Date.now()}}
 function sample(){const c=blank();Object.assign(c,{name:'Example Hunter',race:'orc',classes:[{cls:'monsterhunter',lvl:3,ov:{bab:'good'},note:'DM agreement: Fighter base attack progression.'}],ab:{str:14,dex:14,con:13,int:15,wis:12,cha:8},hp:{max:20,cur:20,nl:0,dr:''},ac:{armor:2,shield:0,nat:0,defl:0,dodge:0,misc:0,maxdex:6,acp:0},
- weapons:[{n:'Composite Shortbow',ab:'dex',enh:0,mi:0,dmg:'1d6',da:'none',dm:0,crit:'×3',rng:'60 ft.',ty:'Piercing',no:'Crafted from wyvern bone'},{n:'Bone Dagger',ab:'str',enh:0,mi:0,dmg:'1d4',da:'str',dm:0,crit:'19-20/×2',rng:'10 ft.',ty:'Piercing/Slashing',no:''}],
+ weapons:[{n:'Composite Shortbow',ab:'dex',dmg:'1d6',dn:'',dd:'',dr:'',da:'none',mods:[{n:'Mastery Craft (DM)',o:'dm',a:1,d:1,x:''}],crit:'×3',rng:'60 ft.',ty:'Piercing',no:'Crafted from wyvern bone'},{n:'Bone Dagger',ab:'str',dmg:'1d4',dn:'',dd:'',dr:'',da:'str',mods:[],crit:'19-20/×2',rng:'10 ft.',ty:'Piercing/Slashing',no:''}],
  extras:[{n:'Troll-hide amulet',t:'ac',v:1,on:true,no:'Example bonus'},{n:'+4 vs giants (reminder)',t:'none',v:0,on:true,no:'A note that adds nothing'}],feats:'Point Blank Shot\nRapid Shot',sample:1});
  const s=id=>c.skills.find(x=>x.id===id);s('survival').r=6;s('craft').sub='weapons';s('craft').r=6;s('spot').r=6;s('knowledge').sub='nature';s('knowledge').r=4;return c}
 
@@ -519,7 +628,8 @@ try{const o=JSON.parse(localStorage.getItem(LS)||'null');if(o&&o.CH){CH=o.CH;cur
 if(!Object.keys(CH).length){const s=sample();CH[s.id]=s;cur=s.id}
 if(!CH[cur])cur=Object.keys(CH)[0];
 const C=()=>CH[cur];
-function fix(c){const b=blank();for(const k in b)if(c[k]==null)c[k]=b[k];for(const k of['ab','bio','hp','ac','sv','crace'])c[k]={...b[k],...c[k]};delete c.tmp;return c}
+function fix(c){const b=blank();for(const k in b)if(c[k]==null)c[k]=b[k];for(const k of['ab','bio','hp','ac','sv','crace'])c[k]={...b[k],...c[k]};(c.weapons||[]).forEach(fixW);delete c.tmp;return c}
+function fixW(w){if(!Array.isArray(w.mods)){w.mods=[];const e=num(w.enh),a=num(w.mi),d=num(w.dm);if(e)w.mods.push({n:'Enhancement',o:'item',a:e,d:e,x:''});if(a)w.mods.push({n:'Attack misc',o:'other',a,d:0,x:''});if(d)w.mods.push({n:'Damage misc',o:'other',a:0,d,x:''})}delete w.enh;delete w.mi;delete w.dm;for(const k of['dn','dd','dr'])if(w[k]==null)w[k]='';return w}
 Object.values(CH).forEach(fix);
 const pend=new Set();let tmr;
 const st=t=>{$('#st').textContent=t};
@@ -555,9 +665,16 @@ function calc(c){
  o.it=b=>{const n=Math.max(1,Math.min(4,Math.ceil(o.bab/5)||1));return Array.from({length:n},(_,i)=>sg(b-5*i)).join('/')};
  o.hpX=X(c,'hp');o.hpMax=num(c.hp.max)+sum(o.hpX);
  o.hpSug=o.cls.reduce((s,k,j)=>s+(j===0?k.hd+(k.l-1)*(Math.floor(k.hd/2)+1):k.l*(Math.floor(k.hd/2)+1)),0)+M('con')*o.lvl;
- o.wp=c.weapons.map(w=>{const ab=w.ab==='dex'?M('dex'):w.ab==='none'?0:M('str');const ex=X(c,'atk');const t=o.bab+ab+sz.atk+num(w.enh)+num(w.mi)+sum(ex);
-  const s=M('str'),da=w.da==='str'?s:w.da==='str15'?(s>0?Math.floor(s*1.5):s):w.da==='half'?(s>0?Math.floor(s/2):s):0;const dx=X(c,'dmg');const dp=[{k:'abil',l:'STR',v:da},{k:'misc',l:'Enhancement',v:num(w.enh)},{k:'misc',l:'Misc',v:num(w.dm)},...dx];const dbn=sum(dp);
-  return{p:[{k:o.babK||'class',l:'BAB',v:o.bab},{k:'abil',l:w.ab==='dex'?'DEX':'STR',v:ab},{k:'race',l:'Size',v:sz.atk},{k:'misc',l:'Enhancement',v:num(w.enh)},{k:'misc',l:'Misc',v:num(w.mi)},...ex],t,ek:ex.length?'extra':'',dp,dmg:(w.dmg||'—')+(dbn?(dbn>0?'+':'')+dbn:''),dk:dx.length?'extra':''}});
+ const OR={item:'extra',dm:'dm',other:'misc'};
+ o.wp=c.weapons.map(w=>{const ab=w.ab==='dex'?M('dex'):w.ab==='none'?0:M('str');const ex=X(c,'atk');const ms=w.mods||[];const mk=m=>OR[m.o]||'misc',ml=m=>m.n||(m.man?'Ajuste manual':'Modifier');
+  const ma=ms.filter(m=>num(m.a)).map(m=>({k:mk(m),l:ml(m),v:num(m.a)}));
+  const p=[{k:o.babK||'class',l:'BAB',v:o.bab},{k:'abil',l:w.ab==='dex'?'DEX':'STR',v:ab},{k:'race',l:'Size',v:sz.atk},...ma,...ex];const t=sum(p);
+  const s=M('str'),da=w.da==='str'?s:w.da==='str15'?(s>0?Math.floor(s*1.5):s):w.da==='half'?(s>0?Math.floor(s/2):s):0;const dx=X(c,'dmg');const md=ms.filter(m=>num(m.d)).map(m=>({k:mk(m),l:ml(m),v:num(m.d)}));const dp=[{k:'abil',l:'STR',v:da},...md,...dx];const dbn=sum(dp);
+  const rd=pDice(w.dmg),hn=w.dn!==''&&w.dn!=null&&num(w.dn)>0,hd=w.dd!==''&&w.dd!=null&&num(w.dd)>0;const dn=hn?Math.round(num(w.dn)):(rd?rd.n:1),dd=hd?num(w.dd):(rd?rd.d:0);
+  const dsOv=!!rd&&(dn!==rd.n||dd!==rd.d);const xs=ms.flatMap(m=>xDice(m.x).map(e=>({...e,k:mk(m),l:ml(m)})));const dice=dd?dn+'d'+dd:(w.dmg||'—');
+  const tagOf=a=>a.some(q=>q.k==='dm')?'dm':a.some(q=>q.k==='extra')?'extra':'';
+  const dpp=[{k:dsOv?'dm':'base',l:dsOv?'Dice (rules '+rd.n+'d'+rd.d+')':'Dice',v:dice},...dp,...xs.map(e=>({k:e.k,l:e.l+(e.t?' ('+e.t+')':''),v:'+'+e.n+'d'+e.d}))];
+  return{p,t,ak:tagOf([...ma,...ex])||o.babK||'',dp,dpp,dbn,rd,dn,dd,dsOv,xs,dmg:dice+(dbn?sg(dbn):'')+xs.map(e=>' +'+e.n+'d'+e.d).join(''),dk:dsOv?'dm':tagOf([...md,...dx,...xs])}});
  o.sk=c.skills.map(s=>{const d=SKD[s.id];if(!d)return null;const cs=s.cs!=null?s.cs:o.cls.some(k=>(k.d.sk||'').split(/\s+/).includes(s.id));const ap=[];
   if(r.sk&&r.sk[s.id])ap.push({k:'race',l:r.n,v:r.sk[s.id]});if(s.id==='hide'&&sz.hide)ap.push({k:'race',l:'Size',v:sz.hide});if(d.acp&&num(c.ac.acp))ap.push({k:'misc',l:'Armor check',v:-Math.abs(num(c.ac.acp))*d.acp});ap.push(...X(c,'skills'),...X(c,'sk:'+s.id));
   return{s,d,cs,am:M(d.a),ap,au:sum(ap),t:M(d.a)+num(s.r)+num(s.m)+sum(ap)}});
@@ -618,9 +735,17 @@ function vHoja(){const c=C(),o=calc(c);const B=c.bio;
   <div class="srow" style="margin-top:8px">${lbk('GRAPPLE','modifier')}${eq([[cb('gr',sg(o.grp),'',null,'t'),'Total'],[cb('grb',sg(o.bab),o.babK,o.babP),'Base attack bonus'],[cb('grs',sg(o.M('str')),'',[{k:'abil',l:'STR',v:o.M('str')}]),'Strength modifier'],[cb('grz',sg(o.sz.grp),o.sz.grp?'race':'',[{k:'race',l:'Size',v:o.sz.grp}]),'Size modifier'],[ib('grp',c.grp),'Misc modifier'],...(o.grA.length?[[cb('gro',sg(sum(o.grA)),'extra',o.grA),'Bonus']]:[])])}</div></section>
  <section class="card s7"><h2>Attacks <small>BAB ${o.it(o.bab)}${o.babK?' · progresión cambiada por acuerdo con el DM':''}</small></h2>
   <div class="links" style="margin:0 0 12px">${o.cls.map(k=>`<span>Verificar ataque base de ${esc(k.d.n)}: ${link(BABP[k.bab][2],BABP[k.bab][0]+' ↗')}${k.babOv?' · '+link(k.d.src,'original ↗'):''}</span>`).join('')}</div>
-  ${c.weapons.map((w,i)=>{const x=o.wp[i];return`<div class="wp"><div class="wg"><div class="wf"><small>Attack</small><input class="wname" data-b="weapons.${i}.n" data-t="s" value="${esc(w.n)}" placeholder="Weapon name"></div><div class="wf"><small>Attack bonus</small>${cb('wa'+i,o.it(x.t),x.ek||o.babK,x.p,'t w')}</div><div class="wf"><small>Damage</small>${cb('wd'+i,esc(x.dmg),x.dk,x.dp,'w')}</div><div class="wf"><small>Critical</small><input data-b="weapons.${i}.crit" data-t="s" value="${esc(w.crit)}"></div></div>
+  <p class="hint" style="margin:-4px 0 12px">Escribe directo en Attack bonus o Damage para cambiarlos: el cambio queda anotado con su motivo. El dado junto a cada uno lo tira.</p>
+  ${c.weapons.map((w,i)=>{const x=o.wp[i];const RL=(k,t)=>`<button class="rl" data-a="rollw" data-i="${i}" data-x="${k}" title="${t}" aria-label="${t}">${D20S}</button>`;
+   const nt=[...(x.dsOv?[`<span class="chip k-dm">Dice ${x.rd.n}d${x.rd.d} → ${x.dn}d${x.dd} · ${w.dr?esc(w.dr):'<i>falta el motivo</i>'}</span>`]:[]),...(w.mods||[]).filter(m=>num(m.a)||num(m.d)||m.x).map(m=>`<span class="chip k-${({item:'extra',dm:'dm'})[m.o]||'misc'}">${m.n?esc(m.n):'Ajuste manual · <i>falta el motivo</i>'}${num(m.a)?' · '+sg(num(m.a))+' atk':''}${num(m.d)?' · '+sg(num(m.d))+' dmg':''}${m.x?' · +'+esc(m.x):''}</span>`)].join('');
+   return`<div class="wp"><div class="wg"><div class="wf"><small>Attack</small><input class="wname" data-b="weapons.${i}.n" data-t="s" value="${esc(w.n)}" placeholder="Weapon name"></div><div class="wf"><small>Attack bonus ${RL('a','Tirar ataque')}</small><input class="bx t w ${x.ak?'k-'+x.ak:''}" data-k="wa${i}" data-wa="${i}" ${pp(x.p)} value="${esc(o.it(x.t))}" aria-label="Attack bonus"></div><div class="wf"><small>Damage ${RL('d','Tirar daño')}</small><input class="bx w dmg ${x.dk?'k-'+x.dk:''}" data-k="wd${i}" data-wd="${i}" ${pp(x.dpp)} value="${esc(x.dmg)}" aria-label="Damage"></div><div class="wf"><small>Critical</small><input data-b="weapons.${i}.crit" data-t="s" value="${esc(w.crit)}"></div></div>
+   <div class="wn" data-k="wn${i}">${nt}</div>
    <div class="wg2"><div class="wf"><small>Range</small><input data-b="weapons.${i}.rng" data-t="s" value="${esc(w.rng)}"></div><div class="wf"><small>Type</small><input data-b="weapons.${i}.ty" data-t="s" value="${esc(w.ty)}"></div><div class="wf"><small>Notes</small><input data-b="weapons.${i}.no" data-t="s" value="${esc(w.no)}"></div></div>
-   <details><summary class="tg">Cálculo del arma ▾</summary><div class="wx">${fld('Attack ability',sel(`weapons.${i}.ab`,w.ab,[['str','STR (melee)'],['dex','DEX (ranged)'],['none','None']]))}${fld('Enhancement',inp(`weapons.${i}.enh`,w.enh))}${fld('Attack misc',inp(`weapons.${i}.mi`,w.mi))}${fld('Damage dice',inp(`weapons.${i}.dmg`,w.dmg,'s'))}${fld('STR to damage',sel(`weapons.${i}.da`,w.da,[['str','×1'],['str15','×1.5 (two-handed)'],['half','×0.5 (off-hand)'],['none','None']]))}${fld('Damage misc',inp(`weapons.${i}.dm`,w.dm))}<button class="btn red sm" data-a="delw" data-i="${i}" style="align-self:end">Quitar arma</button></div></details></div>`}).join('')||'<p class="empty">Sin armas todavía.</p>'}
+   <details><summary class="tg">Cálculo, dados y modificadores ▾</summary><div class="wx">${fld('Attack ability',sel(`weapons.${i}.ab`,w.ab,[['str','STR (melee)'],['dex','DEX (ranged)'],['none','None']]))}${fld('STR to damage',sel(`weapons.${i}.da`,w.da,[['str','×1'],['str15','×1.5 (two-handed)'],['half','×0.5 (off-hand)'],['none','None']]))}${fld('Damage (rules)',inp(`weapons.${i}.dmg`,w.dmg,'s','placeholder="1d8"'))}${fld('Dice ×',inp(`weapons.${i}.dn`,w.dn,'n',`placeholder="${x.rd?x.rd.n:1}"`))}${fld('Die',sel(`weapons.${i}.dd`,w.dd,[['',x.rd?'rules (d'+x.rd.d+')':'rules'],...[2,3,4,6,8,10,12,20].map(d=>[d,'d'+d])]))}<label class="f wide ${x.dsOv&&!w.dr?'need':''}">Por qué cambió el dado${inp(`weapons.${i}.dr`,w.dr,'s','placeholder="Ej.: acuerdo con el DM, objeto mágico"')}</label></div>
+   <div class="wm"><div class="wmh"><span>Weapon modifiers</span><small>Objetos mágicos, acuerdos con el DM o cualquier cosa que cambie el ataque o el daño. El motivo queda anotado en la hoja.</small></div>
+   ${(w.mods||[]).map((m,j)=>`<div class="wmr ${m.man&&!m.n?'need':''}">${inp(`weapons.${i}.mods.${j}.n`,m.n,'s',`placeholder="${m.man?'¿Por qué se cambió?':'Motivo (ej. Mastery Craft)'}" aria-label="Motivo"`)}${sel(`weapons.${i}.mods.${j}.o`,m.o||'other',[['item','Magic item'],['dm','DM agreement'],['other','Other']],'aria-label="Origen"')}${fld('Attack',inp(`weapons.${i}.mods.${j}.a`,m.a))}${fld('Damage',inp(`weapons.${i}.mods.${j}.d`,m.d))}${fld('Extra dice',inp(`weapons.${i}.mods.${j}.x`,m.x,'s','placeholder="1d6 fire"'))}<button class="ic" data-a="delwm" data-i="${i}" data-j="${j}" title="Quitar modificador" aria-label="Quitar modificador">✕</button></div>`).join('')}
+   <button class="btn sm g" data-a="addwm" data-i="${i}">+ Modifier</button></div>
+   <button class="btn red sm" data-a="delw" data-i="${i}">Quitar arma</button></details></div>`}).join('')||'<p class="empty">Sin armas todavía.</p>'}
   <button class="btn" data-a="addw">+ Añadir arma</button></section>
  <section class="card s5"><h2>Class features <small>desbloqueadas</small></h2>${feats||'<p class="empty">Elige una clase.</p>'}<a class="btn g sm" href="#clase">Tabla completa y habilidades propias</a></section>
  <section class="card s12">${legend()}</section>
@@ -729,6 +854,7 @@ function render(){const a=document.activeElement,key=a&&a.dataset&&a.dataset.b;
  window.scrollTo(0,y)}
 function soft(){PP=[];const t=document.createElement('div');t.innerHTML=V[view]();const m=new Map();t.querySelectorAll('[data-k]').forEach(e=>m.set(e.dataset.k,e));
  document.querySelectorAll('#app [data-k]').forEach(e=>{const n=m.get(e.dataset.k);if(!n)return;const cl=n.className;if(e.className.replace(/\s*pop/,'')!==cl)e.className=cl;if(n.dataset.pp!=null)e.dataset.pp=n.dataset.pp;
+  if(e.tagName==='INPUT'){const v=n.getAttribute('value')??'';if(e!==document.activeElement&&e.value!==v){e.value=v;bump(e)}return}
   if(e.innerHTML!==n.innerHTML){e.innerHTML=n.innerHTML;bump(e)}prev[e.dataset.k]=e.textContent});
  const ae=document.activeElement;t.querySelectorAll('input[data-b]').forEach(n=>{const e=document.querySelector(`#app [data-b="${CSS.escape(n.dataset.b)}"]`);if(!e||e===ae)return;if(n.type==='checkbox')e.checked=n.hasAttribute('checked');else{const v=n.getAttribute('value')??'';if(e.value!==v){e.value=v;if(e.dataset.abt)bump(e)}}e.className=n.className})}
 function route(){const h=location.hash.slice(1);const nv=V[h]?h:'hoja';if(nv!==view){view=nv;Object.keys(prev).forEach(k=>delete prev[k]);render();window.scrollTo(0,0)}else render()}
@@ -744,14 +870,28 @@ document.addEventListener('input',e=>{const t=e.target;
  if(t.dataset.abt){const v=val(t);if(v==='')return;const a=t.dataset.abt,o=calc(c);c.ab[a]=v-(o.ab[a].t-o.ab[a].base)}
  else setP(c,t.dataset.b,val(t));
  if(c.sample&&t.dataset.b==='name')delete c.sample;save();if(t.dataset.t!=='s'||/^(weapons|crace)/.test(t.dataset.b))soft()});
+function wMan(w){let m=(w.mods=w.mods||[]).find(q=>q.man);if(!m){m={n:'',o:'dm',a:0,d:0,x:'',man:1};w.mods.push(m)}return m}
+function wClean(w){w.mods=(w.mods||[]).filter(q=>!q.man||num(q.a)||num(q.d)||q.x||q.n)}
+function wWhy(i,key){render();const wp=document.querySelectorAll('#app .wp')[i];if(!wp)return;const d=wp.querySelector('details');if(d)d.open=true;const n=wp.querySelector(`[data-b="${key}"]`);if(n&&!n.value.trim()){n.focus({preventScroll:true});n.scrollIntoView({block:'center',behavior:'smooth'});toast('Cambio anotado. Escribe por qué cambió.')}else toast('Cambio anotado')}
+function wEdit(t,c){const o=calc(c);
+ if(t.dataset.wa!=null){const i=+t.dataset.wa,w=c.weapons[i],x=o.wp[i];const v=parseInt(String(t.value).replace(/[^\d+-]/g,''),10);if(isNaN(v)||v===x.t){t.value=o.it(x.t);return}
+  const m=wMan(w);m.a=num(m.a)+(v-x.t);wClean(w);save();return wWhy(i,w.mods.includes(m)?`weapons.${i}.mods.${w.mods.indexOf(m)}.n`:'')}
+ const i=+t.dataset.wd,w=c.weapons[i],x=o.wp[i];const mt=String(t.value).match(/^\s*(\d*)\s*d\s*(\d+)\s*(?:([+-])\s*(\d+)(?![\dd]))?/i);
+ if(!mt||!(+mt[2])){t.value=x.dmg;toast('Escribe el daño así: 2d6+3');return}
+ const n=Math.max(1,+(mt[1]||1)),d=+mt[2],bon=mt[3]?(mt[3]==='-'?-1:1)*(+mt[4]):0;let why='';
+ if(n!==x.dn||d!==x.dd){if(!x.rd)w.dmg=n+'d'+d;else if(n===x.rd.n&&d===x.rd.d){w.dn='';w.dd=''}else{w.dn=n;w.dd=d;why=`weapons.${i}.dr`}}
+ if(bon!==x.dbn){const m=wMan(w);m.d=num(m.d)+(bon-x.dbn);wClean(w);if(!why&&w.mods.includes(m))why=`weapons.${i}.mods.${w.mods.indexOf(m)}.n`}
+ wClean(w);save();if(why)return wWhy(i,why);render()}
 document.addEventListener('change',e=>{const t=e.target;if(t.dataset.a==='img')return loadImg(t);const c=C();
+ if(t.dataset.wa!=null||t.dataset.wd!=null)return wEdit(t,c);
  if(t.dataset.wc&&W){const v=t.value;if(v[0]==='e'){const i=+v.slice(1);openW(i,num(c.classes[i].lvl)+1)}else openW(-1,1,v.slice(1));return}
  if(t.dataset.wreq&&W){W.req=t.checked;return}
  if(t.dataset.lv!=null){const i=+t.dataset.lv,old=num(c.classes[i].lvl),nv=Math.max(1,Math.min(40,Math.round(num(t.value))||old));if(nv>old){t.value=old;openW(i,nv)}else if(nv<old){c.classes[i].lvl=nv;save();render();toast('Nivel bajado a '+nv)}else t.value=old;return}
  if(!t.dataset.b)return;
  if(t.tagName==='SELECT'||t.type==='checkbox'){if(/^classes\.\d+\.cls$/.test(t.dataset.b))c.classes[+t.dataset.b.split('.')[1]].ov={};setP(c,t.dataset.b,val(t));save();render()}
  else if(t.dataset.abt)soft()});
-document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset&&e.target.dataset.lv!=null)e.target.blur();if(e.key==='Escape'&&W)closeW()});
+document.addEventListener('focusin',e=>{const d=e.target.dataset;if(d&&(d.wa!=null||d.wd!=null))setTimeout(()=>{try{e.target.select()}catch(x){}},0)});
+document.addEventListener('keydown',e=>{const d=e.target.dataset;if(e.key==='Enter'&&d&&(d.lv!=null||d.wa!=null||d.wd!=null))e.target.blur();if(e.key==='Escape'&&W)closeW()});
 const pop=$('#pop');
 document.addEventListener('click',e=>{const q=e.target.closest('[data-pp]');
  if(q&&PP[+q.dataset.pp]){const ps=PP[+q.dataset.pp];if(!ps.length){pop.classList.remove('on')}else{pop.innerHTML=ps.map(p=>`<div><span class="${p.k==='base'?'':'k-'+p.k}" style="color:${p.k==='base'?'inherit':'var(--c)'}">${esc(p.l)}</span><b>${sg(p.v)}</b></div>`).join('');const r=q.getBoundingClientRect();pop.classList.add('on');pop.style.left=Math.max(8,Math.min(innerWidth-pop.offsetWidth-8,r.left))+'px';pop.style.top=(r.bottom+6+pop.offsetHeight>innerHeight?r.top-pop.offsetHeight-6:r.bottom+6)+'px'}}else pop.classList.remove('on');
@@ -766,9 +906,14 @@ document.addEventListener('click',e=>{const q=e.target.closest('[data-pp]');
  if(a==='wx'){closeW();return}if(a==='wok'){applyW();return}
  if(a==='lvup'){let j=0;c.classes.forEach((e,x)=>{if(num(e.lvl)>num(c.classes[j].lvl))j=x});openW(j,num(c.classes[j].lvl)+1);return}
  if(a==='mode'){setMode(document.documentElement.dataset.skin==='light'?'dark':'light');return}
+ if(a==='rollw'){const x=calc(c).wp[i],w=c.weapons[i];if(!x||!window.dndRoll)return;const nm=w.n||'Weapon';
+  if(b.dataset.x==='a')window.dndRoll({label:nm+' · attack',dice:[{n:1,d:20}],bonus:x.t,kind:'atk',crit:w.crit},b);
+  else if(x.dd)window.dndRoll({label:nm+' · damage',dice:[{n:x.dn,d:x.dd},...x.xs.map(e=>({n:e.n,d:e.d,t:e.t||e.l}))],bonus:x.dbn},b);else toast('Primero indica los dados de daño');return}
  if(a==='hp'){const n=Math.abs(num($('#hpn').value)||1);c.hp.cur=num(c.hp.cur)+n*(+b.dataset.d);const m=calc(c).hpMax;if(c.hp.cur>m)c.hp.cur=m;save();soft();return}
  else if(a==='orig'){S.orig=!S.orig;ok=0}
- else if(a==='addw')c.weapons.push({n:'',ab:'str',enh:0,mi:0,dmg:'1d8',da:'str',dm:0,crit:'×2',rng:'',ty:'',no:''});
+ else if(a==='addw')c.weapons.push({n:'',ab:'str',dmg:'1d8',dn:'',dd:'',dr:'',da:'str',mods:[],crit:'×2',rng:'',ty:'',no:''});
+ else if(a==='addwm'){const w=c.weapons[i];(w.mods=w.mods||[]).push({n:'',o:'item',a:0,d:0,x:''});save();render();const n=document.querySelector(`#app [data-b="weapons.${i}.mods.${w.mods.length-1}.n"]`);if(n)n.focus();return}
+ else if(a==='delwm')c.weapons[i].mods.splice(+b.dataset.j,1);
  else if(a==='delw')c.weapons.splice(i,1);
  else if(a==='addx')c.extras.push({n:'',t:'ac',v:1,on:true,no:''});
  else if(a==='delx')c.extras.splice(i,1);
@@ -817,6 +962,73 @@ document.addEventListener('dragover',e=>{if(e.dataTransfer&&[...e.dataTransfer.t
 document.addEventListener('drop',e=>{const fs=[...(e.dataTransfer?e.dataTransfer.files:[])].filter(f=>/\.json$/i.test(f.name));if(fs.length){e.preventDefault();ximport(fs)}});
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 if('serviceWorker'in navigator&&location.protocol!=='file:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+}
+</script>
+<script>
+/* Bandeja de dados: 3D (dice3d.js, se carga al primer uso) con alternativa 2D liviana */
+{
+const $=s=>document.querySelector(s),T=$('#tray'),LOG=$('#dlog'),RES=$('#dres'),D2=$('#d2'),FAB=$('#dfab'),SW=$('#dsw');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const PHYS=[4,6,8,10,12,20];
+const SHP={4:'<path class="s" d="M20 3.5 37 34.5H3z"/>',6:'<rect class="s" x="6" y="6" width="28" height="28" rx="3.5"/>',8:'<path class="s" d="M20 2.5 37 20 20 37.5 3 20z"/><path class="f" d="M3 20h34"/>',10:'<path class="s" d="M20 2.5 37 17 20 37.5 3 17z"/>',12:'<path class="s" d="M20 3 37.1 15.4 30.6 35.6H9.4L2.9 15.4z"/><path class="f" d="M20 10.5 28.5 16.7 25.3 26.6H14.7L11.5 16.7z"/>',20:'<path class="s" d="M20 2 35.6 11v18L20 38 4.4 29V11z"/><path class="f" d="M20 10.5 29.5 27H10.5z"/>'};
+const TY={4:26.5,6:20,8:12.5,10:17,12:19.5,20:21.5};
+const icon=(n,v)=>`<svg viewBox="0 0 40 40" aria-hidden="true">${SHP[n]||SHP[10]}<text x="20" y="${TY[n]||19}"${String(v??n).length>1?' style="font-size:9.5px"':''}>${v??n}</text></svg>`;
+const sg=n=>(n<0?'−':'+')+Math.abs(n);
+const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let mode=ls('dnd35-dice')||(reduce?'2d':'3d'),busy=false,hideT=0,ld=null,log=[];
+try{log=JSON.parse(ls('dnd35-dlog')||'[]')||[]}catch(e){log=[]}
+$('#dg').innerHTML=[20,12,10,8,6,4].map(n=>`<button class="die" type="button" data-d="${n}" title="Tirar d${n}" aria-label="Tirar d${n}">${icon(n)}<span>d${n}</span></button>`).join('');
+FAB.innerHTML=icon(20,'');
+const setSw=()=>{SW.textContent=mode==='3d'?'3D':'2D';SW.title=mode==='3d'?'Animación 3D. Toca para usar 2D, más liviana':'Animación 2D. Toca para usar 3D';SW.setAttribute('aria-label',SW.title)};setSw();
+const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2600)};
+const rnd=n=>{const c=window.crypto;if(c&&c.getRandomValues){const a=new Uint32Array(1),lim=Math.floor(4294967296/n)*n;let x;do{c.getRandomValues(a);x=a[0]}while(x>=lim);return x%n+1}return 1+Math.floor(Math.random()*n)};
+function load3D(){if(window.Dice3D)return Promise.resolve(window.Dice3D);if(ld)return ld;
+ ld=new Promise((res,rej)=>{const s=document.createElement('script');s.src='dice3d.js';s.async=true;s.onload=()=>window.Dice3D?res(window.Dice3D):rej(new Error('vacío'));s.onerror=()=>{ld=null;s.remove();rej(new Error('no cargó'))};document.head.appendChild(s)});return ld}
+const warm=()=>{if(mode==='3d')load3D().catch(()=>{})};
+T.addEventListener('pointerenter',warm,{once:true});T.addEventListener('focusin',warm,{once:true});
+SW.onclick=()=>{mode=mode==='3d'?'2d':'3d';ls('dnd35-dice',mode);setSw();warm();toast(mode==='3d'?'Dados en 3D':'Dados en 2D (más livianos)')};
+FAB.onclick=()=>{const o=T.classList.toggle('open');FAB.setAttribute('aria-expanded',o);if(o)warm()};
+const skin=()=>document.documentElement.dataset.skin==='light'?'light':'dark';
+function area(){const W=innerWidth,H=innerHeight;if(W<=760)return{x0:W*.14,x1:W*.86,y0:H*.26,y1:H*.5};
+ const a=$('#app').getBoundingClientRect(),tr=T.getBoundingClientRect();const l=Math.max(a.left,0),r=Math.min(a.right,tr.left-10,W),w=r-l;return{x0:l+w*.2,x1:l+w*.8,y0:H*.38,y1:H*.7}}
+function roll2D(list,ar){return new Promise(res=>{const show=list.slice(0,12);
+ D2.innerHTML=show.map(x=>`<div class="dd sh">${icon(x.sides,rnd(x.sides))}</div>`).join('');
+ D2.style.left=(ar.x0+ar.x1)/2+'px';D2.style.top=(ar.y0+ar.y1)/2+'px';D2.classList.add('on');
+ const els=[...D2.children],t0=performance.now();let left=els.length;
+ const iv=setInterval(()=>{const t=performance.now()-t0;els.forEach((e,k)=>{if(e.dataset.f)return;const tx=e.querySelector('text');
+  if(t>=(reduce?0:600+k*110)){e.dataset.f=1;e.classList.remove('sh');e.classList.add('ld');tx.textContent=show[k].value;if(--left===0){clearInterval(iv);setTimeout(res,reduce?0:350)}}else tx.textContent=rnd(show[k].sides)})},55)})}
+const critLo=c=>{const m=String(c||'').match(/(\d+)\s*[-–]\s*20/);return m?Math.max(2,+m[1]):20};
+function showRes(spec,list,tot,pts){let cr='',cls='';const f=list[0]||{};
+ if(spec.kind==='atk'){if(f.value===20){cr='¡Natural 20! Amenaza de crítico';cls='n20'}else if(f.value>=critLo(spec.crit)){cr='Amenaza de crítico';cls='n20'}else if(f.value===1){cr='Natural 1';cls='n1'}}
+ else if(list.length===1&&f.sides===20){cls=f.value===20?'n20':f.value===1?'n1':''}
+ const main=list.filter(x=>!x.t).map(x=>x.value),ex=list.filter(x=>x.t).map(x=>x.value+' '+x.t);
+ let br=[main.join(' + '),...ex].filter(Boolean).join(' + ');if(spec.bonus)br+=' '+sg(spec.bonus).replace(/^(.)/,'$1 ');
+ RES.className='';RES.innerHTML=`<small>${esc(spec.label)}</small><b>${tot}</b>${list.length>1||spec.bonus?`<span>${esc(br)}</span>`:''}${cr?`<em>${cr}</em>`:''}`;
+ let x,y;if(pts&&pts.length){x=pts.reduce((s,p)=>s+p.x,0)/pts.length;y=Math.min(...pts.map(p=>p.y))-60}else{const r=D2.getBoundingClientRect();x=r.left+r.width/2;y=r.top-14}
+ RES.style.left=Math.max(100,Math.min(innerWidth-100,x))+'px';RES.style.top=Math.max(64+RES.offsetHeight,y)+'px';void RES.offsetWidth;RES.className='on '+cls;return cls}
+function drawLog(){LOG.innerHTML=log.map(e=>`<li class="${esc(e.c||'')}" title="${esc(e.l)} = ${e.t}"><b>${e.t}</b><small>${esc(e.s||e.l)}</small></li>`).join('')}
+function hide(){clearTimeout(hideT);RES.classList.remove('on');D2.classList.remove('on');if(window.Dice3D)window.Dice3D.fade()}
+async function roll(spec,src){if(busy)return;busy=true;clearTimeout(hideT);RES.classList.remove('on');D2.classList.remove('on');
+ try{const list=[];spec.dice.forEach(g=>{const n=Math.max(1,Math.min(40,g.n|0));for(let k=0;k<n;k++)list.push({sides:g.d,value:rnd(g.d),t:g.t||''})});
+  const tot=list.reduce((s,x)=>s+x.value,0)+(spec.bonus||0);
+  const r=src&&src.getBoundingClientRect?src.getBoundingClientRect():null;const from=r&&r.width?{x:r.left+r.width/2,y:r.top+r.height/2}:{x:innerWidth-40,y:innerHeight*.45};
+  const ar=area();let pts=null,ok=false;
+  if(mode==='3d'){try{const D=await load3D();if(!D.supported())throw new Error('sin WebGL');const ph=list.filter(x=>PHYS.includes(x.sides)).slice(0,16);
+    if(ph.length){pts=await D.roll(ph.map(x=>({sides:x.sides,value:x.value})),{from,theme:skin(),area:ar});ok=true}}
+   catch(e){mode='2d';setSw();toast('Este dispositivo no pudo mostrar los dados en 3D. Uso la animación 2D.')}}
+  if(!ok)await roll2D(list,ar);
+  const cls=showRes(spec,list,tot,pts);
+  const s=spec.dice.map(g=>g.n+'d'+g.d).join('+')+(spec.bonus?sg(spec.bonus):'');
+  log.unshift({l:spec.label,s,t:tot,c:cls});log=log.slice(0,10);ls('dnd35-dlog',JSON.stringify(log));drawLog();
+  hideT=setTimeout(hide,4800)}
+ finally{busy=false}}
+$('#dg').addEventListener('click',e=>{const b=e.target.closest('.die');if(!b)return;const d=+b.dataset.d,n=Math.max(1,Math.min(20,parseInt($('#dq').value,10)||1)),m=parseInt($('#dmod').value,10)||0;
+ $('#dq').value=n;roll({label:n+'d'+d+(m?sg(m):''),dice:[{n,d}],bonus:m},b)});
+document.addEventListener('pointerdown',e=>{if(busy||!RES.classList.contains('on'))return;if(T.contains(e.target)||FAB.contains(e.target)||e.target.closest('.rl'))return;hide()},true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&RES.classList.contains('on'))hide()});
+drawLog();
+window.dndRoll=roll;
 }
 </script>
 </body>

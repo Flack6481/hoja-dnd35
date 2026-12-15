@@ -105,8 +105,13 @@ for f in (HERE / "static").iterdir():
 for f in (HERE / "static" / "icons").iterdir():
     shutil.copy(f, OUT / "icons" / f.name)
 (OUT / ".nojekyll").write_text("")
+# Dados 3D (three.js empaquetado, sin CDN): se carga al primer lanzamiento en 3D.
+DICE = SRC.parent / "dice3d.js"
+if not DICE.exists():
+    sys.exit("ERROR: falta dice3d.js junto a index.html (se genera desde hoja-dnd/src/dice3d.src.js)")
+shutil.copy(DICE, OUT / "dice3d.js")
 
-ver = hashlib.sha256(html.encode()).hexdigest()[:10]
+ver = hashlib.sha256(html.encode() + DICE.read_bytes()).hexdigest()[:10]
 sw = (HERE / "sw.template.js").read_text(encoding="utf-8").replace("__VERSION__", ver)
 (OUT / "sw.js").write_text(sw, encoding="utf-8")
 print(f"OK: site/ generado desde {SRC.name} (versión {ver})")
