@@ -110,8 +110,13 @@ DICE = SRC.parent / "dice3d.js"
 if not DICE.exists():
     sys.exit("ERROR: falta dice3d.js junto a index.html (se genera desde hoja-dnd/src/dice3d.src.js)")
 shutil.copy(DICE, OUT / "dice3d.js")
+# Lista de spells del SRD: se carga al usar el buscador de spells.
+SPELLS = SRC.parent / "spells35.js"
+if not SPELLS.exists():
+    sys.exit("ERROR: falta spells35.js junto a index.html")
+shutil.copy(SPELLS, OUT / "spells35.js")
 
-ver = hashlib.sha256(html.encode() + DICE.read_bytes()).hexdigest()[:10]
+ver = hashlib.sha256(html.encode() + DICE.read_bytes() + SPELLS.read_bytes()).hexdigest()[:10]
 sw = (HERE / "sw.template.js").read_text(encoding="utf-8").replace("__VERSION__", ver)
 (OUT / "sw.js").write_text(sw, encoding="utf-8")
 print(f"OK: site/ generado desde {SRC.name} (versión {ver})")
