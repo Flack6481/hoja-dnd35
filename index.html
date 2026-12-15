@@ -277,19 +277,27 @@ details .btn.red{margin-top:12px}
 @keyframes wob{0%,100%{transform:rotate(0)}30%{transform:rotate(-16deg)}65%{transform:rotate(10deg)}}
 @keyframes shk{0%{transform:translate(-4px,2px) rotate(-14deg)}50%{transform:translate(4px,-3px) rotate(12deg)}100%{transform:translate(-4px,2px) rotate(-14deg)}}
 @keyframes land{0%{transform:scale(1.3) rotate(30deg)}100%{transform:none}}
-#tray{position:fixed;top:66px;right:10px;z-index:24;width:72px;max-height:calc(100vh - 78px);overflow:auto;scrollbar-width:none;display:flex;flex-direction:column;align-items:stretch;gap:6px;padding:7px 5px 9px;background:var(--tex),var(--p);border:1px solid var(--line2);border-top:2px solid var(--gold);border-radius:12px;box-shadow:0 6px 22px rgba(0,0,0,.28)}
-#tray::-webkit-scrollbar{display:none}
+:root{--trayw:96px}
+#tray{position:fixed;top:66px;right:10px;z-index:24;width:var(--trayw);container-type:inline-size;background:var(--tex),var(--p);border:1px solid var(--line2);border-top:2px solid var(--gold);border-radius:12px;box-shadow:0 6px 22px rgba(0,0,0,.28)}
+#tray .tin{max-height:calc(100vh - 78px);overflow:auto;scrollbar-width:none;display:flex;flex-direction:column;align-items:stretch;gap:6px;padding:7px 6px 9px}
+#tray .tin::-webkit-scrollbar{display:none}
+#tgrip{position:absolute;left:-8px;top:14px;bottom:14px;width:16px;cursor:ew-resize;touch-action:none;z-index:2;display:grid;place-items:center;border-radius:8px;outline:none}
+#tgrip::before{content:"";width:4px;height:min(56px,40%);border-radius:3px;background:var(--gold);opacity:.4;box-shadow:0 0 0 1px var(--p);transition:opacity .2s,box-shadow .2s,height .2s}
+#tgrip:hover::before,#tgrip.on::before,#tgrip:focus-visible::before{opacity:1;height:min(90px,60%);box-shadow:0 0 10px var(--gold)}
+body.rsz{cursor:ew-resize;user-select:none}
 #tray .th{background:var(--lb);border:1px solid var(--gold);border-radius:5px;text-align:center;padding:3px 0 2px;font:400 15px 'IM Fell English SC',serif;color:var(--lbt);letter-spacing:.06em}
-#tray .dg{display:grid;gap:3px}
+#tray .dg{display:grid;gap:3px;grid-template-columns:minmax(0,1fr)}
 .die{display:grid;justify-items:center;padding:4px 0 2px;border:1px solid transparent;border-radius:9px;background:transparent;color:var(--gold);cursor:pointer;transition:transform .15s,background .2s,border-color .2s,box-shadow .2s}
-.die svg{width:38px;height:38px;overflow:visible}
+.die svg{width:44px;height:44px;overflow:visible}
 .die span{font:700 11px 'Alegreya Sans SC',sans-serif;letter-spacing:.06em;color:var(--mut);line-height:1.2}
 .die:hover{background:var(--glow);border-color:var(--line2);box-shadow:0 0 14px var(--glow)}
 .die:hover svg{animation:wob .5s ease}
 .die:active{transform:scale(.9)}
 .die:focus-visible,.dsw:focus-visible,#dfab:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
-.die .s,#dfab .s{fill:color-mix(in srgb,var(--acc2) 18%,transparent);stroke:currentColor;stroke-width:1.7;stroke-linejoin:round}
-.die .f,#dfab .f,#d2 .f{fill:none;stroke:currentColor;stroke-width:1;opacity:.5;stroke-linejoin:round}
+.die .s,#dfab .s{fill:currentColor;opacity:.1}
+.die .ff,#dfab .ff{fill:currentColor;opacity:.16}
+.die .e,#dfab .e,#d2 .e{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linejoin:round;stroke-linecap:round}
+.die .b,#dfab .b,#d2 .b{fill:none;stroke:currentColor;stroke-width:.9;opacity:.3;stroke-linecap:round}
 .die text{font:800 11px 'Alegreya SC',serif;fill:var(--ink);text-anchor:middle;dominant-baseline:central}
 .dopt{display:grid;gap:5px;padding-top:6px;border-top:1px dashed var(--line2)}
 .dq{display:grid;grid-template-columns:14px minmax(0,1fr);align-items:center;gap:2px;font:800 14px 'Alegreya SC',serif;color:var(--mut)}
@@ -305,13 +313,21 @@ details .btn.red{margin-top:12px}
 #dlog b{font:800 17px 'Alegreya SC',serif}
 #dlog small{font:600 10px 'Alegreya Sans SC',sans-serif;color:var(--mut);text-align:center;overflow-wrap:anywhere}
 #dlog .n20 b{color:var(--ok)}#dlog .n1 b{color:var(--temp)}
+#dlog .lf{display:none}
+@container (min-width:140px){#tray .dg{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@container (min-width:205px){#tray .dg{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@container (min-width:390px){#tray .dg{grid-template-columns:repeat(6,minmax(0,1fr))}}
+@container (min-width:150px){#tray .th{font-size:17px}.dopt{grid-template-columns:1fr 1fr}.dsw{grid-column:1/-1}.die svg{width:50px;height:50px}.die span{font-size:12px}#dlog li{grid-template-columns:auto minmax(0,1fr);justify-items:start;align-items:center;gap:10px;padding:4px 8px}#dlog small{text-align:left;font-size:11px}#dlog li:nth-child(n+6){display:grid}#dlog li:nth-child(n+9){display:none}}
+@container (min-width:240px){.dopt{grid-template-columns:1fr 1fr auto}.dsw{grid-column:auto;padding:0 14px}#dlog .lf{display:inline}#dlog b{min-width:2ch;text-align:right}}
 #dfab{display:none}
 #d2{position:fixed;z-index:45;transform:translate(-50%,-50%);display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:12px;width:max-content;max-width:min(560px,84vw);pointer-events:none;opacity:0;transition:opacity .35s}
 #d2.on{opacity:1}
 #d2 .dd{width:76px;height:76px;color:#d8b46a;filter:drop-shadow(0 8px 10px rgba(0,0,0,.35))}
 #d2 .dd svg{width:100%;height:100%;overflow:visible}
-#d2 .s{fill:#4a2380;stroke:currentColor;stroke-width:1.5;stroke-linejoin:round}
+#d2 .s{fill:#4a2380}
 :root[data-skin=light] #d2 .s{fill:#7d1f2c}
+#d2 .ff{fill:#fff;opacity:.09}
+#d2 .b{opacity:.4}
 #d2 text{font:800 12px 'Alegreya SC',serif;fill:#f6d888;text-anchor:middle;dominant-baseline:central}
 :root[data-skin=light] #d2 text{fill:#fbf1dc}
 #d2 .dd.sh{animation:shk .13s linear infinite}
@@ -325,15 +341,20 @@ details .btn.red{margin-top:12px}
 #dres.n20{border-color:#6ee7a0;box-shadow:0 0 40px rgba(110,231,160,.5),0 10px 30px rgba(0,0,0,.35)}
 #dres.n1{border-color:#ff7a7a;box-shadow:0 0 34px rgba(255,90,90,.45),0 10px 30px rgba(0,0,0,.35)}
 #dres.n1 em{color:#ffb0b0}
-@media(min-width:761px){main{margin-right:88px}#mode{right:25px}}
+@media(min-width:761px){main{margin-right:calc(var(--trayw) + 18px)}#mode{right:calc(10px + var(--trayw)/2 - 21px)}}
 @media(max-width:760px){
- #tray{top:auto;bottom:142px;left:8px;right:8px;width:auto;max-height:none;display:none;gap:8px;padding:8px}
- #tray.open{display:flex;animation:in .2s ease}
+ #tray{top:auto;bottom:142px;left:8px;right:8px;width:auto;display:none}
+ #tray .tin{max-height:none;gap:8px;padding:8px}
+ #tray.open{display:block;animation:in .2s ease}
+ #tgrip{display:none}
  #tray .th{display:none}
  #tray .dg{grid-template-columns:repeat(6,minmax(0,1fr))}
  .dopt{grid-template-columns:repeat(3,minmax(0,1fr));border-top:0;padding-top:0}
  .dsw{height:32px}
  #dlog{display:flex;justify-content:center;gap:14px}
+ #dlog li{grid-template-columns:none;justify-items:center;padding:3px 8px}
+ #dlog small{text-align:center}
+ #dlog .lf{display:none}
  #dlog li:nth-child(n+4){display:none}
  #dfab{display:grid;place-items:center;position:fixed;right:14px;bottom:80px;z-index:26;width:54px;height:54px;border-radius:50%;padding:0;cursor:pointer;background:linear-gradient(135deg,#5b1530,#6d28d9);border:1px solid var(--gold);color:#fff5dc;box-shadow:0 0 18px rgba(150,60,200,.45)}
  #dfab svg{width:32px;height:32px}
@@ -363,6 +384,8 @@ details .btn.red{margin-top:12px}
 <div id="lvl" role="dialog" aria-modal="true" aria-label="Level up"></div>
 <div id="toast" role="status"></div>
 <aside id="tray" aria-label="Dados">
+ <div id="tgrip" role="separator" aria-orientation="vertical" aria-label="Ancho de la bandeja de dados" title="Arrastra para cambiar el ancho (doble clic: volver al original)" tabindex="0"></div>
+ <div class="tin">
  <div class="th">Dice</div>
  <div class="dg" id="dg"></div>
  <div class="dopt">
@@ -371,6 +394,7 @@ details .btn.red{margin-top:12px}
   <button id="dsw" class="dsw" type="button">3D</button>
  </div>
  <ol id="dlog" aria-label="Últimas tiradas"></ol>
+ </div>
 </aside>
 <button id="dfab" type="button" aria-label="Dados" aria-expanded="false"></button>
 <div id="d2" aria-hidden="true"></div>
@@ -970,9 +994,8 @@ if('serviceWorker'in navigator&&location.protocol!=='file:')addEventListener('lo
 const $=s=>document.querySelector(s),T=$('#tray'),LOG=$('#dlog'),RES=$('#dres'),D2=$('#d2'),FAB=$('#dfab'),SW=$('#dsw');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const PHYS=[4,6,8,10,12,20];
-const SHP={4:'<path class="s" d="M20 3.5 37 34.5H3z"/>',6:'<rect class="s" x="6" y="6" width="28" height="28" rx="3.5"/>',8:'<path class="s" d="M20 2.5 37 20 20 37.5 3 20z"/><path class="f" d="M3 20h34"/>',10:'<path class="s" d="M20 2.5 37 17 20 37.5 3 17z"/>',12:'<path class="s" d="M20 3 37.1 15.4 30.6 35.6H9.4L2.9 15.4z"/><path class="f" d="M20 10.5 28.5 16.7 25.3 26.6H14.7L11.5 16.7z"/>',20:'<path class="s" d="M20 2 35.6 11v18L20 38 4.4 29V11z"/><path class="f" d="M20 10.5 29.5 27H10.5z"/>'};
-const TY={4:26.5,6:20,8:12.5,10:17,12:19.5,20:21.5};
-const icon=(n,v)=>`<svg viewBox="0 0 40 40" aria-hidden="true">${SHP[n]||SHP[10]}<text x="20" y="${TY[n]||19}"${String(v??n).length>1?' style="font-size:9.5px"':''}>${v??n}</text></svg>`;
+const IC={"4":{"s":"M2 34.6L20 5.4L38 34.6Z","f":"M20 5.4L2 34.6L38 34.6Z","b":"M20 14.8L38 34.6M20 14.8L20 5.4M20 14.8L2 34.6","e":"M2 34.6L20 5.4M2 34.6L38 34.6M38 34.6L20 5.4","tx":20,"ty":24.9},"6":{"s":"M3.2 10.5L16 2L36.8 7.2L36.8 29.5L24 38L3.2 32.8Z","f":"M24 15.7L3.2 10.5L3.2 32.8L24 38Z","b":"M16 2L16 24.3M16 24.3L36.8 29.5M3.2 32.8L16 24.3","e":"M3.2 10.5L24 15.7M3.2 10.5L3.2 32.8M3.2 32.8L24 38M24 15.7L24 38M16 2L36.8 7.2M36.8 7.2L36.8 29.5M3.2 10.5L16 2M24 15.7L36.8 7.2M24 38L36.8 29.5","tx":13.6,"ty":24.3},"8":{"s":"M6.7 16.1L20 2L33.3 16.1L33.3 23.9L20 38L6.7 23.9Z","f":"M6.7 23.9L33.3 23.9L20 2Z","b":"M33.3 16.1L20 38M6.7 16.1L33.3 16.1M6.7 16.1L20 38","e":"M33.3 23.9L6.7 23.9M33.3 23.9L20 2M6.7 23.9L20 2M33.3 23.9L33.3 16.1M33.3 16.1L20 2M33.3 23.9L20 38M6.7 23.9L20 38M6.7 16.1L20 2M6.7 16.1L6.7 23.9","tx":20,"ty":16.6},"10":{"s":"M2 16.3L20 2L38 16.3L38 23.7L20 38L2 23.7Z","f":"M31.1 22.9L20 2L8.9 22.9L20 27.9Z","b":"M20 2L20 12.1M8.9 17.1L20 12.1M2 16.3L8.9 17.1M20 12.1L31.1 17.1M31.1 17.1L38 16.3M20 38L8.9 17.1M20 38L31.1 17.1","e":"M20 2L31.1 22.9M20 2L8.9 22.9M20 27.9L8.9 22.9M31.1 22.9L20 27.9M8.9 22.9L2 23.7M20 2L2 16.3M2 23.7L2 16.3M20 2L38 16.3M38 16.3L38 23.7M31.1 22.9L38 23.7M20 38L2 23.7M20 38L20 27.9M20 38L38 23.7","tx":20,"ty":18.9},"12":{"s":"M2.9 14.4L9.4 5.4L20 2L30.6 5.4L37.1 14.4L37.1 25.6L30.6 34.6L20 38L9.4 34.6L2.9 25.6Z","f":"M20 8.9L9.4 16.6L13.5 29L26.5 29L30.6 16.6Z","b":"M9.4 23.4L13.5 11M2.9 25.6L9.4 23.4M9.4 5.4L13.5 11M26.5 11L30.6 23.4M20 31.1L30.6 23.4M20 31.1L9.4 23.4M26.5 11L13.5 11M20 31.1L20 38M26.5 11L30.6 5.4M37.1 25.6L30.6 23.4","e":"M20 8.9L9.4 16.6M13.5 29L9.4 16.6M13.5 29L26.5 29M26.5 29L30.6 16.6M20 8.9L30.6 16.6M30.6 34.6L26.5 29M30.6 34.6L37.1 25.6M37.1 14.4L37.1 25.6M37.1 14.4L30.6 16.6M2.9 25.6L2.9 14.4M9.4 5.4L2.9 14.4M13.5 29L9.4 34.6M9.4 34.6L20 38M30.6 34.6L20 38M2.9 25.6L9.4 34.6M20 2L30.6 5.4M20 8.9L20 2M37.1 14.4L30.6 5.4M9.4 5.4L20 2M9.4 16.6L2.9 14.4","tx":20,"ty":20},"20":{"s":"M4.4 11L20 2L35.6 11L35.6 29L20 38L4.4 29Z","f":"M20 8.9L10.4 25.6L29.6 25.6Z","b":"M29.6 14.4L35.6 29M29.6 14.4L35.6 11M20 2L10.4 14.4M4.4 11L10.4 14.4M20 38L20 31.1M20 31.1L4.4 29M29.6 14.4L10.4 14.4M29.6 14.4L20 31.1M20 31.1L10.4 14.4M35.6 29L20 31.1M4.4 29L10.4 14.4M20 2L29.6 14.4","e":"M10.4 25.6L20 8.9M10.4 25.6L29.6 25.6M20 8.9L29.6 25.6M20 2L35.6 11M20 2L20 8.9M20 8.9L35.6 11M20 38L29.6 25.6M20 38L35.6 29M35.6 29L29.6 25.6M35.6 29L35.6 11M10.4 25.6L4.4 29M10.4 25.6L4.4 11M4.4 11L4.4 29M20 2L4.4 11M20 38L4.4 29M20 8.9L4.4 11M29.6 25.6L35.6 11M10.4 25.6L20 38","tx":20,"ty":20}};
+const icon=(n,v)=>{const o=IC[n]||IC[n<=3?6:10];v=v??n;const two=String(v).length>1,fs=two?(n===20?9.5:n===8||n===4?9:10.5):(n===20||n===8?11:13);return`<svg viewBox="0 0 40 40" aria-hidden="true"><path class="s" d="${o.s}"/><path class="ff" d="${o.f}"/><path class="b" d="${o.b}"/><path class="e" d="${o.e}"/><text x="${o.tx}" y="${o.ty}" style="font-size:${fs}px">${v}</text></svg>`};
 const sg=n=>(n<0?'−':'+')+Math.abs(n);
 const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1007,7 +1030,7 @@ function showRes(spec,list,tot,pts){let cr='',cls='';const f=list[0]||{};
  RES.className='';RES.innerHTML=`<small>${esc(spec.label)}</small><b>${tot}</b>${list.length>1||spec.bonus?`<span>${esc(br)}</span>`:''}${cr?`<em>${cr}</em>`:''}`;
  let x,y;if(pts&&pts.length){x=pts.reduce((s,p)=>s+p.x,0)/pts.length;y=Math.min(...pts.map(p=>p.y))-60}else{const r=D2.getBoundingClientRect();x=r.left+r.width/2;y=r.top-14}
  RES.style.left=Math.max(100,Math.min(innerWidth-100,x))+'px';RES.style.top=Math.max(64+RES.offsetHeight,y)+'px';void RES.offsetWidth;RES.className='on '+cls;return cls}
-function drawLog(){LOG.innerHTML=log.map(e=>`<li class="${esc(e.c||'')}" title="${esc(e.l)} = ${e.t}"><b>${e.t}</b><small>${esc(e.s||e.l)}</small></li>`).join('')}
+function drawLog(){LOG.innerHTML=log.map(e=>`<li class="${esc(e.c||'')}" title="${esc(e.l)} = ${e.t}"><b>${e.t}</b><small>${esc(e.s||e.l)}${e.l&&e.l!==e.s?`<span class="lf"> · ${esc(e.l)}</span>`:''}</small></li>`).join('')}
 function hide(){clearTimeout(hideT);RES.classList.remove('on');D2.classList.remove('on');if(window.Dice3D)window.Dice3D.fade()}
 async function roll(spec,src){if(busy)return;busy=true;clearTimeout(hideT);RES.classList.remove('on');D2.classList.remove('on');
  try{const list=[];spec.dice.forEach(g=>{const n=Math.max(1,Math.min(40,g.n|0));for(let k=0;k<n;k++)list.push({sides:g.d,value:rnd(g.d),t:g.t||''})});
@@ -1029,6 +1052,16 @@ document.addEventListener('pointerdown',e=>{if(busy||!RES.classList.contains('on
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&RES.classList.contains('on'))hide()});
 drawLog();
 window.dndRoll=roll;
+const G=$('#tgrip'),MINW=84,DEFW=96;
+const maxW=()=>Math.max(MINW,Math.min(420,innerWidth-74-600-28));
+const setW=(w,keep)=>{w=Math.round(Math.max(MINW,Math.min(maxW(),w)));document.documentElement.style.setProperty('--trayw',w+'px');G.setAttribute('aria-valuenow',w);G.setAttribute('aria-valuemin',MINW);G.setAttribute('aria-valuemax',maxW());if(keep)ls('dnd35-trayw',String(w));return w};
+let tw=setW(+ls('dnd35-trayw')||DEFW);
+G.addEventListener('pointerdown',e=>{if(e.button)return;e.preventDefault();G.setPointerCapture(e.pointerId);G.classList.add('on');document.body.classList.add('rsz');const right=innerWidth-T.getBoundingClientRect().right;
+ const mv=ev=>{tw=setW(innerWidth-right-ev.clientX)},up=()=>{G.classList.remove('on');document.body.classList.remove('rsz');G.removeEventListener('pointermove',mv);G.removeEventListener('pointerup',up);G.removeEventListener('pointercancel',up);ls('dnd35-trayw',String(tw))};
+ G.addEventListener('pointermove',mv);G.addEventListener('pointerup',up);G.addEventListener('pointercancel',up)});
+G.addEventListener('dblclick',()=>{tw=setW(DEFW,true)});
+G.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();tw=setW(tw+(e.key==='ArrowLeft'?12:-12),true)}else if(e.key==='Home'){e.preventDefault();tw=setW(DEFW,true)}});
+addEventListener('resize',()=>{tw=setW(+ls('dnd35-trayw')||tw)});
 }
 </script>
 </body>

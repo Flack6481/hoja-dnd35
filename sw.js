@@ -1,5 +1,5 @@
 // Service worker: permite instalar la hoja y usarla sin conexión.
-const CACHE = 'dnd35-ad32c5402f';
+const CACHE = 'dnd35-d52816d4bb';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png', './dice3d.js'];
 
 self.addEventListener('install', e => {
