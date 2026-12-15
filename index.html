@@ -869,13 +869,13 @@ nav a.hm{display:none}
 :root{--hbo:.36}
 :root[data-skin=light]{--hbo:.3}
 .hbg{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
-.hbg i{position:absolute;inset:-2%;background:center/cover no-repeat;opacity:0;transform:scale(1.04);transition:opacity 2.6s ease;will-change:opacity,transform}
+.hbg i{position:absolute;inset:-2%;background:center/cover no-repeat;opacity:0;transform:scale(1.02);transition:opacity 2.6s ease;will-change:opacity,transform}
 .hbg i.on{opacity:var(--hbo);animation:hbkb 26s ease-out forwards}
 .hbg i.u{filter:blur(4px)}
 :root[data-skin=light] .hbg i{mix-blend-mode:multiply;filter:sepia(.35) saturate(.8)}
 :root[data-skin=light] .hbg i.u{filter:sepia(.35) saturate(.8) blur(4px)}
 .hbg::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 75% 70% at 50% 52%,transparent 35%,var(--bg) 100%)}
-@keyframes hbkb{from{transform:scale(1.04)}to{transform:scale(1.14)}}
+@keyframes hbkb{from{transform:scale(1.02)}to{transform:scale(1.09)}}
 .hbgc{position:fixed;right:18px;bottom:14px;z-index:30;display:flex;align-items:center;gap:12px;max-width:min(640px,62vw);font-size:12.5px;line-height:1.35;color:var(--mut);text-align:right}
 html:not(.trc) .hbgc{right:calc(var(--trayw) + 26px)}
 .hbgt i{font-style:italic}
