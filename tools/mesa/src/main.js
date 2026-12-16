@@ -35,6 +35,7 @@ function start(code = '') {
   document.body.dataset.view = 'start';
   const S = $('#start'); S.hidden = false; $('#room').hidden = true;
   S.innerHTML = `<div class="st-card">
+   <a class="st-back" href="../#inicio" title="Volver a tu hoja de personaje">‹ Sheet</a>
    <h1><span>Mesa</span></h1><p class="sub">Virtual tabletop · D&amp;D 3.5</p>
    <label class="fld"><span>Your name</span><input id="nm" maxlength="40" autocomplete="nickname" value="${esc(ls('mesa-name') || user.name || '')}" placeholder="Cómo te verán los demás"></label>
    <div class="st-row">

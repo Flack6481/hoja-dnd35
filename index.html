@@ -914,6 +914,7 @@ html:not(.trc) .hbgc{right:calc(var(--trayw) + 26px)}
  .hbgk[data-a=hbgp],.hbgk[data-a=hbgn]{width:36px}
 }
 @media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
+.hmesa{margin-top:10px;pointer-events:auto;box-shadow:0 4px 16px rgba(0,0,0,.18)}.hmesa svg{width:20px;height:20px}@media(max-width:760px){.hmesa{margin-top:8px;min-height:36px}}
 </style>
 </head>
 <body>
@@ -1775,7 +1776,7 @@ function hubCount(k){const n=k==='b'?(CP.mine||[]).length:k==='g'?Object.keys(CH
  if(!n)return'';return k==='b'?n+(n>1?' criaturas tuyas':' criatura tuya'):k==='g'?n+(n>1?' personajes':' personaje'):n+(n>1?' entradas':' entrada')}
 const HUBD={b:'Monstruos del SRD, tus criaturas y dandwiki',g:'Personajes del grupo e iniciativa',d:'Sesiones, PNJ, lugares y botín',r:'Condiciones y reglas de combate'};
 function vHub(){const fresh=!HUB.t0;setTimeout(hubStart,0);const L=hbgList();if(HBG.i<0||HBG.i>=L.length)HBG.i=L.length?Math.floor(Math.random()*HBGI.length):0;const x=L[HBG.i];
- return`<div class="hub${fresh?' ent':''}"><div class="hbg" aria-hidden="true"><i class="on${x&&x.cb?' u':''}"><b${x?` style="background-image:url(&quot;${esc(x.src)}&quot;)"`:''}></b></i><i><b></b></i></div><div class="hubh"><div class="tag">Campaign</div><h1>¿A dónde vamos?</h1></div>
+ return`<div class="hub${fresh?' ent':''}"><div class="hbg" aria-hidden="true"><i class="on${x&&x.cb?' u':''}"><b${x?` style="background-image:url(&quot;${esc(x.src)}&quot;)"`:''}></b></i><i><b></b></i></div><div class="hubh"><div class="tag">Campaign</div><h1>¿A dónde vamos?</h1><a class="btn hmesa" href="mesa/" title="Mesa virtual online: mapa, tokens y dados compartidos con tu grupo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg>Virtual table</a></div>
  <div class="hubst" id="hubst">${HUBSVG.DISK}<button type="button" class="hcore" data-a="hroll" title="Tirar un d20" aria-label="Tirar un d20">${HUBSVG.CORE}</button>
  ${HTABS.map((t,i)=>{const c=hubCount(t[0]);return`<a class="hi" href="#${HVR[t[0]]}" data-hub="${t[0]}" style="--n:${i}"><span class="hic"><span class="hid">${HUBSVG[t[0]]}</span></span><span class="hil"><b>${t[1]}</b><small>${HUBD[t[0]]}</small>${c?`<i>${c}</i>`:''}</span></a>`}).join('')}
  </div><div class="hbgc"><span class="hbgt" id="hbgt">${hbgCred(x)}</span><span class="hbgb"><button type="button" class="hbgk" data-a="hbgp" title="Fondo anterior" aria-label="Fondo anterior">‹</button><button type="button" class="hbgk" data-a="hbgn" title="Fondo siguiente" aria-label="Fondo siguiente">›</button><label class="hbgk hbga" title="Añade una imagen tuya como fondo. También puedes pegarla con Ctrl+V o arrastrarla aquí.">＋ Tu fondo<input type="file" accept="image/*" data-hbg="1" hidden></label><button type="button" class="hbgk" data-a="hbgdel" id="hbgdel" ${x&&x.own?'':'hidden'}>Quitar</button></span></div></div>`}

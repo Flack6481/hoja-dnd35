@@ -30,6 +30,21 @@ def patch(old, new, *, regex=False, count=1):
         sys.exit(f"ERROR: no encontré el ancla del parche:\n  {old[:120]}")
 
 
+# 0) Menú del d20: botón a la mesa virtual (/mesa/), que vive en este mismo sitio y abre
+#    dentro de la app instalada. Solo en esta versión: en Claude no existe la mesa.
+patch(
+    "<h1>¿A dónde vamos?</h1></div>",
+    '<h1>¿A dónde vamos?</h1><a class="btn hmesa" href="mesa/" title="Mesa virtual online: mapa, tokens y dados compartidos con tu grupo">'
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true">'
+    '<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg>Virtual table</a></div>',
+)
+patch(
+    "</style>\n</head>",
+    ".hmesa{margin-top:10px;pointer-events:auto;box-shadow:0 4px 16px rgba(0,0,0,.18)}"
+    ".hmesa svg{width:20px;height:20px}"
+    "@media(max-width:760px){.hmesa{margin-top:8px;min-height:36px}}\n</style>\n</head>",
+)
+
 # 1) <head>: quitar metadato de Claude, agregar PWA
 patch(r'<meta name="claude:search"[^>]*>\n?', "", regex=True)
 patch(
