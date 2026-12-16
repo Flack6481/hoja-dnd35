@@ -914,6 +914,7 @@ html:not(.trc) .hbgc{right:calc(var(--trayw) + 26px)}
  .hbgk[data-a=hbgp],.hbgk[data-a=hbgn]{width:36px}
 }
 @media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
+.hmesa{margin-top:10px;pointer-events:auto;box-shadow:0 4px 16px rgba(0,0,0,.18)}.hmesa svg{width:20px;height:20px}@media(max-width:760px){.hmesa{margin-top:8px;min-height:36px}}
 </style>
 </head>
 <body>
@@ -1245,7 +1246,9 @@ function fixW(w){if(w.g==null)w.g=w.ref?((W35.find(x=>x[10]===w.ref)||[])[3]||''
 Object.values(CH).forEach(fix);
 const pend=new Set();let tmr;
 const st=t=>{$('#st').textContent=t};
-const persist=()=>{try{localStorage.setItem(LS,JSON.stringify({CH,cur}))}catch(e){}};
+// Resumen liviano de cada personaje para la mesa virtual (/mesa/), que lo lee del mismo sitio.
+function dndSum(c){try{const o=calc(c),hm=o.hpMax;return{n:c.name||'',smp:c.sample?1:0,lvl:o.lvl,cls:o.cls.map(k=>k.d.n+' '+k.l).join(' / '),hp:{c:c.hp.cur===''||c.hp.cur==null?hm:num(c.hp.cur),m:hm},ac:o.ac.t,touch:o.ac.touch,flat:o.ac.flat,init:o.init,spd:o.spd,bab:o.bab,grp:o.grp,sv:{fort:o.sv.fort.t,ref:o.sv.ref.t,will:o.sv.will.t},ab:Object.fromEntries(AB.map(a=>[a,{t:o.ab[a].ts!=null?o.ab[a].ts:o.ab[a].t,m:o.ab[a].em}])),w:c.weapons.map((w,i)=>({n:w.n||'Weapon',t:o.wp[i].t,it:o.it(o.wp[i].t),dmg:o.wp[i].dmg,crit:w.crit||'',rng:w.rng||''})),sk:o.sk.filter(Boolean).map(x=>({n:x.d.n+(x.s.sub?' ('+x.s.sub+')':''),t:x.t,r:num(x.s.r),tr:x.d.tr?1:0})),upd:c.upd||0}}catch(e){return null}}
+const persist=()=>{try{localStorage.setItem(LS,JSON.stringify({CH,cur}))}catch(e){}try{const S={};for(const id in CH){const x=dndSum(CH[id]);if(x)S[id]=x}localStorage.setItem('dnd35-sum-v1',JSON.stringify({cur,ch:S,ts:Date.now()}))}catch(e){}};
 function save(id=cur){if(CH[id])CH[id].upd=Date.now();pend.add(id);persist();clearTimeout(tmr);tmr=setTimeout(flush,900);st(db?'Guardando…':'Guardado aquí')}
 async function flush(){if(!db){st('Guardado aquí');return}let bad=0;for(const id of[...pend]){pend.delete(id);try{if(id.startsWith(IMK))await imgFlush(id);else if(id===CPK)await db.doc(P+'camp').set(JSON.parse(JSON.stringify(CP)));else if(CH[id])await db.doc(P+id).set(JSON.parse(JSON.stringify(CH[id])));else await db.doc(P+id).delete()}catch(e){bad=1;pend.add(id)}}st(bad?'Sin conexión':'Guardado ✓')}
 const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2200)};
@@ -1773,7 +1776,7 @@ function hubCount(k){const n=k==='b'?(CP.mine||[]).length:k==='g'?Object.keys(CH
  if(!n)return'';return k==='b'?n+(n>1?' criaturas tuyas':' criatura tuya'):k==='g'?n+(n>1?' personajes':' personaje'):n+(n>1?' entradas':' entrada')}
 const HUBD={b:'Monstruos del SRD, tus criaturas y dandwiki',g:'Personajes del grupo e iniciativa',d:'Sesiones, PNJ, lugares y botín',r:'Condiciones y reglas de combate'};
 function vHub(){const fresh=!HUB.t0;setTimeout(hubStart,0);const L=hbgList();if(HBG.i<0||HBG.i>=L.length)HBG.i=L.length?Math.floor(Math.random()*HBGI.length):0;const x=L[HBG.i];
- return`<div class="hub${fresh?' ent':''}"><div class="hbg" aria-hidden="true"><i class="on${x&&x.cb?' u':''}"><b${x?` style="background-image:url(&quot;${esc(x.src)}&quot;)"`:''}></b></i><i><b></b></i></div><div class="hubh"><div class="tag">Campaign</div><h1>¿A dónde vamos?</h1></div>
+ return`<div class="hub${fresh?' ent':''}"><div class="hbg" aria-hidden="true"><i class="on${x&&x.cb?' u':''}"><b${x?` style="background-image:url(&quot;${esc(x.src)}&quot;)"`:''}></b></i><i><b></b></i></div><div class="hubh"><div class="tag">Campaign</div><h1>¿A dónde vamos?</h1><a class="btn hmesa" href="mesa/" title="Mesa virtual online: mapa, tokens y dados compartidos con tu grupo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg>Virtual table</a></div>
  <div class="hubst" id="hubst">${HUBSVG.DISK}<button type="button" class="hcore" data-a="hroll" title="Tirar un d20" aria-label="Tirar un d20">${HUBSVG.CORE}</button>
  ${HTABS.map((t,i)=>{const c=hubCount(t[0]);return`<a class="hi" href="#${HVR[t[0]]}" data-hub="${t[0]}" style="--n:${i}"><span class="hic"><span class="hid">${HUBSVG[t[0]]}</span></span><span class="hil"><b>${t[1]}</b><small>${HUBD[t[0]]}</small>${c?`<i>${c}</i>`:''}</span></a>`}).join('')}
  </div><div class="hbgc"><span class="hbgt" id="hbgt">${hbgCred(x)}</span><span class="hbgb"><button type="button" class="hbgk" data-a="hbgp" title="Fondo anterior" aria-label="Fondo anterior">‹</button><button type="button" class="hbgk" data-a="hbgn" title="Fondo siguiente" aria-label="Fondo siguiente">›</button><label class="hbgk hbga" title="Añade una imagen tuya como fondo. También puedes pegarla con Ctrl+V o arrastrarla aquí.">＋ Tu fondo<input type="file" accept="image/*" data-hbg="1" hidden></label><button type="button" class="hbgk" data-a="hbgdel" id="hbgdel" ${x&&x.own?'':'hidden'}>Quitar</button></span></div></div>`}
@@ -2100,6 +2103,8 @@ document.addEventListener('change',e=>{if(e.target.id==='ximpf'&&e.target.files.
 document.addEventListener('dragover',e=>{if(e.dataTransfer&&[...e.dataTransfer.types].includes('Files'))e.preventDefault()});
 document.addEventListener('drop',e=>{const fs=[...(e.dataTransfer?e.dataTransfer.files:[])].filter(f=>/\.json$/i.test(f.name));if(fs.length){e.preventDefault();ximport(fs)}});
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+// Deja listo el resumen de personajes para la mesa virtual (/mesa/) al abrir la hoja.
+setTimeout(()=>{try{persist()}catch(e){}},400);
 if('serviceWorker'in navigator&&location.protocol!=='file:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 }
 </script>

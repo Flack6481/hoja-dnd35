@@ -12,6 +12,8 @@ self.addEventListener('fetch', e => {
   const r = e.request;
   if (r.method !== 'GET') return;
   const url = new URL(r.url);
+  // La mesa virtual (/mesa/) se maneja sola: no se guarda en este caché.
+  if (url.origin === location.origin && url.pathname.includes('/mesa/')) return;
   // La página: primero la red (para recibir mejoras), si no hay conexión, la copia guardada.
   if (r.mode === 'navigate') {
     e.respondWith(fetch(r).then(res => { const cp = res.clone(); caches.open(CACHE).then(c => c.put('./index.html', cp)); return res; })

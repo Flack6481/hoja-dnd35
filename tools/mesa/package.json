@@ -1,0 +1,9 @@
+{
+  "name": "mesa-build",
+  "private": true,
+  "scripts": {
+    "build": "esbuild src/main.js --bundle --format=iife --minify --target=es2019 --legal-comments=eof --outfile=../../mesa/mesa.js && cp index.html ../../mesa/index.html",
+    "emu": "firebase emulators:start --only database,auth --project mesa-dand"
+  },
+  "devDependencies": { "esbuild": "^0.25.0", "firebase": "^13.5.1" }
+}

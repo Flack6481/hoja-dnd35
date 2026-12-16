@@ -1,5 +1,5 @@
 // Service worker: permite instalar la hoja y usarla sin conexión.
-const CACHE = 'dnd35-42faed7439';
+const CACHE = 'dnd35-32d819469d';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png', './dice3d.js', './spells35.js', './monsters35.js', './ref35.js', './feats35.js', './bg/aivazovsky-ninth-wave.jpg', './bg/bierstadt-sierra.jpg', './bg/friedrich-wanderer.jpg', './bg/martin-wrath.jpg'];
 
 self.addEventListener('install', e => {
@@ -12,6 +12,8 @@ self.addEventListener('fetch', e => {
   const r = e.request;
   if (r.method !== 'GET') return;
   const url = new URL(r.url);
+  // La mesa virtual (/mesa/) se maneja sola: no se guarda en este caché.
+  if (url.origin === location.origin && url.pathname.includes('/mesa/')) return;
   // La página: primero la red (para recibir mejoras), si no hay conexión, la copia guardada.
   if (r.mode === 'navigate') {
     e.respondWith(fetch(r).then(res => { const cp = res.clone(); caches.open(CACHE).then(c => c.put('./index.html', cp)); return res; })
