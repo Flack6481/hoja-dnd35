@@ -395,6 +395,33 @@ textarea:focus{border-color:var(--acc);box-shadow:0 0 0 3px var(--glow)}
 .ch-sk button:hover{border-color:var(--gold);background:rgba(216,180,106,.08)}
 .ch-sk li.tr span{color:#fff;font-weight:600}.ch-sk li.no{opacity:.45}
 @media (max-width:760px){#chpanel{width:auto}.ch-st b,.ch-ab b{font-size:15px}}
+
+/* carpetas de escenas */
+#scpanel{width:350px;overflow-x:hidden}
+.fo-h .sc-a{opacity:0;transition:opacity .15s}.fo-h:hover .sc-a,.fo-h:focus-within .sc-a{opacity:1}
+@media (hover:none){.fo-h .sc-a{opacity:1}}
+.scl li.sc .sc-a{flex:none}
+.scl.sub{margin:4px 0 2px 7px;padding-left:6px;border-left:1px dashed var(--line2)}
+.scl li.fo{display:block;padding:0;border:0;background:none}
+.fo-h{display:flex;align-items:center;gap:4px;padding:3px 4px;border-radius:9px;border:1px solid transparent;transition:background .15s,border-color .15s}
+.fo-h:hover{background:rgba(255,255,255,.03)}
+.fo-t{flex:1;min-width:0;display:flex;align-items:center;gap:6px;background:none;border:0;padding:3px 2px;cursor:pointer;color:var(--ink);text-align:left}
+.fo-t b{font:700 15px 'Alegreya Sans SC',sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.fo-t small{color:var(--mut);font-size:12px;flex:none}
+.fo-t em{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 6px var(--ok);flex:none}
+.fo-t svg,.ib svg,.mvl svg,svg.inl{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;flex:none}
+.fo-t svg{color:var(--gold)}svg.inl{width:14px;height:14px;vertical-align:-2px}
+.ib svg{width:14px;height:14px;display:block;margin:auto}
+.car{font-style:normal;font-size:11px;color:var(--mut);width:10px;transition:transform .2s}
+.fo.open>.fo-h .car{transform:rotate(90deg)}
+.fo-h .sc-a .ib{width:26px;height:26px;font-size:12px}
+.scl li.sc[draggable=true]{cursor:grab}.scl li.drag{opacity:.45}
+.dropon{border-color:var(--acc)!important;background:var(--glow)!important}
+.scl.root{min-height:24px;border-radius:10px;border:1px dashed transparent;padding:2px}
+.sc-new{display:grid;grid-template-columns:1fr auto;gap:6px}
+.mvl{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:4px;max-height:50vh;overflow:auto}
+.mvl button{width:100%;display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:9px;border:1px solid var(--line);background:var(--box);color:var(--ink);cursor:pointer;text-align:left;font-size:15px}
+.mvl button svg{color:var(--gold)}.mvl button:hover{border-color:var(--acc)}.mvl button.on{border-color:var(--ok)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>

@@ -95,7 +95,7 @@ function runRoom(room, meta, me0) {
   const later = [], R0 = room;
   room = { ...room, on: (...x) => { later.push(() => R0.on(...x)); return () => { } }, onChild: (...x) => { later.push(() => R0.onChild(...x)); return () => { } } };
   const uid = user.uid;
-  const st = { sheets: {}, meta, members: {}, presence: {}, mods: {}, scene: null, tool: 'select', pub: {}, dmt: {}, scenes: {}, pubScene: null, viewSid: null, view: {}, me: { ...me0 } };
+  const st = { sheets: {}, meta, members: {}, presence: {}, mods: {}, scene: null, tool: 'select', pub: {}, dmt: {}, scenes: {}, folders: {}, pubScene: null, viewSid: null, view: {}, me: { ...me0 } };
   const isDM = () => st.meta && st.meta.dm === uid;
   const mod = id => modOn(st.mods, id);
   document.body.classList.toggle('dm', isDM());
@@ -153,6 +153,7 @@ function runRoom(room, meta, me0) {
     lastPubId = sc && sc.id; st.pubScene = sc; if (!isDM()) showScene();
   });
   if (isDM()) room.on('scenes', v => { st.scenes = v || {}; showScene() });
+  if (isDM()) room.on('dm/folders', v => { st.folders = v || {}; drawScenes() });
   let lastActive = active();
   room.on('meta/scene', () => { if (isDM() && active() !== lastActive) { if (st.viewSid === active()) st.viewSid = null; lastActive = active(); showScene() } });
   function sceneSet(sub, v) {
@@ -161,9 +162,10 @@ function runRoom(room, meta, me0) {
     if (sid === active()) u['pub/scene/' + sub] = v;
     return room.multi(u).catch(e => toast(errMsg(e)));
   }
-  async function newScene(name) {
+  async function newScene(name, fo) {
     const sid = room.key('scenes');
     const sc = { name, grid: { op: .35, w: 1, c: '#000000' }, created: Date.now() };
+    if (fo) sc.fo = fo;
     const u = { ['scenes/' + sid]: sc };
     if (!active()) { u['meta/scene'] = sid; u['pub/scene'] = { ...sc, id: sid } }
     else st.viewSid = sid;
@@ -589,35 +591,99 @@ function runRoom(room, meta, me0) {
     SP.classList.toggle('on', on); $('#tools [data-a=scenes]').classList.toggle('on', on);
     drawScenes();
   }
+  /* Carpetas de escenas (solo DM): dm/folders/<fid> = { n, p: carpeta madre }, y cada escena guarda fo = <fid>.
+     Plegadas o abiertas se recuerda en este dispositivo. */
+  const FK = 'mesa-scfold-' + room.code;
+  let shut = new Set(); try { shut = new Set(JSON.parse(ls(FK) || '[]')) } catch (e) { }
+  const saveShut = () => ls(FK, JSON.stringify([...shut]));
+  const fOf = id => { const f = st.scenes[id] && st.scenes[id].fo; return f && st.folders[f] ? f : '' };
+  const fParent = f => { const p = st.folders[f] && st.folders[f].p; return p && st.folders[p] ? p : '' };
+  const fPath = f => { const a = []; for (let k = f, n = 0; k && n < 20; k = fParent(k), n++) a.unshift(st.folders[k].n || 'Folder'); return a.join(' / ') };
+  const fUnder = (f, anc) => { for (let k = f, n = 0; k && n < 20; k = fParent(k), n++) if (k === anc) return true; return false };
+  const byTime = o => Object.entries(o).sort((a, b) => (a[1].created || 0) - (b[1].created || 0));
+  const icF = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2h8.5A1.5 1.5 0 0 1 21 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/></svg>';
   function drawScenes() {
     if (!isDM() || !SP.classList.contains('on')) return;
-    const list = Object.entries(st.scenes).sort((a, b) => (a[1].created || 0) - (b[1].created || 0));
-    const act = active(), vs = viewSid();
+    const act = active(), vs = viewSid(), scenes = byTime(st.scenes), folders = byTime(st.folders);
+    const sceneLi = ([id, sc]) => { const u = sc.img ? urlOf(sc.img.h) : ''; return `<li class="sc${id === act ? ' live' : ''}${id === vs ? ' view' : ''}" draggable="true" data-sid="${esc(id)}">
+      <button type="button" class="sc-v" data-v="${esc(id)}" title="Mirar esta escena"><span class="sc-th"${u ? ` style="background-image:url('${esc(u)}')"` : ''}></span><span class="sc-t"><b title="${esc(sc.name || 'Scene')}">${esc(sc.name || 'Scene')}</b><small>${id === act ? 'Live · players here' : id === vs ? 'Previewing' : (sc.img ? '' : 'No map yet')}</small></span></button>
+      <span class="sc-a">${id !== act ? `<button type="button" class="btn sm pri" data-live="${esc(id)}" title="Llevar a los jugadores a esta escena">Go live</button>` : ''}<button type="button" class="ib" data-mv="${esc(id)}" title="Mover a una carpeta" aria-label="Mover a una carpeta">${icF}</button><button type="button" class="ib" data-ren="${esc(id)}" title="Cambiar el nombre" aria-label="Cambiar el nombre">✎</button>${id !== act ? `<button type="button" class="ib" data-del="${esc(id)}" title="Borrar la escena" aria-label="Borrar la escena">✕</button>` : ''}</span></li>` };
+    const count = f => scenes.filter(([id]) => fUnder(fOf(id), f)).length;
+    const hasLive = f => act && fUnder(fOf(act), f);
+    const level = (f, d) => {
+      const subs = folders.filter(([k]) => fParent(k) === f), mine = scenes.filter(([id]) => fOf(id) === f);
+      return subs.map(([k, fo]) => { const open = !shut.has(k), n = count(k); return `<li class="fo${open ? ' open' : ''}${hasLive(k) ? ' haslive' : ''}" data-fid="${esc(k)}">
+        <div class="fo-h" data-drop="${esc(k)}"><button type="button" class="fo-t" data-tg="${esc(k)}" aria-expanded="${open}" title="${open ? 'Plegar' : 'Abrir'}"><i class="car">▸</i>${icF}<b>${esc(fo.n || 'Folder')}</b><small>${n}</small>${hasLive(k) ? '<em title="La escena en vivo está aquí"></em>' : ''}</button>
+        <span class="sc-a"><button type="button" class="ib" data-fnew="${esc(k)}" title="Nueva escena en esta carpeta" aria-label="Nueva escena en esta carpeta">＋</button><button type="button" class="ib" data-fsub="${esc(k)}" title="Nueva subcarpeta" aria-label="Nueva subcarpeta">${icF}</button><button type="button" class="ib" data-fren="${esc(k)}" title="Cambiar el nombre" aria-label="Cambiar el nombre de la carpeta">✎</button><button type="button" class="ib" data-fdel="${esc(k)}" title="Borrar la carpeta (las escenas no se borran: suben un nivel)" aria-label="Borrar la carpeta">✕</button></span></div>
+        ${open ? `<ul class="scl sub">${level(k, d + 1)}</ul>` : ''}</li>` }).join('') + mine.map(sceneLi).join('');
+    };
     SP.innerHTML = `<header><h3>Scenes</h3><button class="x" type="button" aria-label="Cerrar">✕</button></header>
-     <p class="help">Prepara mapas sin que los jugadores los vean. Toca una escena para mirarla; «Go live» lleva a todos allí.</p>
-     <ul class="scl">${list.map(([id, sc]) => { const u = sc.img ? urlOf(sc.img.h) : ''; return `<li class="${id === act ? 'live' : ''}${id === vs ? ' view' : ''}">
-      <button type="button" class="sc-v" data-v="${esc(id)}" title="Mirar esta escena"><span class="sc-th"${u ? ` style="background-image:url('${esc(u)}')"` : ''}></span><span class="sc-t"><b>${esc(sc.name || 'Scene')}</b><small>${id === act ? 'Live · players here' : id === vs ? 'Previewing' : (sc.img ? '' : 'No map yet')}</small></span></button>
-      <span class="sc-a">${id !== act ? `<button type="button" class="btn sm pri" data-live="${esc(id)}" title="Llevar a los jugadores a esta escena">Go live</button>` : ''}<button type="button" class="ib" data-ren="${esc(id)}" title="Cambiar el nombre" aria-label="Cambiar el nombre">✎</button>${id !== act ? `<button type="button" class="ib" data-del="${esc(id)}" title="Borrar la escena" aria-label="Borrar la escena">✕</button>` : ''}</span></li>` }).join('')}</ul>
-     <button type="button" class="btn wide" id="scnew">＋ New scene</button>`;
+     <p class="help">Prepara mapas sin que los jugadores los vean. Toca una escena para mirarla; «Go live» lleva a todos allí. Ordénalas en carpetas: arrastra una escena a una carpeta o usa ${icF.replace('<svg', '<svg class="inl"')}.</p>
+     <ul class="scl root" data-drop="">${level('', 0)}</ul>
+     <div class="sc-new"><button type="button" class="btn" id="scnew">＋ New scene</button><button type="button" class="btn" id="fonew">＋ Folder</button></div>`;
     $('.x', SP).onclick = () => toggleScenes(false);
-    $('#scnew').onclick = async () => { const id = await newScene('Scene ' + (list.length + 1)); st.viewSid = id; showScene(); toggleMapPanel(true) };
+  }
+  async function sceneIn(fo) {
+    const id = await newScene('Scene ' + (Object.keys(st.scenes).length + 1), fo);
+    if (fo) { shut.delete(fo); saveShut() }
+    st.viewSid = id === active() ? null : id; showScene(); toggleMapPanel(true);
+  }
+  function askName(title, val, cb) {
+    const w = dialog(title, `<div class="row2 ren"><input id="scn" maxlength="40" value="${esc(val)}"><button class="btn pri" type="button" id="scok">Save</button></div>`);
+    const ok = () => { const n = $('#scn', w).value.trim(); if (n) cb(n); w.close() };
+    $('#scok', w).onclick = ok; $('#scn', w).onkeydown = ev => { if (ev.key === 'Enter') ok() };
+    setTimeout(() => { const i = $('#scn', w); i.focus(); i.select() }, 30);
+  }
+  const newFolder = p => askName('New folder', '', n => { const k = room.key('dm/folders'); if (p) { shut.delete(p); saveShut() } room.set('dm/folders/' + k, { n, p: p || null, created: Date.now() }).catch(e => toast(errMsg(e))) });
+  function moveScene(id, fo) {
+    if (fOf(id) === fo) return;
+    sceneSetId(id, 'fo', fo || null);
+    if (fo) { shut.delete(fo); saveShut() }
+    toast((st.scenes[id].name || 'Scene') + ' → ' + (fo ? fPath(fo) : 'Scenes'));
+  }
+  function moveDialog(id) {
+    const opts = [['', 'Scenes (sin carpeta)']].concat(byTime(st.folders).map(([k]) => [k, fPath(k)]).sort((a, b) => a[1].localeCompare(b[1])));
+    const cur = fOf(id);
+    const w = dialog('Move to folder', `<ul class="mvl">${opts.map(([k, l]) => `<li><button type="button" class="${k === cur ? 'on' : ''}" data-to="${esc(k)}">${icF}${esc(l)}</button></li>`).join('')}</ul>
+      <button type="button" class="btn sm" id="mvnew">＋ New folder</button>`);
+    w.addEventListener('click', e => { const b = e.target.closest('[data-to]'); if (b) { moveScene(id, b.dataset.to); w.close() } });
+    $('#mvnew', w).onclick = () => { w.close(); askName('New folder', '', n => { const k = room.key('dm/folders'); room.set('dm/folders/' + k, { n, p: null, created: Date.now() }).then(() => moveScene(id, k)).catch(e => toast(errMsg(e))) }) };
   }
   SP.addEventListener('click', async e => {
-    const b = e.target.closest('button'); if (!b) return;
-    if (b.dataset.v) { st.viewSid = b.dataset.v === active() ? null : b.dataset.v; board.select(null); showScene() }
-    else if (b.dataset.live) goLive(b.dataset.live);
-    else if (b.dataset.ren) {
-      const id = b.dataset.ren, w = dialog('Rename scene', `<div class="row2 ren"><input id="scn" maxlength="40" value="${esc(st.scenes[id].name || '')}"><button class="btn pri" type="button" id="scok">Save</button></div>`);
-      const ok = () => { const n = $('#scn', w).value.trim(); if (n) sceneSetId(id, 'name', n); w.close() };
-      $('#scok', w).onclick = ok; $('#scn', w).onkeydown = ev => { if (ev.key === 'Enter') ok() };
-    } else if (b.dataset.del) {
-      if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = '¿?'; b.title = 'Toca otra vez para borrar'; setTimeout(() => { if (b.isConnected) { delete b.dataset.sure; b.textContent = '✕' } }, 2500); return }
-      const id = b.dataset.del, u = { ['scenes/' + id]: null };
-      for (const [k, t] of Object.entries(st.dmt)) if (t.s === id) u['dm/tokens/' + k] = null;
-      if (st.viewSid === id) st.viewSid = null;
-      room.multi(u).catch(er => toast(errMsg(er)));
+    const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
+    if (d.v) { st.viewSid = d.v === active() ? null : d.v; board.select(null); showScene() }
+    else if (d.live) goLive(d.live);
+    else if (d.ren) askName('Rename scene', st.scenes[d.ren].name || '', n => sceneSetId(d.ren, 'name', n));
+    else if (d.mv) moveDialog(d.mv);
+    else if (d.tg) { shut.has(d.tg) ? shut.delete(d.tg) : shut.add(d.tg); saveShut(); drawScenes() }
+    else if (d.fnew != null) sceneIn(d.fnew);
+    else if (d.fsub) newFolder(d.fsub);
+    else if (d.fren) askName('Rename folder', st.folders[d.fren].n || '', n => room.set('dm/folders/' + d.fren + '/n', n).catch(er => toast(errMsg(er))));
+    else if (b.id === 'scnew') sceneIn('');
+    else if (b.id === 'fonew') newFolder('');
+    else if (d.del || d.fdel) {
+      if (!d.sure) { d.sure = 1; b.textContent = '¿?'; b.title = 'Toca otra vez para borrar'; setTimeout(() => { if (b.isConnected) { delete b.dataset.sure; b.textContent = '✕' } }, 2500); return }
+      if (d.del) {
+        const id = d.del, u = { ['scenes/' + id]: null };
+        for (const [k, t] of Object.entries(st.dmt)) if (t.s === id) u['dm/tokens/' + k] = null;
+        if (st.viewSid === id) st.viewSid = null;
+        room.multi(u).catch(er => toast(errMsg(er)));
+      } else {
+        // Borrar una carpeta no borra nada más: lo que tenía adentro sube a la carpeta madre.
+        const f = d.fdel, up = fParent(f) || null, u = { ['dm/folders/' + f]: null };
+        for (const [k] of Object.entries(st.folders)) if (fParent(k) === f) u['dm/folders/' + k + '/p'] = up;
+        for (const [id] of Object.entries(st.scenes)) if (fOf(id) === f) { u['scenes/' + id + '/fo'] = up; if (id === active()) u['pub/scene/fo'] = up }
+        room.multi(u).catch(er => toast(errMsg(er)));
+      }
     }
   });
+  // Arrastrar escenas (y carpetas) a otra carpeta, en PC.
+  let dragK = null;
+  SP.addEventListener('dragstart', e => { const li = e.target.closest('li.sc'); if (!li) return; dragK = li.dataset.sid; e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', dragK); li.classList.add('drag') });
+  SP.addEventListener('dragend', () => { dragK = null; $$('.drag,.dropon', SP).forEach(x => x.classList.remove('drag', 'dropon')) });
+  SP.addEventListener('dragover', e => { if (!dragK) return; const t = e.target.closest('[data-drop]'); if (!t) return; e.preventDefault(); $$('.dropon', SP).forEach(x => x !== t && x.classList.remove('dropon')); t.classList.add('dropon') });
+  SP.addEventListener('dragleave', e => { const t = e.target.closest('[data-drop]'); if (t && !t.contains(e.relatedTarget)) t.classList.remove('dropon') });
+  SP.addEventListener('drop', e => { if (!dragK) return; const t = e.target.closest('[data-drop]'); if (!t) return; e.preventDefault(); const id = dragK; dragK = null; t.classList.remove('dropon'); moveScene(id, t.dataset.drop) });
   function sceneSetId(id, sub, v) { const u = { ['scenes/' + id + '/' + sub]: v }; if (id === active()) u['pub/scene/' + sub] = v; return room.multi(u).catch(e => toast(errMsg(e))) }
   function drawPreviewBar() {
     const P = $('#pbar');
