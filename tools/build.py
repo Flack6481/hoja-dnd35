@@ -117,7 +117,7 @@ if not SPELLS.exists():
 shutil.copy(SPELLS, OUT / "spells35.js")
 # Bestiario (monstruos del SRD + índice de dandwiki) y referencias de reglas: se cargan al abrir el inicio.
 EXTRA = []
-for name in ("monsters35.js", "ref35.js"):
+for name in ("monsters35.js", "ref35.js", "feats35.js"):
     f = SRC.parent / name
     if not f.exists():
         sys.exit(f"ERROR: falta {name} junto a index.html")

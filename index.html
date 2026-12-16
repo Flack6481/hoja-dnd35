@@ -458,6 +458,11 @@ body.rsz{cursor:ew-resize;user-select:none}
 .frh .ic{width:28px;height:28px}
 .fp{font:700 11px 'Alegreya Sans SC',sans-serif;color:var(--mut);letter-spacing:.03em}
 .fd{margin:0;font:italic 14.5px/1.35 'IM Fell English',Georgia,serif}
+.lm{justify-self:start;background:none;border:0;padding:0 2px;font:700 12px 'Alegreya Sans SC',sans-serif;letter-spacing:.04em;color:var(--gold);cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px}.lm:hover{color:var(--ink)}
+.fdx{display:grid;gap:6px;font:14.5px/1.4 Alegreya,Georgia,serif;animation:in .25s ease}.fdx p{margin:0}.fdx b{font-weight:700}.fdx .fdl{padding-left:10px}
+.ftt{border-collapse:collapse;font-size:13px}.ftt th,.ftt td{border:1px solid var(--line2);padding:2px 6px;text-align:left}
+.skw{margin:8px 0 0;max-width:80ch;padding:7px 10px;border-radius:8px;border:1px solid color-mix(in srgb,var(--temp) 55%,transparent);background:color-mix(in srgb,var(--temp) 12%,transparent);color:var(--ink);font-size:14.5px}.skw:empty{display:none}
+.skt input.ovr{border-color:var(--temp);box-shadow:0 0 0 2px color-mix(in srgb,var(--temp) 35%,transparent);color:var(--temp);font-weight:700}
 .frx{display:grid;gap:4px;margin-top:2px}
 .frx input{padding:4px 8px;font-size:14px;height:32px}
 .fhb{display:grid;gap:8px;margin-top:8px;max-width:560px}
@@ -961,6 +966,10 @@ const FT=[["Acrobatic","G","acrobatic","","You get a +2 bonus on all Jump checks
 const PROF={S:'Simple',M:'Martial',E:'Exotic'},GRP={U:'Unarmed',L:'Light melee',O:'One-handed melee',T:'Two-handed melee',R:'Ranged'},FTY={G:'General',I:'Item creation',M:'Metamagic',S:'Special'};
 const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 const ftOf=f=>f&&f.a?FT.find(z=>z[2]===f.a):null;
+/* Descripción completa de feats (feats35.js, se carga al tocar "Leer más") */
+const FTO=new Set();let ftLd=null;
+const ftLoad=()=>window.FTX?Promise.resolve():(ftLd=ftLd||jsLoad('feats35.js',()=>window.FTX).catch(e=>{ftLd=null;throw e}));
+const ftFull=ps=>ps.map(([l,t])=>l==='#T'?`<div class="scroll"><table class="ftt">${t.map((r,k)=>`<tr>${r.map(x=>k?`<td>${esc(x)}</td>`:`<th>${esc(x)}</th>`).join('')}</tr>`).join('')}</table></div>`:l==='•'?`<p class="fdl">• ${esc(t)}</p>`:`<p>${l?`<b>${esc(l)}:</b> `:''}${esc(t)}</p>`).join('');
 function featFrom(name,lv){name=String(name||'').trim();let f=FT.find(x=>norm(x[0])===norm(name)),x='';
  if(!f){const m=name.match(/^(.*?)\s*\((.*)\)\s*$/);if(m){f=FT.find(z=>norm(z[0])===norm(m[1]));if(f)x=m[2]}}
  return f?{n:f[0],a:f[2],lv:lv||'',x}:{n:name,hb:1,src:'',d:'',lv:lv||'',x:''}}
@@ -1394,12 +1403,19 @@ function vClase(){const c=C(),o=calc(c);const all=allCls(c);const cr=c.crace;
   ${(c.ccls||[]).map(k=>`<div class="small">Clase propia: <b>${esc(k.n)}</b> <button class="btn red sm" data-a="delcc" data-id="${esc(k.id)}">${S.dcc===k.id?'Confirmar borrar':'Borrar'}</button></div>`).join('')}</section>
  </div>`}
 
+const skMax=(o,x)=>x.cs?o.lvl+3:(o.lvl+3)/2;
+const skOver=(o,x)=>x&&num(x.s.r)>skMax(o,x);
+function skWarn(o){const ov=o.sk.filter(x=>skOver(o,x)),ex=o.spUsed-o.spMax,w=[];
+ if(ex>0)w.push(`Usaste ${ex} skill point${ex===1?'':'s'} de más.`);
+ if(ov.length)w.push('Ranks sobre el máximo: '+ov.map(x=>`${esc(x.d.n)}${x.s.sub?' ('+esc(x.s.sub)+')':''} ${num(x.s.r)}/${skMax(o,x)}`).join(', ')+'.');
+ return w.length?`<span aria-hidden="true">⚠</span> ${w.join(' ')} <span class="small">Puedes dejarlo así si tu DM lo permite.</span>`:''}
 function vPericias(){const c=C(),o=calc(c);
  return`<div class="pgh"><div class="tag">Skills</div><h1>Skills</h1>
-  <div class="clr"><span class="chip ${o.spUsed>o.spMax?'k-temp':'k-class'}" data-k="spu" style="font-size:13px;padding:4px 10px">Skill points used ${o.spUsed} / ${o.spMax}</span><span class="chip" style="font-size:13px;padding:4px 10px">Max ranks ${o.lvl+3} (class) / ${(o.lvl+3)/2} (cross-class)</span></div>
-  <p class="small" style="max-width:80ch">Las de clase se marcan solas según tus clases (puedes cambiar la casilla). Cross-class cuesta 2 puntos por rango. El total de puntos asume que la primera clase fue la de 1er nivel y usa tu INT actual.</p></div>
+  <div class="clr"><span class="chip ${o.spUsed>o.spMax?'k-temp':'k-class'}" data-k="spu" style="font-size:13px;padding:4px 10px">${o.spUsed>o.spMax?'⚠ ':''}Skill points used ${o.spUsed} / ${o.spMax}</span><span class="chip" style="font-size:13px;padding:4px 10px">Max ranks ${o.lvl+3} (class) / ${(o.lvl+3)/2} (cross-class)</span></div>
+  <p class="small" style="max-width:80ch">Las de clase se marcan solas según tus clases (puedes cambiar la casilla). Cross-class cuesta 2 puntos por rango. El total de puntos asume que la primera clase fue la de 1er nivel y usa tu INT actual.</p>
+  <p class="skw" data-k="skw" role="status">${skWarn(o)}</p></div>
  <section class="card s12" style="padding:10px"><div class="scroll"><table class="skt"><thead><tr><th>Class?</th><th>Skill name</th><th>Key ability</th><th>Skill modifier</th><th></th><th>Ability modifier</th><th></th><th>Ranks</th><th></th><th>Misc modifier</th><th></th><th>Race / bonus</th><th></th></tr></thead><tbody>
- ${o.sk.map((x,i)=>x?`<tr class="${x.cs?'cs':''}"><td><input type="checkbox" class="chk" data-b="skills.${i}.cs" data-t="c" ${x.cs?'checked':''} aria-label="Class skill"></td><td>${esc(x.d.n)}${x.d.sub?` (<input class="sbi" data-b="skills.${i}.sub" data-t="s" value="${esc(x.s.sub)}" placeholder="type">)`:''}${x.d.tr?' <span class="small" title="Trained only">■</span>':''}</td><td>${x.d.a}${x.d.acp?'*':''}</td><td>${cb('sk'+i,sg(x.t),'',null,'t')}</td><td>=</td><td>${cb('ska'+i,sg(x.am),'',[{k:'abil',l:ABS[x.d.a],v:x.am}])}</td><td>+</td><td>${ib(`skills.${i}.r`,x.s.r)}</td><td>+</td><td>${ib(`skills.${i}.m`,x.s.m)}</td><td>+</td><td>${cb('sko'+i,x.ap.length?sg(x.au):'',kOf(x.ap),x.ap)}</td><td>${x.d.sub?`<button class="ic" data-a="dups" data-i="${i}" title="Añadir otra">+</button>`:''}${x.d.sub&&c.skills.filter(s=>s.id===x.s.id).length>1?`<button class="ic" data-a="dels" data-i="${i}" title="Quitar">×</button>`:''}</td></tr>`:'').join('')}
+ ${o.sk.map((x,i)=>x?`<tr class="${x.cs?'cs':''}"><td><input type="checkbox" class="chk" data-b="skills.${i}.cs" data-t="c" ${x.cs?'checked':''} aria-label="Class skill"></td><td>${esc(x.d.n)}${x.d.sub?` (<input class="sbi" data-b="skills.${i}.sub" data-t="s" value="${esc(x.s.sub)}" placeholder="type">)`:''}${x.d.tr?' <span class="small" title="Trained only">■</span>':''}</td><td>${x.d.a}${x.d.acp?'*':''}</td><td>${cb('sk'+i,sg(x.t),'',null,'t')}</td><td>=</td><td>${cb('ska'+i,sg(x.am),'',[{k:'abil',l:ABS[x.d.a],v:x.am}])}</td><td>+</td><td>${ib(`skills.${i}.r`,x.s.r,skOver(o,x)?'ovr':'')}</td><td>+</td><td>${ib(`skills.${i}.m`,x.s.m)}</td><td>+</td><td>${cb('sko'+i,x.ap.length?sg(x.au):'',kOf(x.ap),x.ap)}</td><td>${x.d.sub?`<button class="ic" data-a="dups" data-i="${i}" title="Añadir otra">+</button>`:''}${x.d.sub&&c.skills.filter(s=>s.id===x.s.id).length>1?`<button class="ic" data-a="dels" data-i="${i}" title="Quitar">×</button>`:''}</td></tr>`:'').join('')}
  </tbody></table></div><p class="note">■ trained only · * armor check penalty applies (se edita en AC)</p></section>`}
 
 const LVN=l=>l==0?'Level 0 · cantrips/orisons':'Level '+l;
@@ -1429,7 +1445,7 @@ function vBonos(){const c=C();
  <section class="card s12"><h2>Feats <small>${c.featl.length||''}</small></h2>
   <div class="fsr"><input id="fsearch" data-ac="feat" autocomplete="off" placeholder="Buscar feat del SRD (ej. power, weapon)…" aria-label="Buscar feat"></div>
   <div class="fl">${c.featl.map((f,i)=>{const r=ftOf(f),url=r?FURL+'#'+r[2]:(f.src||'');const nm=/^https:\/\//.test(url)?`<a href="${esc(url)}" target="_blank" rel="noopener">${esc(f.n)} ↗</a>`:esc(f.n);
-   return`<div class="fr ${f.hb?'hb':''}"><div class="frh"><b>${nm}</b>${r?`<span class="chip">${FTY[r[1]]}</span>`:''}${f.hb?'<span class="chip k-dm">Homebrew</span>':''}${f.lv?`<span class="chip">lv ${esc(f.lv)}</span>`:''}<button class="ic" data-a="delft" data-i="${i}" title="Quitar feat" aria-label="Quitar feat">×</button></div>${r&&r[3]?`<small class="fp">Prerequisite: ${esc(r[3])}</small>`:''}${r?`<p class="fd">${esc(r[4])}</p>`:f.d?`<p class="fd">${esc(f.d)}</p>`:''}<div class="frx">${inp(`featl.${i}.x`,f.x||'','s','placeholder="Detalle (ej. arma elegida)" aria-label="Detalle"')}${f.hb?inp(`featl.${i}.src`,f.src||'','s','placeholder="Link a la fuente (https://…)" aria-label="Link a la fuente"'):''}</div></div>`}).join('')||'<p class="empty">Sin feats todavía. Búscalos arriba.</p>'}</div>
+   return`<div class="fr ${f.hb?'hb':''}"><div class="frh"><b>${nm}</b>${r?`<span class="chip">${FTY[r[1]]}</span>`:''}${f.hb?'<span class="chip k-dm">Homebrew</span>':''}${f.lv?`<span class="chip">lv ${esc(f.lv)}</span>`:''}<button class="ic" data-a="delft" data-i="${i}" title="Quitar feat" aria-label="Quitar feat">×</button></div>${r&&r[3]?`<small class="fp">Prerequisite: ${esc(r[3])}</small>`:''}${r?(FTO.has(f.a)&&window.FTX&&FTX[f.a]?`<div class="fdx">${ftFull(FTX[f.a])}</div>`:`<p class="fd">${esc(r[4])}</p>`)+`<button class="lm" type="button" data-a="ftmore" data-i="${i}" aria-expanded="${FTO.has(f.a)&&!!window.FTX}">${FTO.has(f.a)&&window.FTX?'Leer menos ▴':'Leer más ▾'}</button>`:f.d?`<p class="fd">${esc(f.d)}</p>`:''}<div class="frx">${inp(`featl.${i}.x`,f.x||'','s','placeholder="Detalle (ej. arma elegida)" aria-label="Detalle"')}${f.hb?inp(`featl.${i}.src`,f.src||'','s','placeholder="Link a la fuente (https://…)" aria-label="Link a la fuente"'):''}</div></div>`}).join('')||'<p class="empty">Sin feats todavía. Búscalos arriba.</p>'}</div>
   <details id="fhbd"><summary class="tg">Añadir feat homebrew (si no está en el SRD) ▾</summary><div class="fhb" id="fhb"><label class="f">Nombre<input name="n" autocomplete="off"></label><label class="f">Link a la fuente<input name="src" type="url" placeholder="https://www.dandwiki.com/wiki/…"></label><label class="f">Descripción breve<textarea name="d" style="min-height:64px"></textarea></label><button class="btn sm" data-a="addfh" style="justify-self:start">+ Añadir homebrew</button></div></details></section>
  ${spCard(c)}
  <section class="card s6"><h2>Equipment</h2><textarea data-b="gear" data-t="s" placeholder="Items, coins, monster parts…">${esc(c.gear)}</textarea></section>
@@ -1864,7 +1880,7 @@ function soft(){PP=[];const t=document.createElement('div');t.innerHTML=V[view](
  document.querySelectorAll('#app [data-k]').forEach(e=>{const n=m.get(e.dataset.k);if(!n)return;const cl=n.className;if(e.className.replace(/\s*pop/,'')!==cl)e.className=cl;if(n.dataset.pp!=null)e.dataset.pp=n.dataset.pp;
   if(e.tagName==='INPUT'){const v=n.getAttribute('value')??'';if(e!==document.activeElement&&e.value!==v){e.value=v;bump(e)}return}
   if(e.innerHTML!==n.innerHTML){e.innerHTML=n.innerHTML;bump(e)}prev[e.dataset.k]=e.textContent});
- const ae=document.activeElement;t.querySelectorAll('input[data-b]').forEach(n=>{const e=document.querySelector(`#app [data-b="${CSS.escape(n.dataset.b)}"]`);if(!e||e===ae)return;if(n.type==='checkbox')e.checked=n.hasAttribute('checked');else{const v=n.getAttribute('value')??'';if(e.value!==v){e.value=v;if(e.dataset.abt)bump(e)}}e.className=n.className})}
+ const ae=document.activeElement;t.querySelectorAll('input[data-b]').forEach(n=>{const e=document.querySelector(`#app [data-b="${CSS.escape(n.dataset.b)}"]`);if(!e)return;if(e===ae){if(e.className.replace(/\s*pop/,'')!==n.className)e.className=n.className;return}if(n.type==='checkbox')e.checked=n.hasAttribute('checked');else{const v=n.getAttribute('value')??'';if(e.value!==v){e.value=v;if(e.dataset.abt)bump(e)}}e.className=n.className})}
 function route(){const h=location.hash.slice(1);const nv=V[h]?h:'hoja';if(nv!==view){if(nv==='inicio'){HUB.t0=0;window.dndHubTray=false}view=nv;Object.keys(prev).forEach(k=>delete prev[k]);render();window.scrollTo(0,0)}else render()}
 
 function setP(o,path,v){const k=path.split('.');let t=o;for(let i=0;i<k.length-1;i++){if(t[k[i]]==null)t[k[i]]={};t=t[k[i]]}t[k[k.length-1]]=v}
@@ -1933,6 +1949,8 @@ document.addEventListener('click',e=>{const q=e.target.closest('[data-pp]');
  else if(a==='addwm'){const w=c.weapons[i];(w.mods=w.mods||[]).push({n:'',o:'item',a:0,d:0,x:''});save();render();const n=document.querySelector(`#app [data-b="weapons.${i}.mods.${w.mods.length-1}.n"]`);if(n)n.focus();return}
  else if(a==='delwm')c.weapons[i].mods.splice(+b.dataset.j,1);
  else if(a==='delw'){clearTimeout(S.dwT);if(S.dw!==i){S.dw=i;ok=0;S.dwT=setTimeout(()=>{S.dw=null;render()},4000)}else{const nm=c.weapons[i].n;c.weapons.splice(i,1);S.dw=null;toast('Arma quitada'+(nm?': '+nm:''))}}
+ else if(a==='ftmore'){const f=c.featl[i];if(!f||!f.a)return;if(FTO.has(f.a)&&window.FTX){FTO.delete(f.a);render();return}
+  FTO.add(f.a);ftLoad().then(render,()=>{FTO.delete(f.a);toast('No pude cargar la descripción completa. Revisa tu conexión.')});return}
  else if(a==='delft')c.featl.splice(i,1);
  else if(a==='w2h'){const w=c.weapons[i],x=calc(c).wp[i];if(!w||!x||x.g==='T')return;if(x.h2){w.h2=false;if(w.da==='str15')w.da='str'}else{w.h2=true;if(w.da==='half')w.da='str'}
   const y=calc(c).wp[i];toast(y.h2?(y.g==='L'?'Ligera: a dos manos no suma Fuerza extra':y.m15?'A dos manos: Fuerza ×1.5 al daño'+(y.s15?' (+'+y.s15+')':''):'A dos manos'):'Una mano: Fuerza ×1')}

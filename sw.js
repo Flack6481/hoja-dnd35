@@ -1,6 +1,6 @@
 // Service worker: permite instalar la hoja y usarla sin conexión.
-const CACHE = 'dnd35-9758246e1e';
-const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png', './dice3d.js', './spells35.js', './monsters35.js', './ref35.js', './bg/aivazovsky-ninth-wave.jpg', './bg/bierstadt-sierra.jpg', './bg/friedrich-wanderer.jpg', './bg/martin-wrath.jpg'];
+const CACHE = 'dnd35-42faed7439';
+const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png', './dice3d.js', './spells35.js', './monsters35.js', './ref35.js', './feats35.js', './bg/aivazovsky-ninth-wave.jpg', './bg/bierstadt-sierra.jpg', './bg/friedrich-wanderer.jpg', './bg/martin-wrath.jpg'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
