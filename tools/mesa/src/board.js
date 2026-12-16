@@ -82,20 +82,26 @@ export function createBoard(el, ctx) {
   async function setScene(sc, imgUrl) {
     const first = !S.scene;
     const prevImg = S.scene && S.scene.img && S.scene.img.h;
+    const changed = !first && (sc && sc.id) !== S.sid; // otra escena: se encuadra de nuevo
+    S.sid = sc && sc.id;
     S.scene = sc || {};
     placeMap(); gridDirty = true; schedule();
     const h = S.scene.img && S.scene.img.h;
-    if (h !== prevImg || first) {
-      if (!h) { MAP.removeAttribute('src'); MAP.hidden = true; S.imgW = S.imgH = 0; if (first && !(ctx.hasCam && ctx.hasCam())) fitMap(); return }
+    const keep = first && ctx.hasCam && ctx.hasCam();
+    if (h !== prevImg || first || changed) {
+      if (!h) { MAP.removeAttribute('src'); MAP.hidden = true; S.imgW = S.imgH = 0; if ((first || changed) && !keep) fitMap(); ctx.onMapLoaded && ctx.onMapLoaded(); return }
+      if (h === prevImg && !first) { if (changed) fitMap(); return }
+      MAP.classList.remove('in');
       const url = await imgUrl(h).catch(() => '');
       if (!url || (S.scene.img && S.scene.img.h) !== h) return;
-      MAP.hidden = false; MAP.classList.remove('in');
+      MAP.hidden = false;
       MAP.src = url;
       try { await MAP.decode() } catch (e) { }
+      if ((S.scene.img && S.scene.img.h) !== h) return;
       S.imgW = MAP.naturalWidth; S.imgH = MAP.naturalHeight;
       MAP.style.width = S.imgW + 'px'; MAP.style.height = S.imgH + 'px';
       requestAnimationFrame(() => MAP.classList.add('in'));
-      if ((first || !prevImg) && !(first && ctx.hasCam && ctx.hasCam())) fitMap();
+      if ((first || changed || !prevImg) && !keep) fitMap();
       ctx.onMapLoaded && ctx.onMapLoaded();
     }
   }
@@ -129,6 +135,7 @@ export function createBoard(el, ctx) {
     const key = [t.name, t.color, t.imgUrl].join('|');
     if (key !== o.key) { o.el.innerHTML = tokHTML(t); o.key = key }
     o.el.classList.toggle('mine', !!ctx.canMove(t));
+    o.el.classList.toggle('ghost', !!t.ghost);
     o.el.classList.toggle('sel', S.sel === id);
     if (!(drag && drag.id === id)) posTok(o, moved && o.placed);
     o.placed = true;
@@ -146,7 +153,7 @@ export function createBoard(el, ctx) {
   const tokScreen = id => { const o = S.toks.get(id); if (!o) return null; const t = o.d, c = (t.size || 1) * CELL / 2; return toScreen(t.x * CELL + c, t.y * CELL + c) };
 
   /* ---------- capa de flechas y regla (en pantalla) ---------- */
-  let meas = null, drag = null, measT = 0;
+  let meas = null, drag = null, measT = 0, remote = {};
   function line(a, b, cls, label) {
     const A = toScreen(a.x, a.y), B = toScreen(b.x, b.y);
     const ang = Math.atan2(B.y - A.y, B.x - A.x), L = Math.hypot(B.x - A.x, B.y - A.y);
@@ -175,6 +182,14 @@ export function createBoard(el, ctx) {
       const ft = feet(drag.t, drag.tgt);
       s += `<rect class="ghost" x="${toScreen(drag.tgt.x * CELL, 0).x}" y="${toScreen(0, drag.tgt.y * CELL).y}" width="${sz * 2 * S.cam.z}" height="${sz * 2 * S.cam.z}" rx="${sz * S.cam.z}"/>`;
       if (ft) s += line(a, b, 'move', ft + ' ft');
+    }
+    if (ctx.mod('arrow')) for (const k in remote) { // flechas de los demás, en vivo
+      const r = remote[k], o = r && S.toks.get(r.t);
+      if (!o || (drag && drag.id === r.t)) continue;
+      const sz = (o.d.size || 1) * CELL / 2, ft = feet(o.d, r);
+      if (!ft) continue;
+      s += `<rect class="ghost" x="${toScreen(r.x * CELL, 0).x}" y="${toScreen(0, r.y * CELL).y}" width="${sz * 2 * S.cam.z}" height="${sz * 2 * S.cam.z}" rx="${sz * S.cam.z}"/>`;
+      s += line({ x: o.d.x * CELL + sz, y: o.d.y * CELL + sz }, { x: r.x * CELL + sz, y: r.y * CELL + sz }, 'move other', ft + ' ft');
     }
     if (calibBox) {
       const A = toScreen(calibBox.a.x, calibBox.a.y), B = toScreen(calibBox.b.x, calibBox.b.y);
@@ -331,6 +346,8 @@ export function createBoard(el, ctx) {
     S, CELL, toWorld, toScreen, fit, fitMap, setScene, upsertTok, removeTok, select, tokScreen,
     setTool(t) { S.tool = t; el.dataset.tool = t; if (t !== 'measure') { meas = null; drawOverlay() } },
     setAdjust, startCalib, setMapScale, setSquaresAcross, mapState, imgSize: () => ({ w: S.imgW, h: S.imgH }),
+    setRemote(r) { remote = r || {}; drawOverlay() },
+    ids: () => [...S.toks.keys()],
     setCam(c) { S.cam = { ...c }; applyCam() }, cam: () => ({ ...S.cam }),
     centerWorld: () => toWorld(S.w / 2, S.h / 2),
     refreshMine() { S.toks.forEach(o => o.el.classList.toggle('mine', !!ctx.canMove(o.d))) },

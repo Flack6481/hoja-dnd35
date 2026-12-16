@@ -100,6 +100,7 @@ body.dm #tools .dmo{display:grid}
 .ov line{stroke-width:3;stroke-linecap:round;stroke-dasharray:9 7}
 .ov .ruler line{stroke:var(--gold)}.ov .ruler circle,.ov .ruler path{fill:var(--gold)}
 .ov .move line{stroke:#b794ff}.ov .move circle,.ov .move path{fill:#b794ff}
+.ov .other line{opacity:.85}
 .ov rect{fill:rgba(12,9,18,.9);stroke:var(--line2)}
 .ov text{fill:#fff;font:800 14px 'Alegreya SC',serif;text-anchor:middle;dominant-baseline:central}
 .ov .ghost{fill:rgba(183,148,255,.14);stroke:#b794ff;stroke-dasharray:5 4;stroke-width:1.5}
@@ -128,8 +129,27 @@ body.dm #tools .dmo{display:grid}
 .tb-n small{color:var(--mut);font-size:12.5px;margin-left:2px}
 
 /* panel del mapa */
-#mappanel{position:absolute;right:calc(var(--trayw) + 8px);top:calc(var(--top) + 8px);width:290px;max-height:calc(100% - var(--top) - 16px);overflow:auto;padding:12px 14px 14px;border-radius:12px;background:var(--tex),rgba(18,14,25,.97);border:1px solid var(--line2);border-top:2px solid var(--gold);box-shadow:0 12px 34px rgba(0,0,0,.5);z-index:18;opacity:0;transform:translateX(14px);pointer-events:none;transition:opacity .2s,transform .25s}
-#mappanel.on{opacity:1;transform:none;pointer-events:auto}
+#mappanel,#scpanel{position:absolute;right:calc(var(--trayw) + 8px);top:calc(var(--top) + 8px);width:290px;max-height:calc(100% - var(--top) - 16px);overflow:auto;padding:12px 14px 14px;border-radius:12px;background:var(--tex),rgba(18,14,25,.97);border:1px solid var(--line2);border-top:2px solid var(--gold);box-shadow:0 12px 34px rgba(0,0,0,.5);z-index:18;opacity:0;transform:translateX(14px);pointer-events:none;transition:opacity .2s,transform .25s}
+#mappanel.on,#scpanel.on{opacity:1;transform:none;pointer-events:auto}
+#scpanel header{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+#scpanel h3{font:400 22px 'IM Fell English SC',serif;color:var(--lbt)}
+.scl{list-style:none;margin:6px 0 10px;padding:0;display:grid;gap:6px}
+.scl li{display:flex;align-items:center;gap:6px;padding:5px;border-radius:10px;border:1px solid var(--line);background:var(--box);transition:border-color .2s,background .2s}
+.scl li.view{border-color:var(--acc);background:var(--glow)}
+.scl li.live{border-color:var(--ok)}
+.sc-v{flex:1;min-width:0;display:flex;align-items:center;gap:8px;background:none;border:0;padding:0;cursor:pointer;text-align:left}
+.sc-th{width:54px;height:40px;flex:none;border-radius:6px;background:#1b1526 center/cover;border:1px solid var(--line)}
+.sc-t{display:grid;min-width:0}.sc-t b{font:700 15px 'Alegreya Sans SC',sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sc-t small{font-size:12px;color:var(--mut)}.scl li.live .sc-t small{color:var(--ok)}
+.sc-a{display:flex;gap:3px;align-items:center}
+.ib{width:28px;height:28px;border-radius:50%;border:1px solid var(--line);background:none;cursor:pointer;color:var(--mut);font-size:13px;padding:0}
+.ib:hover{color:var(--ink);border-color:var(--acc)}
+#pbar{position:absolute;left:calc(var(--side) + 10px);right:calc(var(--trayw) + 10px);top:calc(var(--top) + 8px);display:flex;align-items:center;gap:8px;padding:6px 8px 6px 14px;border-radius:12px;background:rgba(18,14,25,.95);border:1px solid var(--acc);box-shadow:0 0 18px var(--glow);z-index:14;opacity:0;transform:translateY(-10px);pointer-events:none;transition:opacity .2s,transform .25s}
+#pbar.on{opacity:1;transform:none;pointer-events:auto}
+#pbar span{flex:1;min-width:0;font-size:14.5px;line-height:1.25}#pbar small{color:var(--mut)}
+body.pv #mappanel,body.pv #scpanel{top:calc(var(--top) + 64px);max-height:calc(100% - var(--top) - 72px)}
+#board.preview{box-shadow:inset 0 0 0 3px var(--acc)}
+.tok.ghost{opacity:.55}.tok.ghost .tk-in{border-style:dashed}
 #mappanel header,.dlg header{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
 #mappanel h3,.dlg h2{font:400 22px 'IM Fell English SC',serif;color:var(--lbt)}
 #mappanel h4,.dlg h4{font:700 13px 'Alegreya Sans SC',sans-serif;letter-spacing:.1em;color:var(--gold);margin:14px 0 4px;padding-top:10px;border-top:1px dashed var(--line2)}
@@ -258,7 +278,8 @@ body.dm #dhid{display:block}
  #dfab{display:grid;place-items:center;position:fixed;right:10px;bottom:max(5px,env(safe-area-inset-bottom));z-index:31;width:52px;height:52px;border-radius:50%;border:1.5px solid var(--gold);background:var(--lb);color:var(--gold);box-shadow:0 0 16px var(--glow);cursor:pointer}
  #dfab svg{width:34px;height:34px}
  #dfab[aria-expanded=true]{background:var(--acc2)}
- #mappanel{left:8px;right:8px;width:auto;top:auto;bottom:66px;max-height:62vh;transform:translateY(20px)}
+ #pbar{left:8px;right:8px}
+ #mappanel,#scpanel{left:8px;right:8px;width:auto;top:auto;bottom:66px;max-height:62vh;transform:translateY(20px)}
  #tokbar{bottom:10px}
  #toast{bottom:auto;top:54px;transform:translateX(-50%) translateY(-14px)}
  .st-row{grid-template-columns:1fr}
@@ -280,6 +301,7 @@ body.dm #dhid{display:block}
   <button type="button" data-tool="measure" title="Medir distancias en pies (M). Mayús: sin ajustar a casillas"><svg viewBox="0 0 24 24"><path d="M3 17L17 3l4 4L7 21z"/><path d="M7 13l2 2M10 10l2 2M13 7l2 2"/></svg><span>Measure</span></button>
   <button type="button" data-a="tok" title="Token"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="10" r="3"/><path d="M6.5 18c1.4-2.4 3.3-3.5 5.5-3.5s4.1 1.1 5.5 3.5"/></svg><span>Token</span></button>
   <button type="button" data-a="map" class="dmo" title="Subir el mapa y ajustarlo a la cuadrícula"><svg viewBox="0 0 24 24"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg><span>Map</span></button>
+  <button type="button" data-a="scenes" class="dmo" title="Escenas: varios mapas, preparados en secreto"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="14" height="11" rx="1.5"/><path d="M7 19h14V9"/><path d="M5.5 13l3.5-3.5 3 3 2-2 3 3"/></svg><span>Scenes</span></button>
   <span class="sp"></span>
   <button type="button" data-a="fit" title="Ver el mapa completo (F)"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span>Fit</span></button>
   <button type="button" data-a="mods" class="dmo" title="Panel maestro: módulos de esta mesa"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1L7 17M17 7l2.1-2.1"/></svg><span>Modules</span></button>
@@ -287,7 +309,9 @@ body.dm #dhid{display:block}
  <section id="board" aria-label="Tablero"></section>
  <div id="empty" hidden><b>No map yet</b>Toca aquí para subir el mapa, o arrastra la imagen al tablero.</div>
  <div id="tokbar" role="toolbar"></div>
- <aside id="mappanel" aria-label="Mapa"></aside>
+ <aside id="mappanel" class="panel" aria-label="Mapa"></aside>
+ <aside id="scpanel" class="panel" aria-label="Escenas"></aside>
+ <div id="pbar" role="status"></div>
  <aside id="tray" aria-label="Dados">
   <div class="tin">
    <div class="th">Dice</div>

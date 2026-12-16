@@ -89,7 +89,7 @@ async function enter(code) {
 
 function runRoom(room, meta, me0) {
   const uid = user.uid;
-  const st = { meta, members: {}, presence: {}, mods: {}, scene: null, tool: 'select', toks: {}, me: { ...me0 } };
+  const st = { meta, members: {}, presence: {}, mods: {}, scene: null, tool: 'select', pub: {}, dmt: {}, scenes: {}, pubScene: null, viewSid: null, view: {}, me: { ...me0 } };
   const isDM = () => st.meta && st.meta.dm === uid;
   const mod = id => modOn(st.mods, id);
   document.body.classList.toggle('dm', isDM());
@@ -101,8 +101,9 @@ function runRoom(room, meta, me0) {
   const board = createBoard($('#board'), {
     mod,
     canMove: t => isDM() || (t && t.owner === uid),
-    saveToken: (id, patch) => room.update('pub/tokens/' + id, patch).catch(e => toast(errMsg(e))),
-    saveMap: m => { if (isDM()) room.set('scenes/main/map', m).catch(e => toast(errMsg(e))) },
+    saveToken: (id, patch) => saveTok(id, patch),
+    saveMap: m => { if (isDM()) sceneSet('map', m) },
+    onDragMove: d => sendDrag(d),
     hasCam: () => !!ls('mesa-cam-' + room.code),
     saveCam: c => ls('mesa-cam-' + room.code, JSON.stringify(c)),
     onSelect: (id, t) => tokBar(id, t),
@@ -119,22 +120,99 @@ function runRoom(room, meta, me0) {
   room.on('presence', p => { st.presence = p || {}; drawPeople() }, () => { });
   room.presence(uid);
   room.on('mods', m => { st.mods = m || {}; applyMods() });
-  room.on('scenes/main', sc => {
-    const hadCam = !!ls('mesa-cam-' + room.code);
+  /* ---- escenas: el DM puede mirar (preparar) una escena mientras los jugadores siguen en la activa ---- */
+  const active = () => st.meta && st.meta.scene;
+  const viewSid = () => isDM() ? (st.viewSid && st.scenes[st.viewSid] ? st.viewSid : active()) : active();
+  const viewScene = () => { if (!isDM()) return st.pubScene; const id = viewSid(); return id && st.scenes[id] ? { ...st.scenes[id], id } : null };
+  const previewing = () => isDM() && !!viewSid() && viewSid() !== active();
+  let lastPubId;
+  function showScene() {
+    const sc = viewScene();
     st.scene = sc;
-    board.setScene(sc, imgU).then(() => { if (!hadCam) { } });
-    syncMapPanel();
+    board.setScene(sc, imgU);
+    syncMapPanel(); drawScenes(); drawPreviewBar(); render();
     $('#empty').hidden = !!(sc && sc.img) || !isDM();
+  }
+  room.on('pub/scene', sc => {
+    if (!isDM() && sc && lastPubId && sc.id !== lastPubId) toast('El DM los llevó a: ' + (sc.name || 'otra escena'), 3500);
+    lastPubId = sc && sc.id; st.pubScene = sc; if (!isDM()) showScene();
   });
-  const tokIn = async (id, t) => {
-    st.toks[id] = t;
-    let url = '';
-    if (t.img) url = await imgU(t.img).catch(() => '');
-    if (st.toks[id] !== t) return;
-    board.upsertTok(id, { ...t, imgUrl: url });
+  if (isDM()) room.on('scenes', v => { st.scenes = v || {}; showScene() });
+  let lastActive = active();
+  room.on('meta/scene', () => { if (isDM() && active() !== lastActive) { if (st.viewSid === active()) st.viewSid = null; lastActive = active(); showScene() } });
+  function sceneSet(sub, v) {
+    const sid = viewSid(); if (!sid) return Promise.resolve();
+    const u = { ['scenes/' + sid + '/' + sub]: v };
+    if (sid === active()) u['pub/scene/' + sub] = v;
+    return room.multi(u).catch(e => toast(errMsg(e)));
+  }
+  async function newScene(name) {
+    const sid = room.key('scenes');
+    const sc = { name, grid: { op: .35, w: 1, c: '#000000' }, created: Date.now() };
+    const u = { ['scenes/' + sid]: sc };
+    if (!active()) { u['meta/scene'] = sid; u['pub/scene'] = { ...sc, id: sid } }
+    else st.viewSid = sid;
+    await room.multi(u);
+    return sid;
+  }
+  // Dónde aparece cada jugador en una escena si el DM no eligió el lugar: en fila, al centro del mapa.
+  function spawnFor(id, sid) {
+    const sc = st.scenes[sid] || {}, m = sc.map || { x: 0, y: 0, s: 1 }, im = sc.img || {};
+    const cx = Math.floor((m.x + (im.w || 0) * m.s / 2) / CELL), cy = Math.floor((m.y + (im.ht || 0) * m.s / 2) / CELL);
+    const ids = Object.keys(st.pub).filter(k => st.pub[k].owner).sort(), i = Math.max(0, ids.indexOf(id));
+    return { x: cx - 1 + (i % 4), y: cy + Math.floor(i / 4) };
+  }
+  // Llevar a los jugadores a otra escena: un solo cambio atómico para que nadie vea un estado a medias.
+  async function goLive(B) {
+    const A = active(), sc = st.scenes[B]; if (!sc || B === A) return;
+    const u = { 'meta/scene': B, 'pub/scene': { id: B, name: sc.name || '', img: sc.img || null, map: sc.map || null, grid: sc.grid || null } };
+    for (const [id, t] of Object.entries(st.pub)) {
+      if (t.owner) { const p = (sc.start && sc.start[id]) || spawnFor(id, B); u['pub/tokens/' + id + '/x'] = p.x; u['pub/tokens/' + id + '/y'] = p.y }
+      else { u['pub/tokens/' + id] = null; u['dm/tokens/' + id] = { ...t, s: t.s || A || null } }
+    }
+    for (const [id, t] of Object.entries(st.dmt)) if (t.s === B && !t.hid) { u['dm/tokens/' + id] = null; u['pub/tokens/' + id] = t }
+    st.viewSid = null;
+    try { await room.multi(u); toast('Los jugadores ahora están en: ' + (sc.name || 'la escena')) } catch (e) { toast(errMsg(e)) }
+  }
+
+  /* ---- tokens: lo que se ve depende de la escena que se mira ---- */
+  const imgC = {};
+  const urlOf = h => { if (!h) return ''; if (imgC[h] !== undefined) return imgC[h]; imgC[h] = ''; imgU(h).then(u => { imgC[h] = u; render(); drawScenes() }).catch(() => { }); return '' };
+  function desired() {
+    const out = {}, vs = viewSid(), pv = previewing();
+    for (const [id, t] of Object.entries(st.pub)) {
+      if (!pv) out[id] = { t, loc: 'pub' };
+      else if (t.owner) { const sc = st.scenes[vs] || {}, p = (sc.start && sc.start[id]) || spawnFor(id, vs); out[id] = { t: { ...t, x: p.x, y: p.y, ghost: true }, loc: 'start' } }
+    }
+    if (isDM()) for (const [id, t] of Object.entries(st.dmt)) if (t.s === vs) out[id] = { t, loc: 'dm' };
+    return out;
+  }
+  function render() {
+    const d = desired(); st.view = d;
+    board.ids().forEach(id => { if (!d[id]) board.removeTok(id) });
+    for (const [id, o] of Object.entries(d)) board.upsertTok(id, { ...o.t, imgUrl: urlOf(o.t.img) });
     drawMyTokBtn();
-  };
-  room.onChild('pub/tokens', { add: tokIn, change: tokIn, remove: id => { delete st.toks[id]; board.removeTok(id); drawMyTokBtn() } });
+    if (board.S.sel && d[board.S.sel]) tokBar(board.S.sel, d[board.S.sel].t);
+  }
+  const tok = id => st.view[id] && st.view[id].t;
+  const pathOf = id => (st.view[id] && st.view[id].loc === 'dm' ? 'dm/tokens/' : 'pub/tokens/') + id;
+  function saveTok(id, patch) {
+    const l = st.view[id] && st.view[id].loc;
+    const p = l === 'start' ? room.update('scenes/' + viewSid() + '/start/' + id, patch) : room.update(pathOf(id), patch);
+    return p.catch(e => toast(errMsg(e)));
+  }
+  room.on('pub/tokens', v => { st.pub = v || {}; render() });
+  if (isDM()) room.on('dm/tokens', v => { st.dmt = v || {}; render() });
+
+  /* ---- flecha de movimiento en vivo para todos ---- */
+  let lastDrag = '';
+  function sendDrag(d) {
+    if (!d || !d.moved || previewing() || !(st.view[d.id] && st.view[d.id].loc === 'pub')) { if (lastDrag) { lastDrag = ''; room.remove('pub/drag/' + uid).catch(() => { }) } return }
+    const k = d.id + ':' + d.tgt.x + ',' + d.tgt.y; if (k === lastDrag) return; lastDrag = k;
+    room.set('pub/drag/' + uid, { t: d.id, x: d.tgt.x, y: d.tgt.y }).catch(() => { });
+  }
+  be.onDisconnect('rooms/' + room.code + '/pub/drag/' + uid).catch(() => { });
+  room.on('pub/drag', v => { const r = { ...(v || {}) }; delete r[uid]; board.setRemote(previewing() ? {} : r) }, () => { });
 
   /* ---- dados ---- */
   const dice = createDice({
@@ -142,7 +220,7 @@ function runRoom(room, meta, me0) {
     who: () => ({ n: st.me.name, c: st.me.color }),
     isDM, hidden: () => isDM() && st.hiddenRoll,
     area: () => { const r = board.rect(); return { x0: r.left + r.width * .22, x1: r.left + r.width * .78, y0: r.top + r.height * .3, y1: r.top + r.height * .7 } },
-    from: u => { const id = Object.keys(st.toks).find(k => st.toks[k].owner === u); const p = id && board.tokScreen(id); if (!p) return null; const r = board.rect(); const x = r.left + p.x, y = r.top + p.y; return x > r.left && x < r.right && y > r.top && y < r.bottom ? { x, y } : null }
+    from: u => { const id = Object.keys(st.view).find(k => st.view[k].loc !== 'start' && st.view[k].t.owner === u); const p = id && board.tokScreen(id); if (!p) return null; const r = board.rect(); const x = r.left + p.x, y = r.top + p.y; return x > r.left && x < r.right && y > r.top && y < r.bottom ? { x, y } : null }
   });
   window.mesaRoll = dice.roll;
   const HR = $('#dhid');
@@ -171,6 +249,7 @@ function runRoom(room, meta, me0) {
     if (b.dataset.tool) setTool(st.tool === b.dataset.tool && b.dataset.tool !== 'select' ? 'select' : b.dataset.tool);
     else if (b.dataset.a === 'fit') board.fitMap();
     else if (b.dataset.a === 'map') toggleMapPanel();
+    else if (b.dataset.a === 'scenes') toggleScenes();
     else if (b.dataset.a === 'tok') isDM() ? tokDialog(null) : myToken();
     else if (b.dataset.a === 'mods') modsDialog();
   };
@@ -188,7 +267,7 @@ function runRoom(room, meta, me0) {
   applyMods(); setTool('select');
 
   /* ---- mi token (jugador) ---- */
-  const myTokId = () => Object.keys(st.toks).find(k => st.toks[k].owner === uid);
+  const myTokId = () => Object.keys(st.pub).find(k => st.pub[k].owner === uid);
   function drawMyTokBtn() {
     const b = $('#tools [data-a=tok]');
     if (isDM()) { b.title = 'Añadir un token'; b.querySelector('span').textContent = 'Token'; b.classList.remove('hint'); return }
@@ -218,16 +297,16 @@ function runRoom(room, meta, me0) {
     B.onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.a === 'edit') tokDialog(id); else delTok(id) };
   }
   function delTok(id) {
-    const t = st.toks[id]; if (!t || !(isDM() || t.owner === uid)) return;
+    const t = tok(id); if (!t || !(isDM() || t.owner === uid)) return;
     const b = $('#tokbar [data-a=del]');
     if (b && !b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Sure?'; setTimeout(() => { if (b.isConnected) { delete b.dataset.sure; b.textContent = 'Remove' } }, 2500); return }
-    room.remove('pub/tokens/' + id).catch(e => toast(errMsg(e)));
+    room.remove(pathOf(id)).catch(e => toast(errMsg(e)));
     board.select(null);
   }
 
   /* ---- crear / editar token ---- */
   function tokDialog(id) {
-    const t = id ? st.toks[id] : { name: '', color: COLORS[1], size: 1, owner: '' };
+    const t = id ? (tok(id) || st.pub[id]) : { name: '', color: COLORS[1], size: 1, owner: '' };
     const mem = Object.entries(st.members).filter(([k]) => k !== st.meta.dm);
     let img = t.img || '', pick = t.color || COLORS[0];
     const w = dialog(id ? 'Edit token' : 'New token', `
@@ -250,14 +329,22 @@ function runRoom(room, meta, me0) {
     w.addEventListener('paste', e => { const f = [...(e.clipboardData || {}).files || []][0]; if (f) { e.preventDefault(); useFile(f) } });
     w.addEventListener('dragover', e => e.preventDefault());
     w.addEventListener('drop', e => { e.preventDefault(); useFile(e.dataTransfer.files[0]) });
-    const del = $('#tk-d', w); if (del) del.onclick = () => { if (!del.dataset.sure) { del.dataset.sure = 1; del.textContent = 'Sure?'; return } room.remove('pub/tokens/' + id).catch(er => toast(errMsg(er))); board.select(null); w.close() };
+    const del = $('#tk-d', w); if (del) del.onclick = () => { if (!del.dataset.sure) { del.dataset.sure = 1; del.textContent = 'Sure?'; return } room.remove(pathOf(id)).catch(er => toast(errMsg(er))); board.select(null); w.close() };
     $('#tk-ok', w).onclick = async () => {
       const n = $('#tk-n', w).value.trim() || 'Token';
       const patch = { name: n, color: pick, img: img || null };
       if (isDM()) { patch.size = +$('#tk-s', w).value || 1; patch.owner = $('#tk-o', w).value || null }
       try {
-        if (id) await room.update('pub/tokens/' + id, patch);
-        else { const c = board.centerWorld(); const k = room.key('pub/tokens'); await room.set('pub/tokens/' + k, { ...patch, x: Math.floor(c.x / CELL), y: Math.floor(c.y / CELL), owner: patch.owner || (isDM() ? null : uid) }) }
+        const c = board.centerWorld(), pos = { x: Math.floor(c.x / CELL), y: Math.floor(c.y / CELL) };
+        if (id) {
+          const loc = st.view[id] && st.view[id].loc;
+          if (isDM() && loc === 'dm' && patch.owner) { await room.multi({ ['dm/tokens/' + id]: null, ['pub/tokens/' + id]: { ...st.dmt[id], ...patch, s: null } }) } // ahora es de un jugador
+          else if (isDM() && loc === 'pub' && !patch.owner && st.pub[id] && st.pub[id].owner) await room.update('pub/tokens/' + id, { ...patch, s: active() || null });
+          else await room.update(pathOf(id), patch);
+        } else if (!isDM()) await room.set('pub/tokens/' + room.key('pub/tokens'), { ...patch, ...pos, owner: uid });
+        else if (patch.owner) { const k = room.key('pub/tokens'); const u = { ['pub/tokens/' + k]: { ...patch, ...(previewing() ? spawnFor(k, active()) : pos) } }; if (previewing()) u['scenes/' + viewSid() + '/start/' + k] = pos; await room.multi(u) }
+        else if (previewing()) await room.set('dm/tokens/' + room.key('dm/tokens'), { ...patch, ...pos, s: viewSid() });
+        else await room.set('pub/tokens/' + room.key('pub/tokens'), { ...patch, ...pos, s: active() || null });
         w.close();
       } catch (e) { toast(errMsg(e)) }
     };
@@ -267,6 +354,7 @@ function runRoom(room, meta, me0) {
   const MP = $('#mappanel');
   function toggleMapPanel(force) {
     const on = force ?? !MP.classList.contains('on');
+    if (on && SP.classList.contains('on')) toggleScenes(false);
     MP.classList.toggle('on', on); $('#tools [data-a=map]').classList.toggle('on', on);
     if (!on) { board.setAdjust(false); const a = $('#madj'); if (a) a.checked = false }
     else syncMapPanel();
@@ -300,7 +388,7 @@ function runRoom(room, meta, me0) {
   $('#msq').onchange = e => board.setSquaresAcross(+e.target.value);
   const grid = () => ({ op: .35, w: 1, c: '#000000', ...((st.scene && st.scene.grid) || {}) });
   let gT = 0;
-  const setGrid = p => { const g = { ...grid(), ...p }; st.scene = { ...(st.scene || {}), grid: g }; board.S.scene = { ...(board.S.scene || {}), grid: g }; board.redrawGrid(); drawGridUI(); clearTimeout(gT); gT = setTimeout(() => room.set('scenes/main/grid', g).catch(e => toast(errMsg(e))), 250) };
+  const setGrid = p => { const g = { ...grid(), ...p }; st.scene = { ...(st.scene || {}), grid: g }; board.S.scene = { ...(board.S.scene || {}), grid: g }; board.redrawGrid(); drawGridUI(); clearTimeout(gT); gT = setTimeout(() => sceneSet('grid', g), 250) };
   function drawGridUI() { const g = grid(); $('#gopv').textContent = Math.round(g.op * 100) + '%'; $('#gwv').textContent = g.w + ' px' }
   $('#gop').oninput = e => setGrid({ op: +e.target.value });
   $('#gw').oninput = e => setGrid({ w: +e.target.value });
@@ -332,8 +420,12 @@ function runRoom(room, meta, me0) {
       let s = 1;
       if (ppg) s = CELL / (ppg * shrink);
       else { const m = f.name.match(/(\d{1,3})\s*[x×]\s*(\d{1,3})/i); if (m && Math.abs((+m[1] / +m[2]) / (w / h) - 1) < .06) { s = +m[1] * CELL / w; toast(`Detecté ${m[1]}×${m[2]} casillas en el nombre del archivo: lo ajusté a la cuadrícula.`, 4000) } }
-      await room.set('scenes/main/img', { h: hash, w, ht: h, name: f.name.slice(0, 80) });
-      await room.set('scenes/main/map', { x: 0, y: 0, s });
+      const base = f.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').slice(0, 40);
+      const cur = viewSid() && st.scenes[viewSid()];
+      if (cur && !cur.img && /^Scene \d+$/.test(cur.name || '') && base) sceneSet('name', base);
+      if (!viewSid()) await newScene((f.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').slice(0, 40)) || 'Scene 1');
+      await sceneSet('img', { h: hash, w, ht: h, name: f.name.slice(0, 80) });
+      await sceneSet('map', { x: 0, y: 0, s });
       if (ppg) toast('Mapa de Universal VTT: escala ajustada sola.');
       else if (s === 1) toast('Mapa subido. Ajústalo a la cuadrícula con «Squares across» o «Mark one square».', 4500);
       setTimeout(() => board.fitMap(), 300);
@@ -347,6 +439,54 @@ function runRoom(room, meta, me0) {
   BD.addEventListener('dragleave', () => BD.classList.remove('drop'));
   BD.addEventListener('drop', e => { BD.classList.remove('drop'); if (!isDM()) return; const f = e.dataTransfer.files[0]; if (f) { e.preventDefault(); uploadMap(f) } });
   $('#empty').onclick = () => toggleMapPanel(true);
+
+  /* ---- escenas (DM): varios mapas, preparados en secreto, con vista previa ---- */
+  const SP = $('#scpanel');
+  function toggleScenes(force) {
+    const on = force ?? !SP.classList.contains('on');
+    if (on) toggleMapPanel(false);
+    SP.classList.toggle('on', on); $('#tools [data-a=scenes]').classList.toggle('on', on);
+    drawScenes();
+  }
+  function drawScenes() {
+    if (!isDM() || !SP.classList.contains('on')) return;
+    const list = Object.entries(st.scenes).sort((a, b) => (a[1].created || 0) - (b[1].created || 0));
+    const act = active(), vs = viewSid();
+    SP.innerHTML = `<header><h3>Scenes</h3><button class="x" type="button" aria-label="Cerrar">✕</button></header>
+     <p class="help">Prepara mapas sin que los jugadores los vean. Toca una escena para mirarla; «Go live» lleva a todos allí.</p>
+     <ul class="scl">${list.map(([id, sc]) => { const u = sc.img ? urlOf(sc.img.h) : ''; return `<li class="${id === act ? 'live' : ''}${id === vs ? ' view' : ''}">
+      <button type="button" class="sc-v" data-v="${esc(id)}" title="Mirar esta escena"><span class="sc-th"${u ? ` style="background-image:url('${esc(u)}')"` : ''}></span><span class="sc-t"><b>${esc(sc.name || 'Scene')}</b><small>${id === act ? 'Live · players here' : id === vs ? 'Previewing' : (sc.img ? '' : 'No map yet')}</small></span></button>
+      <span class="sc-a">${id !== act ? `<button type="button" class="btn sm pri" data-live="${esc(id)}" title="Llevar a los jugadores a esta escena">Go live</button>` : ''}<button type="button" class="ib" data-ren="${esc(id)}" title="Cambiar el nombre" aria-label="Cambiar el nombre">✎</button>${id !== act ? `<button type="button" class="ib" data-del="${esc(id)}" title="Borrar la escena" aria-label="Borrar la escena">✕</button>` : ''}</span></li>` }).join('')}</ul>
+     <button type="button" class="btn wide" id="scnew">＋ New scene</button>`;
+    $('.x', SP).onclick = () => toggleScenes(false);
+    $('#scnew').onclick = async () => { const id = await newScene('Scene ' + (list.length + 1)); st.viewSid = id; showScene(); toggleMapPanel(true) };
+  }
+  SP.addEventListener('click', async e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.v) { st.viewSid = b.dataset.v === active() ? null : b.dataset.v; board.select(null); showScene() }
+    else if (b.dataset.live) goLive(b.dataset.live);
+    else if (b.dataset.ren) {
+      const id = b.dataset.ren, w = dialog('Rename scene', `<div class="row2 ren"><input id="scn" maxlength="40" value="${esc(st.scenes[id].name || '')}"><button class="btn pri" type="button" id="scok">Save</button></div>`);
+      const ok = () => { const n = $('#scn', w).value.trim(); if (n) sceneSetId(id, 'name', n); w.close() };
+      $('#scok', w).onclick = ok; $('#scn', w).onkeydown = ev => { if (ev.key === 'Enter') ok() };
+    } else if (b.dataset.del) {
+      if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = '¿?'; b.title = 'Toca otra vez para borrar'; setTimeout(() => { if (b.isConnected) { delete b.dataset.sure; b.textContent = '✕' } }, 2500); return }
+      const id = b.dataset.del, u = { ['scenes/' + id]: null };
+      for (const [k, t] of Object.entries(st.dmt)) if (t.s === id) u['dm/tokens/' + k] = null;
+      if (st.viewSid === id) st.viewSid = null;
+      room.multi(u).catch(er => toast(errMsg(er)));
+    }
+  });
+  function sceneSetId(id, sub, v) { const u = { ['scenes/' + id + '/' + sub]: v }; if (id === active()) u['pub/scene/' + sub] = v; return room.multi(u).catch(e => toast(errMsg(e))) }
+  function drawPreviewBar() {
+    const P = $('#pbar');
+    document.body.classList.toggle('pv', previewing());
+    if (!previewing()) { P.classList.remove('on'); $('#board').classList.remove('preview'); return }
+    const sc = st.scenes[viewSid()] || {}, a = st.scenes[active()] || {};
+    P.innerHTML = `<span><b>Preview:</b> ${esc(sc.name || 'Scene')} <small>· los jugadores siguen en ${esc(a.name || 'otra escena')}. Arrastra sus tokens transparentes para elegir dónde aparecerán.</small></span><button type="button" class="btn sm pri" data-a="live">Go live</button><button type="button" class="btn sm" data-a="back">Back to live</button>`;
+    P.classList.add('on'); $('#board').classList.add('preview');
+    P.onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.a === 'live') goLive(viewSid()); else { st.viewSid = null; board.select(null); showScene() } };
+  }
 
   /* ---- panel maestro de módulos (DM) ---- */
   function modsDialog() {
