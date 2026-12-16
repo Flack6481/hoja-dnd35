@@ -6,6 +6,7 @@ import { createBoard, CELL } from './board.js';
 import { createDice } from './dice.js';
 import { compress, upload, imgURL } from './images.js';
 import { MODULES, modOn } from './modules.js';
+import { MF, loadSRD, fromSRD, fromText, cellsOf, hpOf, attacks, saves, initOf, hojaLocal } from './monsters.js';
 import { $, $$, esc, ls, toast, dialog, COLORS, initials } from './ui.js';
 
 const Q = new URLSearchParams(location.search);
@@ -92,7 +93,7 @@ function runRoom(room, meta, me0) {
   const later = [], R0 = room;
   room = { ...room, on: (...x) => { later.push(() => R0.on(...x)); return () => { } }, onChild: (...x) => { later.push(() => R0.onChild(...x)); return () => { } } };
   const uid = user.uid;
-  const st = { meta, members: {}, presence: {}, mods: {}, scene: null, tool: 'select', pub: {}, dmt: {}, scenes: {}, pubScene: null, viewSid: null, view: {}, me: { ...me0 } };
+  const st = { sheets: {}, meta, members: {}, presence: {}, mods: {}, scene: null, tool: 'select', pub: {}, dmt: {}, scenes: {}, pubScene: null, viewSid: null, view: {}, me: { ...me0 } };
   const isDM = () => st.meta && st.meta.dm === uid;
   const mod = id => modOn(st.mods, id);
   document.body.classList.toggle('dm', isDM());
@@ -215,6 +216,7 @@ function runRoom(room, meta, me0) {
   }
   room.on('pub/tokens', v => { st.pub = v || {}; render() });
   if (isDM()) room.on('dm/tokens', v => { st.dmt = v || {}; render() });
+  if (isDM()) room.on('dm/sheets', v => { st.sheets = v || {}; drawSheet() });
 
   /* ---- flecha de movimiento en vivo para todos ---- */
   let lastDrag = '';
@@ -335,6 +337,7 @@ function runRoom(room, meta, me0) {
     else if (b.dataset.a === 'scenes') toggleScenes();
     else if (b.dataset.a === 'tok') isDM() ? tokDialog(null) : myToken();
     else if (b.dataset.a === 'mods') modsDialog();
+    else if (b.dataset.a === 'mon') monsterDialog();
   };
   addEventListener('keydown', e => {
     if (/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName) || e.ctrlKey || e.metaKey || e.altKey) return;
@@ -350,6 +353,7 @@ function runRoom(room, meta, me0) {
     $('#tools [data-tool=fog]').hidden = !mod('fog');
     $('#tools [data-tool=ping]').hidden = !mod('ping');
     $('#dmv').hidden = !mod('dmview');
+    $('#tools [data-a=mon]').hidden = !mod('monsters');
     if ((!mod('ruler') && st.tool === 'measure') || (!mod('fog') && st.tool === 'fog') || (!mod('ping') && st.tool === 'ping')) setTool('select');
     if (!mod('dmview') && st.dmView) setDmView(false);
     board.setFog(st.scene && st.scene.fog); drawFogBar(); render();
@@ -389,9 +393,9 @@ function runRoom(room, meta, me0) {
     const hpUI = can && mod('hp') ? `<span class="tb-hp" title="Vida: puedes escribir -7 o +5 para restar o sumar"><b>HP</b><input data-h="c" inputmode="numeric" value="${hp.c ?? ''}" placeholder="—" aria-label="Vida actual"><i>/</i><input data-h="m" inputmode="numeric" value="${hp.m ?? ''}" placeholder="max" aria-label="Vida máxima">
       <select data-h="v" title="Qué ven los demás de esta barra" aria-label="Qué ven los demás"><option value="bar"${hvis === 'bar' ? ' selected' : ''}>Bar</option><option value="num"${hvis === 'num' ? ' selected' : ''}>Bar + numbers</option><option value="none"${hvis === 'none' ? ' selected' : ''}>Hidden</option></select></span>` : '';
     const opUI = isDM() ? `<label class="tb-op" title="Opacidad para los jugadores"><span>Opacity</span><input type="range" min="0" max="100" step="5" value="${t.op ?? 100}" data-h="op"><output>${t.op ?? 100}%</output></label>` : '';
-    B.innerHTML = `<span class="tb-n" style="--c:${esc(t.color || '#c9a0ff')}"><i></i>${esc(t.name || 'Token')}${owner && t.owner !== uid ? `<small>${esc(owner.name)}</small>` : ''}</span>${visBtn}${hpUI}${opUI}${can ? `<button type="button" class="btn sm" data-a="edit">Edit</button><button type="button" class="btn sm danger" data-a="del" title="Quitar este token">Remove</button>` : ''}`;
+    B.innerHTML = `<span class="tb-n" style="--c:${esc(t.color || '#c9a0ff')}"><i></i>${esc(t.name || 'Token')}${owner && t.owner !== uid ? `<small>${esc(owner.name)}</small>` : ''}</span>${visBtn}${hpUI}${opUI}${isDM() && !t.owner ? `<button type="button" class="btn sm${st.sheets[id] ? ' pri' : ''}" data-a="sheet" title="Ficha de esta criatura (solo la ves tú)">Sheet</button>` : ''}${can ? `<button type="button" class="btn sm" data-a="edit">Edit</button><button type="button" class="btn sm danger" data-a="del" title="Quitar este token">Remove</button>` : ''}`;
     B.classList.add('on');
-    B.onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.a === 'edit') tokDialog(id); else if (b.dataset.a === 'vis') toggleVis(id); else delTok(id) };
+    B.onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.a === 'edit') tokDialog(id); else if (b.dataset.a === 'sheet') openSheet(id); else if (b.dataset.a === 'vis') toggleVis(id); else delTok(id) };
     B.onchange = e => {
       const h = e.target.dataset.h; if (!h) return; const cur = tok(id) || {}, hp0 = { ...(cur.hp || {}) };
       if (h === 'c' || h === 'm') {
@@ -415,8 +419,8 @@ function runRoom(room, meta, me0) {
     const t = tok(id); if (!t || !(isDM() || t.owner === uid)) return;
     const b = $('#tokbar [data-a=del]');
     if (b && !b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Sure?'; setTimeout(() => { if (b.isConnected) { delete b.dataset.sure; b.textContent = 'Remove' } }, 2500); return }
-    room.remove(pathOf(id)).catch(e => toast(errMsg(e)));
-    board.select(null);
+    room.multi({ [pathOf(id)]: null, ...(isDM() && st.sheets[id] ? { ['dm/sheets/' + id]: null } : {}) }).catch(e => toast(errMsg(e)));
+    board.select(null); if (sheetId === id) closeSheet();
   }
 
   /* ---- crear / editar token ---- */
@@ -444,7 +448,7 @@ function runRoom(room, meta, me0) {
     w.addEventListener('paste', e => { const f = [...(e.clipboardData || {}).files || []][0]; if (f) { e.preventDefault(); useFile(f) } });
     w.addEventListener('dragover', e => e.preventDefault());
     w.addEventListener('drop', e => { e.preventDefault(); useFile(e.dataTransfer.files[0]) });
-    const del = $('#tk-d', w); if (del) del.onclick = () => { if (!del.dataset.sure) { del.dataset.sure = 1; del.textContent = 'Sure?'; return } room.remove(pathOf(id)).catch(er => toast(errMsg(er))); board.select(null); w.close() };
+    const del = $('#tk-d', w); if (del) del.onclick = () => { if (!del.dataset.sure) { del.dataset.sure = 1; del.textContent = 'Sure?'; return } room.multi({ [pathOf(id)]: null, ...(isDM() && st.sheets[id] ? { ['dm/sheets/' + id]: null } : {}) }).catch(er => toast(errMsg(er))); board.select(null); w.close() };
     $('#tk-ok', w).onclick = async () => {
       const n = $('#tk-n', w).value.trim() || 'Token';
       const patch = { name: n, color: pick, img: img || null };
@@ -470,7 +474,7 @@ function runRoom(room, meta, me0) {
   const MP = $('#mappanel');
   function toggleMapPanel(force) {
     const on = force ?? !MP.classList.contains('on');
-    if (on && SP.classList.contains('on')) toggleScenes(false);
+    if (on) { if (SP.classList.contains('on')) toggleScenes(false); closeSheet() }
     MP.classList.toggle('on', on); $('#tools [data-a=map]').classList.toggle('on', on);
     if (!on) { board.setAdjust(false); const a = $('#madj'); if (a) a.checked = false }
     else syncMapPanel();
@@ -560,7 +564,7 @@ function runRoom(room, meta, me0) {
   const SP = $('#scpanel');
   function toggleScenes(force) {
     const on = force ?? !SP.classList.contains('on');
-    if (on) toggleMapPanel(false);
+    if (on) { toggleMapPanel(false); closeSheet() }
     SP.classList.toggle('on', on); $('#tools [data-a=scenes]').classList.toggle('on', on);
     drawScenes();
   }
@@ -603,6 +607,103 @@ function runRoom(room, meta, me0) {
     P.classList.add('on'); $('#board').classList.add('preview');
     P.onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.a === 'live') goLive(viewSid()); else { st.viewSid = null; board.select(null); showScene() } };
   }
+
+  /* ---- monstruos (DM): bestiario, "Mis criaturas" de la hoja, biblioteca de la mesa y fichas nuevas ---- */
+  async function monsterDialog() {
+    const w = dialog('Add monster', `<div class="seg mtabs"><button type="button" data-s="srd" class="on">SRD 3.5</button><button type="button" data-s="mine">My creatures</button><button type="button" data-s="lib">Library</button></div>
+      <input id="mq" type="search" placeholder="Buscar por nombre, tipo o CR…" aria-label="Buscar">
+      <ul class="mlist" aria-label="Resultados"><li class="ld">Cargando el bestiario…</li></ul>
+      <div class="row2"><label class="fld"><span>How many</span><input id="mcount" type="number" min="1" max="20" value="1"></label>
+      <label class="fld"><span>HP</span><select id="mhp"><option value="avg">Average</option><option value="roll">Roll for each</option></select></label></div>
+      <p class="help">Toca una criatura para ponerla en el mapa${st.hidden ? ' (modo Hidden: solo tú la verás)' : ''}. Su ficha queda editable y solo la ves tú.</p>
+      <div class="dlg-a"><button type="button" class="btn" id="mblank">Blank sheet</button><button type="button" class="btn" id="mpaste">Paste stat block</button><span></span></div>`, { cls: 'wide' });
+    let src = 'srd', data = { srd: [], mine: [], lib: [] };
+    const H = hojaLocal();
+    data.mine = H.mine.map(m => ({ n: m.n || 'Sin nombre', k: m.k || '', cr: m.cr || '', sheet: () => ({ ...Object.fromEntries(MF.map(([f]) => [f, m[f] || ''])) }), img: H.img['m:' + m.id] && H.img['m:' + m.id].d }));
+    const lib = await be.get('users/' + uid + '/monsters').catch(() => null) || {};
+    data.lib = Object.entries(lib).map(([k, m]) => ({ n: m.n || 'Sin nombre', k: m.k || '', cr: m.cr || '', sheet: () => ({ ...m }), lid: k }));
+    const L = $('.mlist', w), q = $('#mq', w);
+    const draw = () => {
+      const f = q.value.trim().toLowerCase(), all = data[src];
+      const rank = m => { const n = m.n.toLowerCase(); return n === f ? 0 : n.startsWith(f) ? 1 : new RegExp('\\b' + f.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).test(n) ? 2 : n.includes(f) ? 3 : 4 };
+      const r = all.filter(m => !f || (m.n + ' ' + m.k + ' cr ' + m.cr).toLowerCase().includes(f)).sort((a, b) => f ? rank(a) - rank(b) : 0).slice(0, 80);
+      L.innerHTML = r.length ? r.map((m, i) => `<li><button type="button" data-i="${all.indexOf(m)}"><b>${esc(m.n)}</b><small>${esc(m.k)}${m.cr ? ' · CR ' + esc(m.cr) : ''}${m.pi ? ' · solo nombre y link' : ''}</small></button></li>`).join('')
+        : `<li class="ld">${src === 'mine' ? 'No hay criaturas en «Mis criaturas» de tu hoja en este navegador.' : src === 'lib' ? 'Aún no guardas criaturas. Usa «Save to library» en una ficha.' : 'Sin resultados'}</li>`;
+    };
+    loadSRD().then(M => { data.srd = M.m.map(m => ({ n: m.n, k: m.t || m.k || '', cr: m.cr || '', pi: !m.h, sheet: () => fromSRD(m), img: H.img['s:' + m.n] && H.img['s:' + m.n].d })); draw() }).catch(() => { L.innerHTML = '<li class="ld">No se pudo cargar el bestiario.</li>' });
+    q.oninput = draw;
+    $('.mtabs', w).onclick = e => { const b = e.target.closest('[data-s]'); if (!b) return; src = b.dataset.s; $$('.mtabs button', w).forEach(x => x.classList.toggle('on', x === b)); draw() };
+    L.onclick = async e => {
+      const b = e.target.closest('[data-i]'); if (!b) return; const m = data[src][+b.dataset.i];
+      b.disabled = true; await addMonsters(m.sheet(), +$('#mcount', w).value || 1, $('#mhp', w).value === 'roll', m.img); w.close();
+    };
+    $('#mblank', w).onclick = async () => { const id = (await addMonsters({ n: 'Creature' }, 1, false))[0]; w.close(); if (id) openSheet(id) };
+    $('#mpaste', w).onclick = () => {
+      w.close();
+      const d = dialog('Paste stat block', `<p class="help">Pega el bloque de estadísticas (una línea por dato: «Hit Dice 2d8+4 (13 hp)», «Attack …», «Saves …»). Lo que no reconozca queda en Notes.</p><textarea id="pt" rows="10" placeholder="Goblin&#10;Small Humanoid (Goblinoid)&#10;Hit Dice: 1d8+1 (5 hp)&#10;Initiative: +1&#10;…"></textarea><div class="dlg-a"><span></span><button type="button" class="btn pri" id="pok">Add</button></div>`);
+      $('#pok', d).onclick = async () => { const sh = fromText($('#pt', d).value); if (!sh.n) sh.n = 'Creature'; const id = (await addMonsters(sh, 1, false))[0]; d.close(); if (id) openSheet(id) };
+    };
+  }
+  async function addMonsters(sheet, count, roll, imgData) {
+    let img = null;
+    if (imgData) { try { const bl = await (await fetch(imgData)).blob(); const { blob } = await compress(bl, 'token'); img = await upload(room, blob) } catch (e) { } }
+    const size = cellsOf(sheet), c = board.centerWorld(), bx = Math.floor(c.x / CELL), by = Math.floor(c.y / CELL), u = {}, ids = [];
+    for (let i = 0; i < count; i++) {
+      const hp = hpOf(sheet, roll);
+      const t = { name: count > 1 ? `${sheet.n} ${i + 1}` : sheet.n, color: '#ff7a7a', size, hp: hp ? { c: hp, m: hp } : null, hpv: 'none', mon: 1, img, x: bx + (i % 5) * size, y: by + Math.floor(i / 5) * size };
+      let k;
+      if (previewing()) { k = room.key('dm/tokens'); u['dm/tokens/' + k] = { ...t, s: viewSid() } }
+      else if (st.hidden) { k = room.key('dm/tokens'); u['dm/tokens/' + k] = { ...t, s: active() || null, hid: 1 } }
+      else { k = room.key('pub/tokens'); u['pub/tokens/' + k] = { ...t, s: active() || null } }
+      u['dm/sheets/' + k] = { ...sheet, n: t.name }; ids.push(k);
+    }
+    try { await room.multi(u); toast(count > 1 ? `${count} × ${sheet.n} en el mapa` : `${sheet.n} en el mapa${st.hidden ? ' (oculto)' : ''}`) } catch (e) { toast(errMsg(e)); return [] }
+    return ids;
+  }
+  /* ---- ficha de la criatura (solo DM): editable y con tiradas ---- */
+  const SH = $('#shpanel'); let sheetId = null, shT = {};
+  function openSheet(id) {
+    if (!st.sheets[id]) { const t = tok(id) || {}; room.set('dm/sheets/' + id, { n: t.name || 'Creature' }).catch(e => toast(errMsg(e))) }
+    sheetId = id; toggleMapPanel(false); if (SP.classList.contains('on')) toggleScenes(false);
+    SH.classList.add('on'); SH.innerHTML = ''; drawSheet();
+  }
+  function closeSheet() { sheetId = null; SH.classList.remove('on') }
+  const sg2 = n => (n < 0 ? '−' : '+') + Math.abs(n);
+  function drawSheet() {
+    if (!sheetId || !SH.classList.contains('on')) return;
+    const sh = st.sheets[sheetId]; if (!sh) return;
+    if (SH.contains(document.activeElement) && /INPUT|TEXTAREA/.test(document.activeElement.tagName)) { drawRolls(sh); return }
+    SH.innerHTML = `<header><h3>Sheet</h3><button class="x" type="button" aria-label="Cerrar">✕</button></header>
+      <input class="sh-n" data-f="n" value="${esc(sh.n || '')}" aria-label="Nombre">
+      <div class="sh-rolls"></div>
+      <div class="sh-f">${MF.filter(([f]) => f !== 'n').map(([f, l]) => `<label class="fld"><span>${l}</span>${['xr', 'sq', 'x', 'fat', 'atk'].includes(f) ? `<textarea data-f="${f}" rows="${f === 'xr' || f === 'x' || f === 'sq' ? 3 : 2}">${esc(sh[f] || '')}</textarea>` : `<input data-f="${f}" value="${esc(sh[f] || '')}">`}</label>`).join('')}</div>
+      <div class="dlg-a"><button type="button" class="btn sm" id="shlib" title="Guardarla para usarla en otras mesas">Save to library</button><span></span>${sh.src ? `<a class="btn sm" href="${esc(sh.src)}" target="_blank" rel="noopener">Source ↗</a>` : ''}</div>`;
+    $('.x', SH).onclick = closeSheet;
+    $('#shlib').onclick = () => { const k = room.key('users'); be.set('users/' + uid + '/monsters/' + k, { ...st.sheets[sheetId], ts: Date.now() }).then(() => toast('Guardada en tu biblioteca')).catch(e => toast(errMsg(e))) };
+    drawRolls(sh);
+  }
+  function drawRolls(sh) {
+    const R = $('.sh-rolls', SH); if (!R) return;
+    const ini = initOf(sh), sv = saves(sh), at = attacks(sh), nm = sh.n || 'Creature';
+    R.innerHTML = `<div class="chips">${sh.ini ? `<button type="button" class="rl" data-r="ini">Init ${sg2(ini)}</button>` : ''}${sv.map(([k, v]) => `<button type="button" class="rl" data-r="sv:${k}:${v}">${k} ${sg2(v)}</button>`).join('')}</div>
+      ${at.length ? `<ul class="atks">${at.map((a, i) => `<li><span>${a.n > 1 ? a.n + ' × ' : ''}${esc(a.name)} <small>${a.kind}</small></span><button type="button" class="rl" data-r="a:${i}">${sg2(a.bonus)}</button>${a.dmg ? `<button type="button" class="rl dmg" data-r="d:${i}">${a.dmg.n}d${a.dmg.d}${a.dmg.b ? sg2(a.dmg.b) : ''}</button>` : ''}</li>`).join('')}</ul>` : '<p class="help">Escribe sus ataques como en el SRD («Claw +5 melee (1d4+2)») y aparecerán aquí para tirarlos.</p>'}
+      <p class="help">Las tiradas siguen el interruptor ${st.hidden ? '<b class="hidtxt">Hidden</b>' : '<b>Public</b>'}.</p>`;
+    R.onclick = e => {
+      const b = e.target.closest('[data-r]'); if (!b) return; const r = b.dataset.r.split(':');
+      if (r[0] === 'ini') window.mesaRoll({ label: nm + ' · Initiative', dice: [{ n: 1, d: 20 }], bonus: ini });
+      else if (r[0] === 'sv') window.mesaRoll({ label: nm + ' · ' + r[1], dice: [{ n: 1, d: 20 }], bonus: +r[2] });
+      else { const a = at[+r[1]]; if (r[0] === 'a') window.mesaRoll({ label: nm + ' · ' + a.name, dice: [{ n: 1, d: 20 }], bonus: a.bonus }); else window.mesaRoll({ label: nm + ' · ' + a.name + ' dmg', dice: [{ n: a.dmg.n, d: a.dmg.d }], bonus: a.dmg.b }) }
+    };
+  }
+  SH.addEventListener('input', e => {
+    const f = e.target.dataset.f; if (!f || !sheetId) return; const id = sheetId, v = e.target.value;
+    clearTimeout(shT[f]); shT[f] = setTimeout(() => {
+      const u = { ['dm/sheets/' + id + '/' + f]: v };
+      if (f === 'n') u[pathOf(id) + '/name'] = v || 'Creature';
+      room.multi(u).catch(er => toast(errMsg(er)));
+    }, 400);
+    if (['atk', 'fat', 'sv', 'ini', 'n'].includes(f)) drawRolls({ ...st.sheets[id], [f]: v });
+  });
 
   /* ---- panel maestro de módulos (DM) ---- */
   function modsDialog() {
