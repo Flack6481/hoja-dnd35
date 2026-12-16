@@ -88,6 +88,9 @@ async function enter(code) {
 }
 
 function runRoom(room, meta, me0) {
+  // Las suscripciones se activan al final, cuando todo está definido (Firebase puede responder al instante desde su caché).
+  const later = [], R0 = room;
+  room = { ...room, on: (...x) => { later.push(() => R0.on(...x)); return () => { } }, onChild: (...x) => { later.push(() => R0.onChild(...x)); return () => { } } };
   const uid = user.uid;
   const st = { meta, members: {}, presence: {}, mods: {}, scene: null, tool: 'select', pub: {}, dmt: {}, scenes: {}, pubScene: null, viewSid: null, view: {}, me: { ...me0 } };
   const isDM = () => st.meta && st.meta.dm === uid;
@@ -105,11 +108,18 @@ function runRoom(room, meta, me0) {
     saveMap: m => { if (isDM()) sceneSet('map', m) },
     onDragMove: d => sendDrag(d),
     hasCam: () => !!ls('mesa-cam-' + room.code),
-    saveCam: c => ls('mesa-cam-' + room.code, JSON.stringify(c)),
+    saveCam: c => { if (!following()) ls('mesa-cam-' + room.code, JSON.stringify(c)) },
     onSelect: (id, t) => tokBar(id, t),
     onMapScale: s => syncScaleUI(s),
     onMapLoaded: () => syncMapPanel(),
-    onCalib: on => { const b = $('#mcal'); if (b) b.classList.toggle('on', on) }
+    onCalib: on => { const b = $('#mcal'); if (b) b.classList.toggle('on', on) },
+    isDM,
+    hpView: t => !mod('hp') ? 'none' : (isDM() || t.owner === uid) ? 'num' : (t.hpv || (t.owner ? 'bar' : 'none')),
+    locked: () => !isDM() && following(),
+    addFog: op => addFog(op),
+    onPing: w => ping(w),
+    onMeasure: m => sendMeas(m),
+    onCam: () => sendView()
   });
   try { const c = JSON.parse(ls('mesa-cam-' + room.code) || 'null'); if (c && c.z) setTimeout(() => board.setCam(c), 0) } catch (e) { }
   const imgU = h => imgURL(room, h);
@@ -130,6 +140,8 @@ function runRoom(room, meta, me0) {
     const sc = viewScene();
     st.scene = sc;
     board.setScene(sc, imgU);
+    board.setFog(sc && sc.fog);
+    drawFogBar();
     syncMapPanel(); drawScenes(); drawPreviewBar(); render();
     $('#empty').hidden = !!(sc && sc.img) || !isDM();
   }
@@ -184,7 +196,7 @@ function runRoom(room, meta, me0) {
       if (!pv) out[id] = { t, loc: 'pub' };
       else if (t.owner) { const sc = st.scenes[vs] || {}, p = (sc.start && sc.start[id]) || spawnFor(id, vs); out[id] = { t: { ...t, x: p.x, y: p.y, ghost: true }, loc: 'start' } }
     }
-    if (isDM()) for (const [id, t] of Object.entries(st.dmt)) if (t.s === vs) out[id] = { t, loc: 'dm' };
+    if (isDM()) for (const [id, t] of Object.entries(st.dmt)) if (t.s === vs && (pv || t.hid)) out[id] = { t, loc: 'dm' };
     return out;
   }
   function render() {
@@ -207,12 +219,83 @@ function runRoom(room, meta, me0) {
   /* ---- flecha de movimiento en vivo para todos ---- */
   let lastDrag = '';
   function sendDrag(d) {
-    if (!d || !d.moved || previewing() || !(st.view[d.id] && st.view[d.id].loc === 'pub')) { if (lastDrag) { lastDrag = ''; room.remove('pub/drag/' + uid).catch(() => { }) } return }
+    if (!d || !d.moved || previewing() || (isDM() && st.hidden) || !(st.view[d.id] && st.view[d.id].loc === 'pub')) { if (lastDrag) { lastDrag = ''; room.remove('pub/drag/' + uid).catch(() => { }) } return }
     const k = d.id + ':' + d.tgt.x + ',' + d.tgt.y; if (k === lastDrag) return; lastDrag = k;
     room.set('pub/drag/' + uid, { t: d.id, x: d.tgt.x, y: d.tgt.y }).catch(() => { });
   }
   be.onDisconnect('rooms/' + room.code + '/pub/drag/' + uid).catch(() => { });
-  room.on('pub/drag', v => { const r = { ...(v || {}) }; delete r[uid]; board.setRemote(previewing() ? {} : r) }, () => { });
+  const remote = { d: {}, m: {} };
+  const pushRemote = () => board.setRemote(previewing() ? {} : remote);
+  room.on('pub/drag', v => { remote.d = { ...(v || {}) }; delete remote.d[uid]; pushRemote() }, () => { });
+  room.on('pub/meas', v => { remote.m = { ...(v || {}) }; delete remote.m[uid]; pushRemote() }, () => { });
+  be.onDisconnect('rooms/' + room.code + '/pub/meas/' + uid).catch(() => { });
+  /* ---- regla compartida ---- */
+  let lastMeas = '', measT = 0;
+  function sendMeas(m) {
+    if (!m || previewing() || (isDM() && st.hidden)) { if (lastMeas) { lastMeas = ''; room.remove('pub/meas/' + uid).catch(() => { }) } return }
+    const v = { a: { x: Math.round(m.a.x), y: Math.round(m.a.y) }, b: { x: Math.round(m.b.x), y: Math.round(m.b.y) }, free: !!m.free };
+    const k = JSON.stringify(v); if (k === lastMeas) return; lastMeas = k;
+    clearTimeout(measT); measT = setTimeout(() => room.set('pub/meas/' + uid, v).catch(() => { }), 60);
+  }
+  /* ---- marcas (ping) ---- */
+  const t0 = room.now();
+  function ping(w) {
+    const p = { x: Math.round(w.x), y: Math.round(w.y), c: st.me.color || '#c9a0ff', u: uid, ts: room.TS };
+    board.ping(p.x, p.y, p.c);
+    if (!mod('ping') || previewing() || (isDM() && st.hidden)) return;
+    const k = room.key('pub/pings'); seenPing.add(k); room.set('pub/pings/' + k, p).catch(() => { });
+  }
+  const seenPing = new Set();
+  room.onChild('pub/pings', { add: (k, p) => { if (seenPing.has(k) || !p || (p.ts || 0) < t0 - 2000 || previewing()) return; seenPing.add(k); board.ping(p.x, p.y, p.c) } }, { last: 5 });
+  /* ---- vista DM: los jugadores siguen la cámara del DM ---- */
+  let viewT = 0, pv0 = null, savedCam = null;
+  const following = () => !!(pv0 && pv0.on && mod('dmview'));
+  function sendView() {
+    if (!isDM() || !st.dmView || previewing()) return;
+    clearTimeout(viewT); viewT = setTimeout(() => room.set('pub/view', { on: true, ...board.viewRect() }).catch(() => { }), 90);
+  }
+  function setDmView(on) {
+    st.dmView = !!on; const b = $('#dmv'); b.classList.toggle('on', st.dmView); b.setAttribute('aria-pressed', st.dmView);
+    if (st.dmView) { room.set('pub/view', { on: true, ...board.viewRect() }).catch(e => toast(errMsg(e))); toast('Vista DM: los jugadores ven lo que tú encuadras') }
+    else { room.set('pub/view', { on: false }).catch(() => { }); toast('Vista DM apagada: cada jugador vuelve a su vista libre') }
+  }
+  $('#dmv').onclick = () => setDmView(!st.dmView);
+  room.on('pub/view', v => {
+    const was = following(); pv0 = v;
+    if (isDM()) { if (v && v.on && !st.dmView) { st.dmView = true; $('#dmv').classList.add('on') } return }
+    if (following()) { if (!was) { savedCam = board.cam(); toast('El DM está mostrando su vista') } board.follow(v) }
+    else if (was && savedCam) { board.setCam(savedCam); savedCam = null }
+    $('#follow').hidden = !following();
+  });
+  /* ---- Público / Oculto: todo lo que hace el DM ---- */
+  function setHidden(v) {
+    st.hidden = !!v; document.body.classList.toggle('dmhid', st.hidden);
+    const b = $('#vis'); b.classList.toggle('on', st.hidden); b.setAttribute('aria-pressed', st.hidden);
+    b.querySelector('span').textContent = st.hidden ? 'Hidden' : 'Public';
+    b.title = st.hidden ? 'Modo oculto: lo que haces (tokens nuevos, tiradas, regla, marcas) solo lo ves tú. H para cambiar.' : 'Modo público: los jugadores ven lo que haces. H para cambiar.';
+    setHid(st.hidden);
+    if (st.hidden) { sendMeas(null); sendDrag(null) }
+  }
+  $('#vis').onclick = () => { setHidden(!st.hidden); toast(st.hidden ? 'Oculto: solo tú ves lo que haces' : 'Público: los jugadores ven lo que haces') };
+  /* ---- niebla (DM) ---- */
+  function addFog(op) { const k = room.key('scenes'); const sc = viewScene(); if (!sc) return; if (!(sc.fog && sc.fog.on)) sceneSet('fog/on', true); sceneSet('fog/ops/' + k, op) }
+  function drawFogBar() {
+    const F = $('#fogbar'); if (!isDM()) return;
+    const on = st.tool === 'fog'; F.classList.toggle('on', on); if (!on) return;
+    const sc = viewScene() || {}, fog = sc.fog || {}, m = board.S.fogMode;
+    F.innerHTML = `<div class="seg"><button type="button" data-f="t:r" class="${m.t === 'r' ? 'on' : ''}" title="Destapar: los jugadores ven esa zona">Reveal</button><button type="button" data-f="t:h" class="${m.t === 'h' ? 'on' : ''}" title="Tapar esa zona">Hide</button></div>
+      <div class="seg"><button type="button" data-f="k:rect" class="${m.k === 'rect' ? 'on' : ''}" title="Rectángulo, ajustado a las casillas (Mayús: libre)">▭</button><button type="button" data-f="k:free" class="${m.k === 'free' ? 'on' : ''}" title="A mano alzada">✎</button></div>
+      <label class="tg" title="Encender o apagar la niebla en esta escena"><input type="checkbox" id="fon" ${fog.on ? 'checked' : ''}><span>Fog</span></label>
+      <button type="button" class="btn sm" data-f="undo" title="Deshacer el último cambio">Undo</button><button type="button" class="btn sm" data-f="cover" title="Tapar todo el mapa">Cover all</button>`;
+  }
+  $('#fogbar').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return; const f = b.dataset.f;
+    if (f === 'undo') { const ops = (viewScene() || {}).fog?.ops || {}; const k = Object.keys(ops).sort().pop(); if (k) sceneSet('fog/ops/' + k, null) }
+    else if (f === 'cover') { sceneSet('fog', { on: true, ops: null }); toast('Mapa tapado. Destapa zonas con Reveal.') }
+    else if (f) { const [a, v] = f.split(':'); board.fogMode({ [a]: v }); drawFogBar() }
+  });
+  $('#fogbar').addEventListener('change', e => { if (e.target.id === 'fon') sceneSet('fog/on', e.target.checked) });
+
 
   /* ---- dados ---- */
   const dice = createDice({
@@ -225,7 +308,7 @@ function runRoom(room, meta, me0) {
   window.mesaRoll = dice.roll;
   const HR = $('#dhid');
   const setHid = v => { st.hiddenRoll = !!v; HR.classList.toggle('on', st.hiddenRoll); HR.textContent = st.hiddenRoll ? 'Hidden' : 'Public'; HR.title = st.hiddenRoll ? 'Tus tiradas solo las ves tú. Toca para hacerlas públicas.' : 'Todos ven tus tiradas. Toca para ocultarlas.' };
-  setHid(false); HR.onclick = () => { setHid(!st.hiddenRoll); toast(st.hiddenRoll ? 'Tiradas ocultas: solo tú las ves' : 'Tiradas públicas') };
+  setHid(false); HR.onclick = () => $('#vis').click();
 
   /* ---- barra superior ---- */
   $('#back').onclick = () => { location.href = location.pathname + (Q.get('emu') ? '?emu=' + Q.get('emu') : '') };
@@ -246,7 +329,7 @@ function runRoom(room, meta, me0) {
   const setTool = t => { st.tool = t; board.setTool(t); $$('#tools [data-tool]').forEach(b => b.classList.toggle('on', b.dataset.tool === t)) };
   $('#tools').onclick = e => {
     const b = e.target.closest('button'); if (!b) return;
-    if (b.dataset.tool) setTool(st.tool === b.dataset.tool && b.dataset.tool !== 'select' ? 'select' : b.dataset.tool);
+    if (b.dataset.tool) { setTool(st.tool === b.dataset.tool && b.dataset.tool !== 'select' ? 'select' : b.dataset.tool); drawFogBar() }
     else if (b.dataset.a === 'fit') board.fitMap();
     else if (b.dataset.a === 'map') toggleMapPanel();
     else if (b.dataset.a === 'scenes') toggleScenes();
@@ -256,18 +339,25 @@ function runRoom(room, meta, me0) {
   addEventListener('keydown', e => {
     if (/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName) || e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.key === 'm' || e.key === 'M') setTool(st.tool === 'measure' ? 'select' : 'measure');
-    else if (e.key === 'v' || e.key === 'V' || e.key === 'Escape') { setTool('select'); board.select(null) }
+    else if ((e.key === 'h' || e.key === 'H') && isDM()) $('#vis').click();
+    else if (e.key === 'p' || e.key === 'P') setTool(st.tool === 'ping' ? 'select' : 'ping');
+    else if (e.key === 'v' || e.key === 'V' || e.key === 'Escape') { setTool('select'); board.select(null); drawFogBar() }
     else if ((e.key === 'Delete' || e.key === 'Backspace') && board.S.sel) delTok(board.S.sel);
     else if (e.key === 'f' || e.key === 'F') board.fitMap();
   });
   function applyMods() {
     $('#tools [data-tool=measure]').hidden = !mod('ruler');
-    if (!mod('ruler') && st.tool === 'measure') setTool('select');
+    $('#tools [data-tool=fog]').hidden = !mod('fog');
+    $('#tools [data-tool=ping]').hidden = !mod('ping');
+    $('#dmv').hidden = !mod('dmview');
+    if ((!mod('ruler') && st.tool === 'measure') || (!mod('fog') && st.tool === 'fog') || (!mod('ping') && st.tool === 'ping')) setTool('select');
+    if (!mod('dmview') && st.dmView) setDmView(false);
+    board.setFog(st.scene && st.scene.fog); drawFogBar(); render();
   }
-  applyMods(); setTool('select');
+  applyMods(); setTool('select'); setHidden(false);
 
   /* ---- mi token (jugador) ---- */
-  const myTokId = () => Object.keys(st.pub).find(k => st.pub[k].owner === uid);
+  function myTokId() { return Object.keys(st.pub).find(k => st.pub[k].owner === uid) }
   function drawMyTokBtn() {
     const b = $('#tools [data-a=tok]');
     if (isDM()) { b.title = 'Añadir un token'; b.querySelector('span').textContent = 'Token'; b.classList.remove('hint'); return }
@@ -290,11 +380,36 @@ function runRoom(room, meta, me0) {
   function tokBar(id, t) {
     const B = $('#tokbar');
     if (!id || !t) { B.classList.remove('on'); return }
-    const can = isDM() || t.owner === uid;
-    const owner = t.owner && st.members[t.owner];
-    B.innerHTML = `<span class="tb-n" style="--c:${esc(t.color || '#c9a0ff')}"><i></i>${esc(t.name || 'Token')}${owner && t.owner !== uid ? `<small>${esc(owner.name)}</small>` : ''}</span>${can ? `<button type="button" class="btn sm" data-a="edit">Edit</button><button type="button" class="btn sm danger" data-a="del" title="Quitar este token">Remove</button>` : ''}`;
+    if (B.contains(document.activeElement) && B.dataset.id === id && document.activeElement.tagName === 'INPUT') return; // no borrar lo que estás escribiendo
+    B.dataset.id = id;
+    const can = isDM() || t.owner === uid, loc = st.view[id] && st.view[id].loc;
+    const owner = t.owner && st.members[t.owner], hp = t.hp || {};
+    const hvis = t.hpv || (t.owner ? 'bar' : 'none');
+    const visBtn = isDM() && !t.owner && !previewing() ? `<button type="button" class="btn sm${loc === 'dm' ? ' hidb' : ''}" data-a="vis" title="${loc === 'dm' ? 'Oculto: los jugadores no lo ven. Toca para mostrarlo.' : 'Visible para todos. Toca para ocultarlo.'}">${loc === 'dm' ? 'Hidden' : 'Visible'}</button>` : '';
+    const hpUI = can && mod('hp') ? `<span class="tb-hp" title="Vida: puedes escribir -7 o +5 para restar o sumar"><b>HP</b><input data-h="c" inputmode="numeric" value="${hp.c ?? ''}" placeholder="—" aria-label="Vida actual"><i>/</i><input data-h="m" inputmode="numeric" value="${hp.m ?? ''}" placeholder="max" aria-label="Vida máxima">
+      <select data-h="v" title="Qué ven los demás de esta barra" aria-label="Qué ven los demás"><option value="bar"${hvis === 'bar' ? ' selected' : ''}>Bar</option><option value="num"${hvis === 'num' ? ' selected' : ''}>Bar + numbers</option><option value="none"${hvis === 'none' ? ' selected' : ''}>Hidden</option></select></span>` : '';
+    const opUI = isDM() ? `<label class="tb-op" title="Opacidad para los jugadores"><span>Opacity</span><input type="range" min="0" max="100" step="5" value="${t.op ?? 100}" data-h="op"><output>${t.op ?? 100}%</output></label>` : '';
+    B.innerHTML = `<span class="tb-n" style="--c:${esc(t.color || '#c9a0ff')}"><i></i>${esc(t.name || 'Token')}${owner && t.owner !== uid ? `<small>${esc(owner.name)}</small>` : ''}</span>${visBtn}${hpUI}${opUI}${can ? `<button type="button" class="btn sm" data-a="edit">Edit</button><button type="button" class="btn sm danger" data-a="del" title="Quitar este token">Remove</button>` : ''}`;
     B.classList.add('on');
-    B.onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.a === 'edit') tokDialog(id); else delTok(id) };
+    B.onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.a === 'edit') tokDialog(id); else if (b.dataset.a === 'vis') toggleVis(id); else delTok(id) };
+    B.onchange = e => {
+      const h = e.target.dataset.h; if (!h) return; const cur = tok(id) || {}, hp0 = { ...(cur.hp || {}) };
+      if (h === 'c' || h === 'm') {
+        const raw = e.target.value.trim(); let v;
+        if (/^[+-]\d+$/.test(raw) && h === 'c') v = (hp0.c ?? hp0.m ?? 0) + parseInt(raw, 10); else v = raw === '' ? null : parseInt(raw, 10);
+        if (v != null && isNaN(v)) return;
+        hp0[h] = v; if (h === 'm' && hp0.c == null) hp0.c = v;
+        e.target.blur(); saveTok(id, { hp: hp0 });
+      } else if (h === 'v') saveTok(id, { hpv: e.target.value });
+      else if (h === 'op') saveTok(id, { op: +e.target.value });
+    };
+    B.oninput = e => { if (e.target.dataset.h === 'op') e.target.nextElementSibling.textContent = e.target.value + '%' };
+  }
+  function toggleVis(id) {
+    const v = st.view[id]; if (!v || !isDM()) return; const t = v.t;
+    const u = v.loc === 'dm' ? { ['dm/tokens/' + id]: null, ['pub/tokens/' + id]: { ...t, hid: null, s: active() || null } }
+      : { ['pub/tokens/' + id]: null, ['dm/tokens/' + id]: { ...t, hid: 1, s: active() || null } };
+    room.multi(u).then(() => toast(v.loc === 'dm' ? 'Ahora los jugadores lo ven' : 'Oculto para los jugadores')).catch(e => toast(errMsg(e)));
   }
   function delTok(id) {
     const t = tok(id); if (!t || !(isDM() || t.owner === uid)) return;
@@ -344,6 +459,7 @@ function runRoom(room, meta, me0) {
         } else if (!isDM()) await room.set('pub/tokens/' + room.key('pub/tokens'), { ...patch, ...pos, owner: uid });
         else if (patch.owner) { const k = room.key('pub/tokens'); const u = { ['pub/tokens/' + k]: { ...patch, ...(previewing() ? spawnFor(k, active()) : pos) } }; if (previewing()) u['scenes/' + viewSid() + '/start/' + k] = pos; await room.multi(u) }
         else if (previewing()) await room.set('dm/tokens/' + room.key('dm/tokens'), { ...patch, ...pos, s: viewSid() });
+        else if (st.hidden) await room.set('dm/tokens/' + room.key('dm/tokens'), { ...patch, ...pos, s: active() || null, hid: 1 });
         else await room.set('pub/tokens/' + room.key('pub/tokens'), { ...patch, ...pos, s: active() || null });
         w.close();
       } catch (e) { toast(errMsg(e)) }
@@ -496,6 +612,7 @@ function runRoom(room, meta, me0) {
     w.addEventListener('change', e => { const m = e.target.dataset.m; if (m) room.set('mods/' + m, e.target.checked).catch(er => toast(errMsg(er))) });
     $('#rnok', w).onclick = () => { const n = $('#rn', w).value.trim(); if (n) room.set('meta/name', n).then(() => toast('Nombre guardado')).catch(er => toast(errMsg(er))) };
   }
+  later.forEach(f => f());
 }
 
 boot();

@@ -4,9 +4,10 @@ export const MODULES = [
   { id: 'dice3d', name: 'Shared 3D dice', es: 'Las tiradas se animan en 3D en la pantalla de todos.', def: true },
   { id: 'ruler', name: 'Measure', es: 'Regla para medir distancias en pies (diagonales 5 y 10 ft, regla 3.5).', def: true },
   { id: 'arrow', name: 'Move arrow', es: 'Al arrastrar un token aparece una flecha con la distancia en pies.', def: true },
-  { id: 'dmview', name: 'DM view', es: 'Los jugadores ven lo que encuadra el DM.', soon: true },
-  { id: 'fog', name: 'Fog of war', es: 'El DM tapa y destapa zonas del mapa.', soon: true },
-  { id: 'hp', name: 'HP bars', es: 'Barra de vida sobre los tokens, con su visibilidad.', soon: true },
+  { id: 'ping', name: 'Ping', es: 'Marcar un punto del mapa con un destello que ven todos (tecla P).', def: true },
+  { id: 'dmview', name: 'DM view', es: 'El DM puede hacer que los jugadores vean lo que él encuadra.', def: true },
+  { id: 'fog', name: 'Fog of war', es: 'El DM tapa y destapa zonas del mapa.', def: true },
+  { id: 'hp', name: 'HP bars', es: 'Barra de vida sobre los tokens; cada uno elige qué ven los demás.', def: true },
   { id: 'monsters', name: 'Monsters', es: 'Tokens desde el bestiario con ficha editable.', soon: true },
   { id: 'vision', name: 'Vision', es: 'Cada jugador ve solo un círculo alrededor de su token.', soon: true, premium: true }
 ];

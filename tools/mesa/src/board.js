@@ -8,14 +8,15 @@ const SVGNS = 'http://www.w3.org/2000/svg';
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
 export function createBoard(el, ctx) {
-  el.innerHTML = `<div class="w w-map"><img class="map" alt="" draggable="false"></div><canvas class="grid" aria-hidden="true"></canvas><div class="w w-tok"></div><svg class="ov" aria-hidden="true"></svg><div class="adj-hint" hidden></div>`;
+  el.innerHTML = `<div class="w w-map"><img class="map" alt="" draggable="false"></div><canvas class="grid" aria-hidden="true"></canvas><canvas class="fog" aria-hidden="true"></canvas><div class="w w-tok"></div><svg class="ov" aria-hidden="true"></svg><div class="adj-hint" hidden></div>`;
+  const FC = el.querySelector('.fog'), fg = FC.getContext('2d');
   const WM = el.querySelector('.w-map'), WT = el.querySelector('.w-tok'), MAP = el.querySelector('.map'), GC = el.querySelector('.grid'), OV = el.querySelector('.ov'), HINT = el.querySelector('.adj-hint');
   const g = GC.getContext('2d');
   const S = {
-    cam: { x: -CELL * 2, y: -CELL * 2, z: 1 }, scene: null, tool: 'select', adjust: false, calib: false,
+    cam: { x: -CELL * 2, y: -CELL * 2, z: 1 }, scene: null, tool: 'select', fogMode: { t: 'r', k: 'rect' }, fog: null, adjust: false, calib: false,
     toks: new Map(), sel: null, imgW: 0, imgH: 0, w: 0, h: 0
   };
-  let raf = 0, gridDirty = true;
+  let raf = 0, gridDirty = true, fogDirty = true;
 
   /* ---------- cámara ---------- */
   const toWorld = (sx, sy) => ({ x: sx / S.cam.z + S.cam.x, y: sy / S.cam.z + S.cam.y });
@@ -24,10 +25,11 @@ export function createBoard(el, ctx) {
   function applyCam() {
     const t = `translate(${-S.cam.x * S.cam.z}px,${-S.cam.y * S.cam.z}px) scale(${S.cam.z})`;
     WM.style.transform = t; WT.style.transform = t;
-    gridDirty = true; schedule(); drawOverlay();
+    gridDirty = fogDirty = true; schedule(); drawOverlay();
     ctx.onCam && ctx.onCam(S.cam);
   }
   function zoomAt(sx, sy, f) {
+    if (ctx.locked && ctx.locked()) return;
     const p = toWorld(sx, sy);
     S.cam.z = clamp(S.cam.z * f, .08, 6);
     S.cam.x = p.x - sx / S.cam.z; S.cam.y = p.y - sy / S.cam.z;
@@ -52,12 +54,15 @@ export function createBoard(el, ctx) {
     GC.width = Math.round(r.width * d); GC.height = Math.round(r.height * d);
     GC.style.width = r.width + 'px'; GC.style.height = r.height + 'px';
     g.setTransform(d, 0, 0, d, 0, 0);
+    FC.width = GC.width; FC.height = GC.height; FC.style.width = GC.style.width; FC.style.height = GC.style.height;
+    fg.setTransform(d, 0, 0, d, 0, 0); fogDirty = true;
     OV.setAttribute('viewBox', `0 0 ${r.width} ${r.height}`);
     gridDirty = true; schedule(); drawOverlay();
   }
   function schedule() { if (!raf) raf = requestAnimationFrame(frame) }
   function frame() {
     raf = 0;
+    if (fogDirty) { fogDirty = false; drawFog() }
     if (!gridDirty) return; gridDirty = false;
     g.clearRect(0, 0, S.w, S.h);
     const gr = (S.scene && S.scene.grid) || {};
@@ -73,6 +78,33 @@ export function createBoard(el, ctx) {
     for (let k = y0; ; k++) { const y = Math.round((k * CELL - S.cam.y) * S.cam.z) + off; if (y > S.h + 1) break; g.moveTo(0, y); g.lineTo(S.w, y) }
     g.stroke(); g.globalAlpha = 1;
   }
+
+  /* ---------- niebla (el DM tapa y destapa zonas) ---------- */
+  const fogOps = () => { const F = S.fog; if (!F || !F.ops) return []; return Object.keys(F.ops).sort().map(k => F.ops[k]).filter(Boolean) };
+  function fogPath(c, op) {
+    c.beginPath();
+    if (op.r) { const A = toScreen(op.r[0], op.r[1]); c.rect(A.x, A.y, op.r[2] * S.cam.z, op.r[3] * S.cam.z) }
+    else if (op.p) { for (let i = 0; i < op.p.length; i += 2) { const A = toScreen(op.p[i], op.p[i + 1]); i ? c.lineTo(A.x, A.y) : c.moveTo(A.x, A.y) } c.closePath() }
+  }
+  function drawFog() {
+    fg.clearRect(0, 0, S.w, S.h);
+    const F = S.fog; FC.classList.toggle('dmv', !!ctx.isDM());
+    if (!F || !F.on || !ctx.mod('fog')) return;
+    fg.save(); fg.fillStyle = '#07050b';
+    fg.globalCompositeOperation = 'source-over'; fg.fillRect(0, 0, S.w, S.h);
+    for (const op of fogOps()) { fg.globalCompositeOperation = op.t === 'r' ? 'destination-out' : 'source-over'; fogPath(fg, op); fg.fill() }
+    fg.restore();
+  }
+  function inOp(op, x, y) {
+    if (op.r) return x >= op.r[0] && x <= op.r[0] + op.r[2] && y >= op.r[1] && y <= op.r[1] + op.r[3];
+    let c = false; const p = op.p || [];
+    for (let i = 0, j = p.length - 2; i < p.length; j = i, i += 2) if (((p[i + 1] > y) !== (p[j + 1] > y)) && x < (p[j] - p[i]) * (y - p[i + 1]) / (p[j + 1] - p[i + 1]) + p[i]) c = !c;
+    return c;
+  }
+  function covered(x, y) { const F = S.fog; if (!F || !F.on || !ctx.mod('fog')) return false; let cv = true; for (const op of fogOps()) if (inOp(op, x, y)) cv = op.t !== 'r'; return cv }
+  function setFog(F) { S.fog = F || null; fogDirty = true; schedule(); refreshFogged() }
+  function refreshFogged() { S.toks.forEach(o => fogTok(o)) }
+  function fogTok(o) { const t = o.d, c = (t.size || 1) * CELL / 2; o.el.classList.toggle('fogged', !ctx.isDM() && !t.owner && covered(t.x * CELL + c, t.y * CELL + c)) }
 
   /* ---------- mapa ---------- */
   function placeMap() {
@@ -109,9 +141,15 @@ export function createBoard(el, ctx) {
   function setMapLocal(m) { S.scene = { ...(S.scene || {}), map: m }; placeMap() }
 
   /* ---------- tokens ---------- */
+  function hpHTML(t) {
+    const v = ctx.hpView ? ctx.hpView(t) : 'none', hp = t.hp;
+    if (v === 'none' || !hp || !(hp.m > 0)) return '';
+    const r = Math.max(0, Math.min(1, (hp.c ?? hp.m) / hp.m)), col = r > .5 ? '#5fd38d' : r > .25 ? '#f0b85a' : '#ff6b6b';
+    return `<div class="hp${v === 'num' ? ' n' : ''}"><i style="width:${r * 100}%;background:${col}"></i>${v === 'num' ? `<b>${hp.c ?? hp.m}/${hp.m}${hp.t ? ` +${hp.t}` : ''}</b>` : ''}</div>`;
+  }
   function tokHTML(t) {
     const c = t.color || '#c9a0ff';
-    return `<div class="tk-in" style="--c:${esc(c)}">${t.imgUrl ? `<img src="${esc(t.imgUrl)}" alt="" draggable="false">` : `<span>${esc(initials(t.name))}</span>`}</div><div class="tk-n">${esc(t.name || '')}</div>`;
+    return `<div class="tk-in" style="--c:${esc(c)}">${t.imgUrl ? `<img src="${esc(t.imgUrl)}" alt="" draggable="false">` : `<span>${esc(initials(t.name))}</span>`}</div><div class="tk-n">${esc(t.name || '')}</div>${hpHTML(t)}`;
   }
   function posTok(o, anim) {
     const t = o.d, sz = (t.size || 1) * CELL;
@@ -132,10 +170,14 @@ export function createBoard(el, ctx) {
     }
     const moved = o.d.x !== t.x || o.d.y !== t.y;
     o.d = t;
-    const key = [t.name, t.color, t.imgUrl].join('|');
+    const key = [t.name, t.color, t.imgUrl, JSON.stringify(t.hp || 0), ctx.hpView ? ctx.hpView(t) : ''].join('|');
     if (key !== o.key) { o.el.innerHTML = tokHTML(t); o.key = key }
     o.el.classList.toggle('mine', !!ctx.canMove(t));
     o.el.classList.toggle('ghost', !!t.ghost);
+    o.el.classList.toggle('hid', !!t.hid);
+    const op = t.op == null ? 1 : t.op / 100;
+    o.el.style.opacity = ctx.isDM() ? Math.max(.35, op) : op;
+    fogTok(o);
     o.el.classList.toggle('sel', S.sel === id);
     if (!(drag && drag.id === id)) posTok(o, moved && o.placed);
     o.placed = true;
@@ -183,13 +225,24 @@ export function createBoard(el, ctx) {
       s += `<rect class="ghost" x="${toScreen(drag.tgt.x * CELL, 0).x}" y="${toScreen(0, drag.tgt.y * CELL).y}" width="${sz * 2 * S.cam.z}" height="${sz * 2 * S.cam.z}" rx="${sz * S.cam.z}"/>`;
       if (ft) s += line(a, b, 'move', ft + ' ft');
     }
-    if (ctx.mod('arrow')) for (const k in remote) { // flechas de los demás, en vivo
-      const r = remote[k], o = r && S.toks.get(r.t);
+    if (ctx.mod('ruler')) for (const k in (remote.m || {})) { // reglas de los demás
+      const r = remote.m[k]; if (!r || !r.a) continue;
+      const ca = cellOf(r.a), cb = cellOf(r.b);
+      const a = r.free ? r.a : cellCenter(ca), b = r.free ? r.b : cellCenter(cb);
+      s += line(a, b, 'ruler other', (r.free ? Math.round(Math.hypot(b.x - a.x, b.y - a.y) / CELL * 5) : feet(ca, cb)) + ' ft');
+    }
+    if (ctx.mod('arrow')) for (const k in (remote.d || {})) { // flechas de los demás, en vivo
+      const r = remote.d[k], o = r && S.toks.get(r.t);
       if (!o || (drag && drag.id === r.t)) continue;
       const sz = (o.d.size || 1) * CELL / 2, ft = feet(o.d, r);
       if (!ft) continue;
       s += `<rect class="ghost" x="${toScreen(r.x * CELL, 0).x}" y="${toScreen(0, r.y * CELL).y}" width="${sz * 2 * S.cam.z}" height="${sz * 2 * S.cam.z}" rx="${sz * S.cam.z}"/>`;
       s += line({ x: o.d.x * CELL + sz, y: o.d.y * CELL + sz }, { x: r.x * CELL + sz, y: r.y * CELL + sz }, 'move other', ft + ' ft');
+    }
+    if (fogDraft) {
+      const d = fogDraft;
+      if (d.k === 'rect') { const r = fogRect(d); const A = toScreen(r[0], r[1]); s += `<rect class="fogd ${d.t}" x="${A.x}" y="${A.y}" width="${r[2] * S.cam.z}" height="${r[3] * S.cam.z}"/>` }
+      else s += `<polygon class="fogd ${d.t}" points="${d.pts.map(p => { const A = toScreen(p.x, p.y); return A.x + ',' + A.y }).join(' ')}"/>`;
     }
     if (calibBox) {
       const A = toScreen(calibBox.a.x, calibBox.a.y), B = toScreen(calibBox.b.x, calibBox.b.y);
@@ -200,13 +253,15 @@ export function createBoard(el, ctx) {
 
   /* ---------- punteros: mover tokens, medir, desplazar y zoom ---------- */
   const ptrs = new Map();
-  let pan = null, pinch = null, mapDrag = null, calibBox = null, down = null;
+  let pan = null, pinch = null, mapDrag = null, calibBox = null, down = null, fogDraft = null;
+  const fogRect = d => { let x0 = Math.min(d.a.x, d.b.x), y0 = Math.min(d.a.y, d.b.y), x1 = Math.max(d.a.x, d.b.x), y1 = Math.max(d.a.y, d.b.y); if (!d.free) { x0 = Math.floor(x0 / CELL) * CELL; y0 = Math.floor(y0 / CELL) * CELL; x1 = Math.ceil(x1 / CELL) * CELL; y1 = Math.ceil(y1 / CELL) * CELL } return [x0, y0, x1 - x0, y1 - y0].map(Math.round) };
   el.addEventListener('contextmenu', e => e.preventDefault());
   el.addEventListener('pointerdown', e => {
     el.setPointerCapture(e.pointerId);
     ptrs.set(e.pointerId, local(e));
     if (ptrs.size === 2) { // dos dedos: zoom y desplazar, se cancela lo demás
-      cancelDrag(); meas = null; mapDrag = null; calibBox = null; pan = null; drawOverlay();
+      cancelDrag(); meas = null; mapDrag = null; calibBox = null; fogDraft = null; pan = null; drawOverlay(); ctx.onMeasure && ctx.onMeasure(null);
+      if (ctx.locked && ctx.locked()) return;
       const [p, q] = [...ptrs.values()];
       pinch = { d: Math.hypot(p.x - q.x, p.y - q.y), c: { x: (p.x + q.x) / 2, y: (p.y + q.y) / 2 } };
       return;
@@ -214,7 +269,10 @@ export function createBoard(el, ctx) {
     if (ptrs.size > 2) return;
     const p = local(e), w = toWorld(p.x, p.y);
     down = { p, t: performance.now() };
-    if (e.button === 1 || e.button === 2 || spaceDown) { pan = { p, cam: { ...S.cam } }; el.classList.add('panning'); return }
+    const lk = ctx.locked && ctx.locked();
+    if (e.button === 1 || e.button === 2 || spaceDown) { if (!lk) { pan = { p, cam: { ...S.cam } }; el.classList.add('panning') } return }
+    if (S.tool === 'fog' && ctx.isDM()) { fogDraft = { t: S.fogMode.t, k: S.fogMode.k, a: w, b: w, pts: [w], free: e.shiftKey }; drawOverlay(); return }
+    if (S.tool === 'ping') { ctx.onPing && ctx.onPing(w); return }
     if (S.calib) { calibBox = { a: w, b: w }; drawOverlay(); return }
     if (S.adjust) { mapDrag = { w, m: mapState() }; return }
     if (S.tool === 'measure' && ctx.mod('ruler')) { clearTimeout(measT); meas = { a: w, b: w, free: e.shiftKey }; drawOverlay(); ctx.onMeasure && ctx.onMeasure(meas); return }
@@ -229,7 +287,7 @@ export function createBoard(el, ctx) {
       }
       if (o) { select(id); return }
     }
-    pan = { p, cam: { ...S.cam } };
+    if (!lk) pan = { p, cam: { ...S.cam } };
   });
   el.addEventListener('pointermove', e => {
     if (!ptrs.has(e.pointerId)) { hover(e); return }
@@ -245,6 +303,7 @@ export function createBoard(el, ctx) {
     const p = local(e), w = toWorld(p.x, p.y);
     if (pan) { S.cam.x = pan.cam.x - (p.x - pan.p.x) / S.cam.z; S.cam.y = pan.cam.y - (p.y - pan.p.y) / S.cam.z; applyCam(); return }
     if (calibBox) { calibBox.b = w; drawOverlay(); return }
+    if (fogDraft) { fogDraft.b = w; fogDraft.free = e.shiftKey; const l = fogDraft.pts[fogDraft.pts.length - 1]; if (Math.hypot(w.x - l.x, w.y - l.y) > 6 / S.cam.z) fogDraft.pts.push(w); drawOverlay(); return }
     if (mapDrag) { const m = { ...mapDrag.m, x: mapDrag.m.x + w.x - mapDrag.w.x, y: mapDrag.m.y + w.y - mapDrag.w.y }; setMapLocal(m); return }
     if (meas) { meas.b = w; meas.free = e.shiftKey; drawOverlay(); ctx.onMeasure && ctx.onMeasure(meas); return }
     if (drag) {
@@ -266,6 +325,12 @@ export function createBoard(el, ctx) {
     const tap = down && Math.hypot(p.x - down.p.x, p.y - down.p.y) < 6 && performance.now() - down.t < 500;
     if (pan) { pan = null; el.classList.remove('panning'); if (tap && S.tool === 'select') select(null); ctx.saveCam && ctx.saveCam(S.cam); return }
     if (calibBox) { const b = calibBox; calibBox = null; drawOverlay(); calibrate(b); return }
+    if (fogDraft) {
+      const d = fogDraft; fogDraft = null; drawOverlay();
+      if (d.k === 'rect') { const r = fogRect(d); if (r[2] > 4 && r[3] > 4) ctx.addFog({ t: d.t, r }) }
+      else if (d.pts.length > 2) ctx.addFog({ t: d.t, p: d.pts.flatMap(q => [Math.round(q.x), Math.round(q.y)]) });
+      return;
+    }
     if (mapDrag) { mapDrag = null; ctx.saveMap(mapState()); return }
     if (meas) { measT = setTimeout(() => { meas = null; drawOverlay(); ctx.onMeasure && ctx.onMeasure(null) }, 1800); return }
     if (drag) {
@@ -288,6 +353,7 @@ export function createBoard(el, ctx) {
     e.preventDefault();
     const p = local(e);
     if (S.adjust && e.altKey) { scaleMapAt(toWorld(p.x, p.y), Math.exp(-e.deltaY * .0015)); return }
+    if (ctx.locked && ctx.locked()) return;
     const k = e.ctrlKey ? .01 : .0018; // ctrl = pellizco del trackpad
     zoomAt(p.x, p.y, Math.exp(-e.deltaY * k));
     clearTimeout(S.camT); S.camT = setTimeout(() => ctx.saveCam && ctx.saveCam(S.cam), 400);
@@ -344,9 +410,24 @@ export function createBoard(el, ctx) {
 
   return {
     S, CELL, toWorld, toScreen, fit, fitMap, setScene, upsertTok, removeTok, select, tokScreen,
-    setTool(t) { S.tool = t; el.dataset.tool = t; if (t !== 'measure') { meas = null; drawOverlay() } },
+    setTool(t) { S.tool = t; el.dataset.tool = t; if (t !== 'measure') { meas = null; drawOverlay(); ctx.onMeasure && ctx.onMeasure(null) } },
     setAdjust, startCalib, setMapScale, setSquaresAcross, mapState, imgSize: () => ({ w: S.imgW, h: S.imgH }),
     setRemote(r) { remote = r || {}; drawOverlay() },
+    setFog, covered, refreshFogged, fogMode: m => { S.fogMode = { ...(S.fogMode || { t: 'r', k: 'rect' }), ...m } },
+    ping(x, y, c) {
+      const e = document.createElement('div'); e.className = 'ping'; e.style.setProperty('--c', c || '#c9a0ff');
+      e.style.transform = `translate(${x}px,${y}px)`; e.style.setProperty('--z', 1 / S.cam.z);
+      WT.appendChild(e); setTimeout(() => e.remove(), 2600);
+    },
+    // Encuadra un rectángulo del mundo (para seguir la vista del DM), con una transición corta
+    follow(v) {
+      if (!S.w || !v) return;
+      const z = clamp(Math.min(S.w / v.ww, S.h / v.wh), .08, 6), to = { z, x: v.cx - S.w / 2 / z, y: v.cy - S.h / 2 / z }, from = { ...S.cam }, t0 = performance.now();
+      cancelAnimationFrame(S.fol);
+      const step = n => { const k = Math.min(1, (n - t0) / 220), e = 1 - Math.pow(1 - k, 3); S.cam = { x: from.x + (to.x - from.x) * e, y: from.y + (to.y - from.y) * e, z: from.z + (to.z - from.z) * e }; applyCam(); if (k < 1) S.fol = requestAnimationFrame(step) };
+      S.fol = requestAnimationFrame(step);
+    },
+    viewRect: () => ({ cx: S.cam.x + S.w / 2 / S.cam.z, cy: S.cam.y + S.h / 2 / S.cam.z, ww: S.w / S.cam.z, wh: S.h / S.cam.z }),
     ids: () => [...S.toks.keys()],
     setCam(c) { S.cam = { ...c }; applyCam() }, cam: () => ({ ...S.cam }),
     centerWorld: () => toWorld(S.w / 2, S.h / 2),

@@ -62,6 +62,17 @@
           },
           "$other": {
             ".write": "auth != null && root.child('rooms/'+$code+'/meta/dm').val() === auth.uid"
+          },
+          "meas": {
+            "$uid": {
+              ".write": "auth != null && $uid === auth.uid && (root.child('rooms/'+$code+'/members/'+auth.uid).exists() || root.child('rooms/'+$code+'/meta/dm').val() === auth.uid)"
+            }
+          },
+          "pings": {
+            "$pid": {
+              ".write": "auth != null && !data.exists() && newData.child('u').val() === auth.uid && (root.child('rooms/'+$code+'/members/'+auth.uid).exists() || root.child('rooms/'+$code+'/meta/dm').val() === auth.uid)",
+              ".validate": "newData.child('x').isNumber() && newData.child('y').isNumber()"
+            }
           }
         },
         "dm": {
