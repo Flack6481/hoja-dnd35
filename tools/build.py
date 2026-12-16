@@ -83,6 +83,8 @@ document.addEventListener('change',e=>{if(e.target.id==='ximpf'&&e.target.files.
 document.addEventListener('dragover',e=>{if(e.dataTransfer&&[...e.dataTransfer.types].includes('Files'))e.preventDefault()});
 document.addEventListener('drop',e=>{const fs=[...(e.dataTransfer?e.dataTransfer.files:[])].filter(f=>/\.json$/i.test(f.name));if(fs.length){e.preventDefault();ximport(fs)}});
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+// Deja listo el resumen de personajes para la mesa virtual (/mesa/) al abrir la hoja.
+setTimeout(()=>{try{persist()}catch(e){}},400);
 if('serviceWorker'in navigator&&location.protocol!=='file:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 """
 patch(

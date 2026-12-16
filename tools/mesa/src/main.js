@@ -8,6 +8,7 @@ import { compress, upload, imgURL } from './images.js';
 import { MODULES, modOn } from './modules.js';
 import { MF, loadSRD, fromSRD, fromText, cellsOf, hpOf, attacks, saves, initOf, hojaLocal } from './monsters.js';
 import { $, $$, esc, ls, toast, dialog, COLORS, initials } from './ui.js';
+import { createCharPanel } from './charpanel.js';
 
 const Q = new URLSearchParams(location.search);
 const be = firebaseBackend(FIREBASE, { emulator: Q.get('emu') });
@@ -206,6 +207,7 @@ function runRoom(room, meta, me0) {
     for (const [id, o] of Object.entries(d)) board.upsertTok(id, { ...o.t, imgUrl: urlOf(o.t.img) });
     drawMyTokBtn();
     if (board.S.sel && d[board.S.sel]) tokBar(board.S.sel, d[board.S.sel].t);
+    if (mod('hoja')) { chp.syncHp(); if (CHP.classList.contains('on')) chp.draw() }
   }
   const tok = id => st.view[id] && st.view[id].t;
   const pathOf = id => (st.view[id] && st.view[id].loc === 'dm' ? 'dm/tokens/' : 'pub/tokens/') + id;
@@ -308,6 +310,21 @@ function runRoom(room, meta, me0) {
     from: u => { const id = Object.keys(st.view).find(k => st.view[k].loc !== 'start' && st.view[k].t.owner === u); const p = id && board.tokScreen(id); if (!p) return null; const r = board.rect(); const x = r.left + p.x, y = r.top + p.y; return x > r.left && x < r.right && y > r.top && y < r.bottom ? { x, y } : null }
   });
   window.mesaRoll = dice.roll;
+
+  /* ---- panel lateral con la hoja del jugador ---- */
+  const CHP = $('#chpanel');
+  const chp = createCharPanel({
+    el: CHP, code: room.code, roll: s => dice.roll(s), isDM,
+    myTok: () => myTokId(), tok: id => st.pub[id],
+    saveHp: (id, hp) => saveTok(id, { hp }), close: () => closeChar()
+  });
+  function toggleChar(force) {
+    const on = force ?? !CHP.classList.contains('on');
+    if (on) { toggleMapPanel(false); if (SP.classList.contains('on')) toggleScenes(false); closeSheet(); chp.refresh() }
+    CHP.classList.toggle('on', on); $('#tools [data-a=char]').classList.toggle('on', on);
+    if (on) chp.draw();
+  }
+  function closeChar() { if (CHP.classList.contains('on')) toggleChar(false) }
   const HR = $('#dhid');
   const setHid = v => { st.hiddenRoll = !!v; HR.classList.toggle('on', st.hiddenRoll); HR.textContent = st.hiddenRoll ? 'Hidden' : 'Public'; HR.title = st.hiddenRoll ? 'Tus tiradas solo las ves tú. Toca para hacerlas públicas.' : 'Todos ven tus tiradas. Toca para ocultarlas.' };
   setHid(false); HR.onclick = () => $('#vis').click();
@@ -338,6 +355,7 @@ function runRoom(room, meta, me0) {
     else if (b.dataset.a === 'tok') isDM() ? tokDialog(null) : myToken();
     else if (b.dataset.a === 'mods') modsDialog();
     else if (b.dataset.a === 'mon') monsterDialog();
+    else if (b.dataset.a === 'char') toggleChar();
   };
   addEventListener('keydown', e => {
     if (/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName) || e.ctrlKey || e.metaKey || e.altKey) return;
@@ -354,6 +372,7 @@ function runRoom(room, meta, me0) {
     $('#tools [data-tool=ping]').hidden = !mod('ping');
     $('#dmv').hidden = !mod('dmview');
     $('#tools [data-a=mon]').hidden = !mod('monsters');
+    $('#tools [data-a=char]').hidden = !mod('hoja'); if (!mod('hoja')) closeChar();
     if ((!mod('ruler') && st.tool === 'measure') || (!mod('fog') && st.tool === 'fog') || (!mod('ping') && st.tool === 'ping')) setTool('select');
     if (!mod('dmview') && st.dmView) setDmView(false);
     board.setFog(st.scene && st.scene.fog); drawFogBar(); render();
@@ -375,6 +394,7 @@ function runRoom(room, meta, me0) {
     if (id) { tokDialog(id); return }
     const c = board.centerWorld();
     const t = { name: st.me.name, color: st.me.color, size: 1, owner: uid, x: Math.floor(c.x / CELL), y: Math.floor(c.y / CELL) };
+    const ch = mod('hoja') && chp.current(); if (ch) { t.name = ch.n || t.name; if (chp.linked() && ch.hp && ch.hp.m) t.hp = { c: ch.hp.c, m: ch.hp.m } }
     const k = room.key('pub/tokens');
     room.set('pub/tokens/' + k, t).then(() => toast('Token puesto. Arrástralo para moverlo; tócalo para editarlo.')).catch(e => toast(errMsg(e)));
   }
@@ -474,7 +494,7 @@ function runRoom(room, meta, me0) {
   const MP = $('#mappanel');
   function toggleMapPanel(force) {
     const on = force ?? !MP.classList.contains('on');
-    if (on) { if (SP.classList.contains('on')) toggleScenes(false); closeSheet() }
+    if (on) { if (SP.classList.contains('on')) toggleScenes(false); closeSheet(); closeChar() }
     MP.classList.toggle('on', on); $('#tools [data-a=map]').classList.toggle('on', on);
     if (!on) { board.setAdjust(false); const a = $('#madj'); if (a) a.checked = false }
     else syncMapPanel();
@@ -564,7 +584,7 @@ function runRoom(room, meta, me0) {
   const SP = $('#scpanel');
   function toggleScenes(force) {
     const on = force ?? !SP.classList.contains('on');
-    if (on) { toggleMapPanel(false); closeSheet() }
+    if (on) { toggleMapPanel(false); closeSheet(); closeChar() }
     SP.classList.toggle('on', on); $('#tools [data-a=scenes]').classList.toggle('on', on);
     drawScenes();
   }
@@ -664,7 +684,7 @@ function runRoom(room, meta, me0) {
   const SH = $('#shpanel'); let sheetId = null, shT = {};
   function openSheet(id) {
     if (!st.sheets[id]) { const t = tok(id) || {}; room.set('dm/sheets/' + id, { n: t.name || 'Creature' }).catch(e => toast(errMsg(e))) }
-    sheetId = id; toggleMapPanel(false); if (SP.classList.contains('on')) toggleScenes(false);
+    sheetId = id; toggleMapPanel(false); if (SP.classList.contains('on')) toggleScenes(false); closeChar();
     SH.classList.add('on'); SH.innerHTML = ''; drawSheet();
   }
   function closeSheet() { sheetId = null; SH.classList.remove('on') }

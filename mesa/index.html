@@ -129,8 +129,8 @@ body.dm #tools .dmo{display:grid}
 .tb-n small{color:var(--mut);font-size:12.5px;margin-left:2px}
 
 /* panel del mapa */
-#mappanel,#scpanel,#shpanel{position:absolute;right:calc(var(--trayw) + 8px);top:calc(var(--top) + 8px);width:290px;max-height:calc(100% - var(--top) - 16px);overflow:auto;padding:12px 14px 14px;border-radius:12px;background:var(--tex),rgba(18,14,25,.97);border:1px solid var(--line2);border-top:2px solid var(--gold);box-shadow:0 12px 34px rgba(0,0,0,.5);z-index:18;opacity:0;transform:translateX(14px);pointer-events:none;transition:opacity .2s,transform .25s}
-#mappanel.on,#scpanel.on,#shpanel.on{opacity:1;transform:none;pointer-events:auto}
+#mappanel,#scpanel,#shpanel,#chpanel{position:absolute;right:calc(var(--trayw) + 8px);top:calc(var(--top) + 8px);width:290px;max-height:calc(100% - var(--top) - 16px);overflow:auto;padding:12px 14px 14px;border-radius:12px;background:var(--tex),rgba(18,14,25,.97);border:1px solid var(--line2);border-top:2px solid var(--gold);box-shadow:0 12px 34px rgba(0,0,0,.5);z-index:18;opacity:0;transform:translateX(14px);pointer-events:none;transition:opacity .2s,transform .25s}
+#mappanel.on,#scpanel.on,#shpanel.on,#chpanel.on{opacity:1;transform:none;pointer-events:auto}
 #scpanel header{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
 #scpanel h3{font:400 22px 'IM Fell English SC',serif;color:var(--lbt)}
 .scl{list-style:none;margin:6px 0 10px;padding:0;display:grid;gap:6px}
@@ -147,7 +147,7 @@ body.dm #tools .dmo{display:grid}
 #pbar{position:absolute;left:calc(var(--side) + 10px);right:calc(var(--trayw) + 10px);top:calc(var(--top) + 8px);display:flex;align-items:center;gap:8px;padding:6px 8px 6px 14px;border-radius:12px;background:rgba(18,14,25,.95);border:1px solid var(--acc);box-shadow:0 0 18px var(--glow);z-index:14;opacity:0;transform:translateY(-10px);pointer-events:none;transition:opacity .2s,transform .25s}
 #pbar.on{opacity:1;transform:none;pointer-events:auto}
 #pbar span{flex:1;min-width:0;font-size:14.5px;line-height:1.25}#pbar small{color:var(--mut)}
-body.pv #mappanel,body.pv #scpanel,body.pv #shpanel{top:calc(var(--top) + 64px);max-height:calc(100% - var(--top) - 72px)}
+body.pv #mappanel,body.pv #scpanel,body.pv #shpanel,body.pv #chpanel{top:calc(var(--top) + 64px);max-height:calc(100% - var(--top) - 72px)}
 #board.preview{box-shadow:inset 0 0 0 3px var(--acc)}
 .tok.ghost{opacity:.55}.tok.ghost .tk-in{border-style:dashed}
 #mappanel header,.dlg header{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
@@ -279,7 +279,7 @@ body.dm #dhid{display:block}
  #dfab svg{width:34px;height:34px}
  #dfab[aria-expanded=true]{background:var(--acc2)}
  #pbar{left:8px;right:8px}
- #mappanel,#scpanel,#shpanel{left:8px;right:8px;width:auto;top:auto;bottom:66px;max-height:62vh;transform:translateY(20px)}
+ #mappanel,#scpanel,#shpanel,#chpanel{left:8px;right:8px;width:auto;top:auto;bottom:66px;max-height:62vh;transform:translateY(20px)}
  #tokbar{bottom:10px}
  #toast{bottom:auto;top:54px;transform:translateX(-50%) translateY(-14px)}
  .st-row{grid-template-columns:1fr}
@@ -362,6 +362,38 @@ textarea:focus{border-color:var(--acc);box-shadow:0 0 0 3px var(--glow)}
 .atks{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:5px}
 .atks li{display:flex;align-items:center;gap:6px}.atks li span{flex:1;min-width:0;font-size:14.5px}.atks small{color:var(--mut)}
 .hidtxt{color:var(--dm)}
+
+/* etapa 4: panel del personaje (hoja) */
+#chpanel{width:320px}
+#chpanel header{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+#chpanel h3{font:400 22px 'IM Fell English SC',serif;color:var(--lbt)}
+#chpanel h4{margin:12px 0 5px;font:700 13px 'Alegreya Sans SC',sans-serif;letter-spacing:.08em;color:var(--mut);text-transform:uppercase}
+#chpanel select,#chq{width:100%;margin-bottom:8px}
+.ch-h{display:flex;align-items:center;gap:8px}.ch-h div{flex:1;min-width:0;display:grid}
+.ch-h b{font:400 21px 'IM Fell English SC',serif;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ch-h small{color:var(--mut);font-size:13px}
+.help.warn{color:var(--gold)}
+.ch-hp{margin:10px 0 4px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--box);display:grid;gap:6px}
+.ch-hpt{display:flex;align-items:baseline;gap:6px}.ch-hpt span{font:700 13px 'Alegreya Sans SC',sans-serif;color:var(--mut)}
+.ch-hpt b{font:800 22px 'Alegreya SC',serif;color:var(--ink)}.ch-hpt small{color:var(--mut)}
+.ch-hpt em{margin-left:auto;font-size:12px;color:var(--gold);font-style:normal}
+.ch-hp>i{display:block;height:6px;border-radius:3px;background:rgba(255,255,255,.08);overflow:hidden;position:relative}
+.ch-hp>i::after{content:'';position:absolute;inset:0;width:var(--p);background:linear-gradient(90deg,#c2453f,#e0a24a 60%,#6fcf7b);border-radius:3px;transition:width .4s}
+.tg.sm span{font-size:13px}
+.ch-st{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin-top:8px}
+.ch-st>*,.ch-ab>*{display:grid;justify-items:center;align-content:center;padding:5px 2px;border-radius:9px;border:1px solid var(--line);background:var(--box);color:var(--ink);min-width:0}
+.ch-st small,.ch-ab small{font:700 11px 'Alegreya Sans SC',sans-serif;color:var(--mut);letter-spacing:.05em}
+.ch-st b,.ch-ab b{font:800 17px 'Alegreya SC',serif}
+.ch-st em,.ch-ab em{font-style:normal;font-size:11px;color:var(--mut);white-space:nowrap}
+.ch-r{cursor:pointer;border-color:var(--gold)!important;background:rgba(216,180,106,.08)!important;transition:background .15s,transform .1s}
+.ch-r:hover{background:rgba(216,180,106,.22)!important}.ch-r:active{transform:scale(.95)}.ch-r b{color:var(--gold)}
+.ch-ab{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
+.ch-ab em{color:var(--gold)}
+.ch-sk{list-style:none;margin:0;padding:0;display:grid;gap:2px;max-height:260px;overflow:auto}
+.ch-sk button{width:100%;display:flex;align-items:center;gap:8px;padding:4px 8px;border-radius:7px;border:1px solid transparent;background:none;color:var(--ink);cursor:pointer;text-align:left;font-size:14.5px}
+.ch-sk button span{flex:1;min-width:0}.ch-sk button b{font:800 14px 'Alegreya SC',serif;color:var(--gold)}
+.ch-sk button:hover{border-color:var(--gold);background:rgba(216,180,106,.08)}
+.ch-sk li.tr span{color:#fff;font-weight:600}.ch-sk li.no{opacity:.45}
+@media (max-width:760px){#chpanel{width:auto}.ch-st b,.ch-ab b{font-size:15px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -380,6 +412,7 @@ textarea:focus{border-color:var(--acc);box-shadow:0 0 0 3px var(--glow)}
   <button type="button" data-tool="measure" title="Medir distancias en pies (M). Mayús: sin ajustar a casillas"><svg viewBox="0 0 24 24"><path d="M3 17L17 3l4 4L7 21z"/><path d="M7 13l2 2M10 10l2 2M13 7l2 2"/></svg><span>Measure</span></button>
   <button type="button" data-tool="ping" title="Marcar un punto que ven todos (P)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.5"/><circle cx="12" cy="12" r="6.5" opacity=".7"/><circle cx="12" cy="12" r="10" opacity=".4"/></svg><span>Ping</span></button>
   <button type="button" data-a="tok" title="Token"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="10" r="3"/><path d="M6.5 18c1.4-2.4 3.3-3.5 5.5-3.5s4.1 1.1 5.5 3.5"/></svg><span>Token</span></button>
+  <button type="button" data-a="char" title="Tu personaje: tiradas de la hoja y vida enlazada a tu token"><svg viewBox="0 0 24 24"><path d="M6 3h9l3 3v15H6z"/><path d="M15 3v3h3"/><path d="M9 10h6M9 14h6M9 18h4"/></svg><span>Character</span></button>
   <button type="button" data-a="mon" class="dmo" title="Poner monstruos del bestiario o fichas propias"><svg viewBox="0 0 24 24"><path d="M4 20c0-6 3-11 8-11s8 5 8 11"/><path d="M8 9.5L6 4l4 3M16 9.5L18 4l-4 3"/><circle cx="9.5" cy="13" r="1"/><circle cx="14.5" cy="13" r="1"/><path d="M10 17h4"/></svg><span>Monster</span></button>
   <button type="button" data-tool="fog" class="dmo" title="Niebla: tapar y destapar zonas del mapa"><svg viewBox="0 0 24 24"><path d="M4 9h12a3 3 0 1 0-3-3M3 13h16a3 3 0 1 1-3 3M5 17h7"/></svg><span>Fog</span></button>
   <button type="button" data-a="map" class="dmo" title="Subir el mapa y ajustarlo a la cuadrícula"><svg viewBox="0 0 24 24"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg><span>Map</span></button>
@@ -396,6 +429,7 @@ textarea:focus{border-color:var(--acc);box-shadow:0 0 0 3px var(--glow)}
  <aside id="mappanel" class="panel" aria-label="Mapa"></aside>
  <aside id="scpanel" class="panel" aria-label="Escenas"></aside>
  <aside id="shpanel" class="panel" aria-label="Ficha"></aside>
+ <aside id="chpanel" class="panel" aria-label="Tu personaje"></aside>
  <div id="pbar" role="status"></div>
  <aside id="tray" aria-label="Dados">
   <div class="tin">
