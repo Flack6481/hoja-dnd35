@@ -422,6 +422,17 @@ textarea:focus{border-color:var(--acc);box-shadow:0 0 0 3px var(--glow)}
 .mvl{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:4px;max-height:50vh;overflow:auto}
 .mvl button{width:100%;display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:9px;border:1px solid var(--line);background:var(--box);color:var(--ink);cursor:pointer;text-align:left;font-size:15px}
 .mvl button svg{color:var(--gold)}.mvl button:hover{border-color:var(--acc)}.mvl button.on{border-color:var(--ok)}
+
+/* visión y planes */
+#vhint{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);max-width:min(340px,80%);padding:12px 18px;border-radius:12px;background:rgba(18,14,25,.92);border:1px solid var(--gold);color:var(--ink);text-align:center;font-size:15px;z-index:5;pointer-events:none}
+#mvis h4 .pre,.mods em.pre{border-color:var(--gold);color:var(--gold)}
+#mvis h4 em{font:700 10px 'Alegreya Sans SC',sans-serif;font-style:normal;letter-spacing:.08em;padding:0 6px;border-radius:6px;border:1px solid;vertical-align:2px;margin-left:4px}
+#mvis .rng input[type=number]{width:90px}
+.tb-vr{display:flex;align-items:center;gap:3px;color:#ffe08a}.tb-vr svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8}
+.tb-vr input{width:58px;padding:3px 5px}.tb-vr em{font-style:normal;font-size:12px;color:var(--mut)}
+h4.tier{display:flex;align-items:baseline;gap:8px;margin:12px 0 6px;font:700 14px 'Alegreya Sans SC',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--lbt)}
+h4.tier small{font:400 12.5px 'Alegreya',serif;text-transform:none;letter-spacing:0;color:var(--mut)}
+h4.t-premium{color:var(--gold)}.mods li.locked{opacity:.6}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -453,6 +464,7 @@ textarea:focus{border-color:var(--acc);box-shadow:0 0 0 3px var(--glow)}
  <div id="empty" hidden><b>No map yet</b>Toca aquí para subir el mapa, o arrastra la imagen al tablero.</div>
  <div id="tokbar" role="toolbar"></div>
  <div id="fogbar" role="toolbar" aria-label="Niebla"></div>
+ <div id="vhint" hidden>Solo ves alrededor de tu token. Ponlo en el mapa con «Place token».</div>
  <div id="follow" hidden>Following the DM's view</div>
  <aside id="mappanel" class="panel" aria-label="Mapa"></aside>
  <aside id="scpanel" class="panel" aria-label="Escenas"></aside>

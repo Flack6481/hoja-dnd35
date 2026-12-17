@@ -6,6 +6,7 @@ import { createBoard, CELL } from './board.js';
 import { createDice } from './dice.js';
 import { compress, upload, imgURL } from './images.js';
 import { MODULES, modOn } from './modules.js';
+import { entitled, TIERS, UNLOCK_ALL } from './plans.js';
 import { MF, loadSRD, fromSRD, fromText, cellsOf, hpOf, attacks, saves, initOf, hojaLocal } from './monsters.js';
 import { $, $$, esc, ls, toast, dialog, COLORS, initials } from './ui.js';
 import { createCharPanel } from './charpanel.js';
@@ -97,7 +98,8 @@ function runRoom(room, meta, me0) {
   const uid = user.uid;
   const st = { sheets: {}, meta, members: {}, presence: {}, mods: {}, scene: null, tool: 'select', pub: {}, dmt: {}, scenes: {}, folders: {}, pubScene: null, viewSid: null, view: {}, me: { ...me0 } };
   const isDM = () => st.meta && st.meta.dm === uid;
-  const mod = id => modOn(st.mods, id);
+  const plan = () => (st.meta && st.meta.plan) || 'free';
+  const mod = id => modOn(st.mods, id, plan());
   document.body.classList.toggle('dm', isDM());
   $('#rname').textContent = meta.name || 'Mesa';
   $('#rcode').textContent = room.code;
@@ -117,6 +119,8 @@ function runRoom(room, meta, me0) {
     onMapLoaded: () => syncMapPanel(),
     onCalib: on => { const b = $('#mcal'); if (b) b.classList.toggle('on', on) },
     isDM,
+    uid: () => uid,
+    vision: () => { if (!mod('vision')) return null; const v = st.scene && st.scene.vis; return v && v.on ? { r: v.r ?? 60, sh: !!v.sh } : null },
     hpView: t => !mod('hp') ? 'none' : (isDM() || t.owner === uid) ? 'num' : (t.hpv || (t.owner ? 'bar' : 'none')),
     locked: () => !isDM() && following(),
     addFog: op => addFog(op),
@@ -210,6 +214,7 @@ function runRoom(room, meta, me0) {
     for (const [id, o] of Object.entries(d)) board.upsertTok(id, { ...o.t, imgUrl: urlOf(o.t.img) });
     drawMyTokBtn();
     if (board.S.sel && d[board.S.sel]) tokBar(board.S.sel, d[board.S.sel].t);
+    const vh = $('#vhint'); if (vh) vh.hidden = !(!isDM() && mod('vision') && st.scene && st.scene.vis && st.scene.vis.on && !previewing() && !myTokId());
     if (mod('hoja')) { chp.syncHp(); if (CHP.classList.contains('on')) chp.draw() }
   }
   const tok = id => st.view[id] && st.view[id].t;
@@ -415,8 +420,9 @@ function runRoom(room, meta, me0) {
     const visBtn = isDM() && !t.owner && !previewing() ? `<button type="button" class="btn sm${loc === 'dm' ? ' hidb' : ''}" data-a="vis" title="${loc === 'dm' ? 'Oculto: los jugadores no lo ven. Toca para mostrarlo.' : 'Visible para todos. Toca para ocultarlo.'}">${loc === 'dm' ? 'Hidden' : 'Visible'}</button>` : '';
     const hpUI = can && mod('hp') ? `<span class="tb-hp" title="Vida: puedes escribir -7 o +5 para restar o sumar"><b>HP</b><input data-h="c" inputmode="numeric" value="${hp.c ?? ''}" placeholder="—" aria-label="Vida actual"><i>/</i><input data-h="m" inputmode="numeric" value="${hp.m ?? ''}" placeholder="max" aria-label="Vida máxima">
       <select data-h="v" title="Qué ven los demás de esta barra" aria-label="Qué ven los demás"><option value="bar"${hvis === 'bar' ? ' selected' : ''}>Bar</option><option value="num"${hvis === 'num' ? ' selected' : ''}>Bar + numbers</option><option value="none"${hvis === 'none' ? ' selected' : ''}>Hidden</option></select></span>` : '';
+    const vrUI = isDM() && t.owner && mod('vision') && st.scene && st.scene.vis && st.scene.vis.on ? `<label class="tb-vr" title="Radio de visión de este token en pies (vacío: el de la escena)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="2.6"/></svg><input data-h="vr" type="number" min="0" max="500" step="5" value="${t.vr ?? ''}" placeholder="${st.scene.vis.r ?? 60}" aria-label="Radio de visión en pies"><em>ft</em></label>` : '';
     const opUI = isDM() ? `<label class="tb-op" title="Opacidad para los jugadores"><span>Opacity</span><input type="range" min="0" max="100" step="5" value="${t.op ?? 100}" data-h="op"><output>${t.op ?? 100}%</output></label>` : '';
-    B.innerHTML = `<span class="tb-n" style="--c:${esc(t.color || '#c9a0ff')}"><i></i>${esc(t.name || 'Token')}${owner && t.owner !== uid ? `<small>${esc(owner.name)}</small>` : ''}</span>${visBtn}${hpUI}${opUI}${isDM() && !t.owner ? `<button type="button" class="btn sm${st.sheets[id] ? ' pri' : ''}" data-a="sheet" title="Ficha de esta criatura (solo la ves tú)">Sheet</button>` : ''}${can ? `<button type="button" class="btn sm" data-a="edit">Edit</button><button type="button" class="btn sm danger" data-a="del" title="Quitar este token">Remove</button>` : ''}`;
+    B.innerHTML = `<span class="tb-n" style="--c:${esc(t.color || '#c9a0ff')}"><i></i>${esc(t.name || 'Token')}${owner && t.owner !== uid ? `<small>${esc(owner.name)}</small>` : ''}</span>${visBtn}${hpUI}${vrUI}${opUI}${isDM() && !t.owner ? `<button type="button" class="btn sm${st.sheets[id] ? ' pri' : ''}" data-a="sheet" title="Ficha de esta criatura (solo la ves tú)">Sheet</button>` : ''}${can ? `<button type="button" class="btn sm" data-a="edit">Edit</button><button type="button" class="btn sm danger" data-a="del" title="Quitar este token">Remove</button>` : ''}`;
     B.classList.add('on');
     B.onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.a === 'edit') tokDialog(id); else if (b.dataset.a === 'sheet') openSheet(id); else if (b.dataset.a === 'vis') toggleVis(id); else delTok(id) };
     B.onchange = e => {
@@ -429,6 +435,7 @@ function runRoom(room, meta, me0) {
         e.target.blur(); saveTok(id, { hp: hp0 });
       } else if (h === 'v') saveTok(id, { hpv: e.target.value });
       else if (h === 'op') saveTok(id, { op: +e.target.value });
+      else if (h === 'vr') { const r = e.target.value.trim(); saveTok(id, { vr: r === '' ? null : Math.max(0, Math.min(500, Math.round(+r) || 0)) }) }
     };
     B.oninput = e => { if (e.target.dataset.h === 'op') e.target.nextElementSibling.textContent = e.target.value + '%' };
   }
@@ -518,8 +525,18 @@ function runRoom(room, meta, me0) {
    <section><h4>Grid</h4>
     <label class="fld"><span>Opacity</span><div class="rng"><input type="range" id="gop" min="0" max="1" step="0.01"><output id="gopv"></output></div></label>
     <label class="fld"><span>Line width</span><div class="rng"><input type="range" id="gw" min="0.5" max="6" step="0.5"><output id="gwv"></output></div></label>
-    <label class="fld"><span>Color</span><input type="color" id="gc"></label></section>`;
+    <label class="fld"><span>Color</span><input type="color" id="gc"></label></section>
+   <section id="mvis"><h4>Vision <em class="pre">premium</em></h4>
+    <label class="tg"><input type="checkbox" id="von"><span>Players only see around their token</span></label>
+    <label class="fld"><span>Sight radius</span><div class="rng"><input type="number" id="vr" min="0" max="500" step="5"><em>ft</em></div></label>
+    <label class="tg"><input type="checkbox" id="vsh"><span>Party shares vision</span></label>
+    <p class="help">Solo en esta escena. Fuera del círculo el mapa queda a oscuras y no se ven los monstruos. A cada token le puedes dar su propio radio (antorcha, darkvision) en su barra. Tú ves todo, con un contorno de lo que ve cada uno.</p></section>`;
   $('.x', MP).onclick = () => toggleMapPanel(false);
+  const visCfg = () => ({ on: false, r: 60, sh: false, ...((st.scene && st.scene.vis) || {}) });
+  const setVis = p => sceneSet('vis', { ...visCfg(), ...p });
+  $('#von').onchange = e => setVis({ on: e.target.checked });
+  $('#vsh').onchange = e => setVis({ sh: e.target.checked });
+  $('#vr').onchange = e => { const v = Math.max(0, Math.min(500, Math.round(+e.target.value || 0))); setVis({ r: v }) };
   $('#mup').onclick = () => $('#mfile').click();
   $('#mfile').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) uploadMap(f) };
   $('#madj').onchange = e => board.setAdjust(e.target.checked);
@@ -541,6 +558,7 @@ function runRoom(room, meta, me0) {
     const g = grid(); $('#gop').value = g.op; $('#gw').value = g.w; $('#gc').value = g.c; drawGridUI();
     $('#msz').classList.toggle('off', !(st.scene && st.scene.img));
     syncScaleUI(board.mapState().s || 1);
+    const v = visCfg(); $('#mvis').hidden = !mod('vision'); $('#von').checked = !!v.on; $('#vsh').checked = !!v.sh; if (document.activeElement !== $('#vr')) $('#vr').value = v.r;
   }
 
   async function uploadMap(f) {
@@ -795,7 +813,9 @@ function runRoom(room, meta, me0) {
   /* ---- panel maestro de módulos (DM) ---- */
   function modsDialog() {
     const w = dialog('Table modules', `<p class="help">Enciende o apaga funciones para esta mesa. Los jugadores ven el cambio al instante.</p>
-      <ul class="mods">${MODULES.map(m => `<li class="${m.soon ? 'soon' : ''}"><label class="tg"><input type="checkbox" data-m="${m.id}" ${modOn(st.mods, m.id) ? 'checked' : ''} ${m.soon ? 'disabled' : ''}><span>${esc(m.name)}${m.premium ? ' <em class="pre">premium</em>' : ''}${m.soon ? ' <em>soon</em>' : ''}</span></label><small>${esc(m.es)}</small></li>`).join('')}</ul>
+      ${['basic', 'premium'].map(tr => `<h4 class="tier t-${tr}">${TIERS[tr].name}<small>${TIERS[tr].es}</small></h4>
+      <ul class="mods">${MODULES.filter(m => m.tier === tr).map(m => { const ok = entitled(m, plan()); return `<li class="${m.soon ? 'soon' : ''}${ok ? '' : ' locked'}"><label class="tg"><input type="checkbox" data-m="${m.id}" ${modOn(st.mods, m.id, plan()) ? 'checked' : ''} ${m.soon || !ok ? 'disabled' : ''}><span>${esc(m.name)}${m.tier === 'premium' ? ' <em class="pre">premium</em>' : ''}${m.soon ? ' <em>soon</em>' : ''}${ok ? '' : ' <em>🔒</em>'}</span></label><small>${esc(m.es)}</small></li>` }).join('')}</ul>`).join('')}
+      ${UNLOCK_ALL ? '<p class="help">Por ahora todas las funciones premium están abiertas mientras se prueban.</p>' : ''}
       <section class="ren"><h4>Table name</h4><div class="row2"><input id="rn" maxlength="60" value="${esc(st.meta.name || '')}"><button class="btn" type="button" id="rnok">Save</button></div></section>`);
     w.addEventListener('change', e => { const m = e.target.dataset.m; if (m) room.set('mods/' + m, e.target.checked).catch(er => toast(errMsg(er))) });
     $('#rnok', w).onclick = () => { const n = $('#rn', w).value.trim(); if (n) room.set('meta/name', n).then(() => toast('Nombre guardado')).catch(er => toast(errMsg(er))) };

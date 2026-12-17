@@ -46,7 +46,7 @@
           "tokens": {
             "$tid": {
               ".write": "auth != null && (root.child('rooms/'+$code+'/meta/dm').val() === auth.uid || (root.child('rooms/'+$code+'/members/'+auth.uid).exists() && (!data.exists() || data.child('owner').val() === auth.uid) && (!newData.exists() || newData.child('owner').val() === auth.uid)))",
-              ".validate": "!newData.exists() || (newData.child('x').isNumber() && newData.child('y').isNumber())"
+              ".validate": "!newData.exists() || (newData.child('x').isNumber() && newData.child('y').isNumber() && (root.child('rooms/'+$code+'/meta/dm').val() === auth.uid || newData.child('vr').val() === data.child('vr').val()))"
             }
           },
           "rolls": {

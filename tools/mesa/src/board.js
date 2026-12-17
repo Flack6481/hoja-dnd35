@@ -89,12 +89,59 @@ export function createBoard(el, ctx) {
   function drawFog() {
     fg.clearRect(0, 0, S.w, S.h);
     const F = S.fog; FC.classList.toggle('dmv', !!ctx.isDM());
-    if (!F || !F.on || !ctx.mod('fog')) return;
-    fg.save(); fg.fillStyle = '#07050b';
-    fg.globalCompositeOperation = 'source-over'; fg.fillRect(0, 0, S.w, S.h);
-    for (const op of fogOps()) { fg.globalCompositeOperation = op.t === 'r' ? 'destination-out' : 'source-over'; fogPath(fg, op); fg.fill() }
-    fg.restore();
+    if (F && F.on && ctx.mod('fog')) {
+      fg.save(); fg.fillStyle = '#07050b';
+      fg.globalCompositeOperation = 'source-over'; fg.fillRect(0, 0, S.w, S.h);
+      for (const op of fogOps()) { fg.globalCompositeOperation = op.t === 'r' ? 'destination-out' : 'source-over'; fogPath(fg, op); fg.fill() }
+      fg.restore();
+    }
+    drawVision();
   }
+
+  /* ---------- visión (módulo premium): cada jugador ve solo alrededor de sus tokens ---------- */
+  // ctx.vision() → { r: pies por defecto, sh: visión compartida del grupo } o null si está apagada.
+  // Cada token puede tener su propio radio en pies (t.vr): antorcha, darkvision, etc.
+  let VC = null, vDirty = false;
+  const vis = () => (ctx.vision && ctx.vision()) || null;
+  function visCircles() {
+    const v = vis(); if (!v) return [];
+    const me = ctx.uid && ctx.uid(), out = [];
+    S.toks.forEach(o => {
+      const t = o.d; if (!t.owner || t.ghost) return;
+      if (!ctx.isDM() && !v.sh && t.owner !== me) return;
+      const h = (t.size || 1) * CELL / 2, ft = t.vr != null && t.vr !== '' ? +t.vr : v.r;
+      out.push({ x: t.x * CELL + h, y: t.y * CELL + h, R: h + Math.max(0, ft) / 5 * CELL, ft, own: t.owner === me });
+    });
+    return out;
+  }
+  function drawVision() {
+    const v = vis(); if (!v) return;
+    const cs = visCircles();
+    if (ctx.isDM()) {
+      // El DM ve todo y solo un contorno de lo que ve cada jugador.
+      fg.save(); fg.setLineDash([6, 5]); fg.lineWidth = 2; fg.strokeStyle = '#ffe08a';
+      for (const c of cs) { const A = toScreen(c.x, c.y); fg.beginPath(); fg.arc(A.x, A.y, c.R * S.cam.z, 0, Math.PI * 2); fg.stroke() }
+      fg.restore(); return;
+    }
+    if (!VC) VC = document.createElement('canvas');
+    if (VC.width !== FC.width || VC.height !== FC.height) { VC.width = FC.width; VC.height = FC.height }
+    const vc = VC.getContext('2d'), d = FC.width / (S.w || 1);
+    vc.setTransform(d, 0, 0, d, 0, 0); vc.globalCompositeOperation = 'source-over';
+    vc.clearRect(0, 0, S.w, S.h); vc.fillStyle = 'rgba(7,5,11,.96)'; vc.fillRect(0, 0, S.w, S.h);
+    vc.globalCompositeOperation = 'destination-out';
+    for (const c of cs) {
+      const A = toScreen(c.x, c.y), R = c.R * S.cam.z, g = vc.createRadialGradient(A.x, A.y, 0, A.x, A.y, R);
+      g.addColorStop(0, '#000'); g.addColorStop(Math.max(0, 1 - Math.min(.35, 22 / Math.max(R, 1))), '#000'); g.addColorStop(1, 'rgba(0,0,0,0)');
+      vc.fillStyle = g; vc.beginPath(); vc.arc(A.x, A.y, R, 0, Math.PI * 2); vc.fill();
+    }
+    fg.save(); fg.setTransform(1, 0, 0, 1, 0, 0); fg.drawImage(VC, 0, 0); fg.restore();
+  }
+  function seen(x, y) {
+    const v = vis(); if (!v || ctx.isDM()) return true;
+    return visCircles().some(c => Math.hypot(x - c.x, y - c.y) <= c.R);
+  }
+  // Algo cambió (un token se movió, cambió el radio o la escena): redibujar y re-esconder tokens.
+  function visionChanged() { if (vDirty) return; vDirty = true; Promise.resolve().then(() => { vDirty = false; fogDirty = true; schedule(); refreshFogged() }) }
   function inOp(op, x, y) {
     if (op.r) return x >= op.r[0] && x <= op.r[0] + op.r[2] && y >= op.r[1] && y <= op.r[1] + op.r[3];
     let c = false; const p = op.p || [];
@@ -104,7 +151,7 @@ export function createBoard(el, ctx) {
   function covered(x, y) { const F = S.fog; if (!F || !F.on || !ctx.mod('fog')) return false; let cv = true; for (const op of fogOps()) if (inOp(op, x, y)) cv = op.t !== 'r'; return cv }
   function setFog(F) { S.fog = F || null; fogDirty = true; schedule(); refreshFogged() }
   function refreshFogged() { S.toks.forEach(o => fogTok(o)) }
-  function fogTok(o) { const t = o.d, c = (t.size || 1) * CELL / 2; o.el.classList.toggle('fogged', !ctx.isDM() && !t.owner && covered(t.x * CELL + c, t.y * CELL + c)) }
+  function fogTok(o) { const t = o.d, c = (t.size || 1) * CELL / 2, x = t.x * CELL + c, y = t.y * CELL + c; o.el.classList.toggle('fogged', !ctx.isDM() && !t.owner && (covered(x, y) || !seen(x, y))) }
 
   /* ---------- mapa ---------- */
   function placeMap() {
@@ -169,6 +216,7 @@ export function createBoard(el, ctx) {
       setTimeout(() => e.classList.remove('pop'), 400);
     }
     const moved = o.d.x !== t.x || o.d.y !== t.y;
+    if (vis() && (o.d.owner || t.owner) && (moved || o.d.vr !== t.vr || o.d.size !== t.size || !o.placed)) visionChanged();
     o.d = t;
     const key = [t.name, t.color, t.imgUrl, JSON.stringify(t.hp || 0), ctx.hpView ? ctx.hpView(t) : ''].join('|');
     if (key !== o.key) { o.el.innerHTML = tokHTML(t); o.key = key }
@@ -185,7 +233,7 @@ export function createBoard(el, ctx) {
   function removeTok(id) {
     const o = S.toks.get(id); if (!o) return;
     o.el.classList.add('out'); setTimeout(() => o.el.remove(), 250);
-    S.toks.delete(id); if (S.sel === id) select(null);
+    S.toks.delete(id); if (o.d.owner && vis()) visionChanged(); if (S.sel === id) select(null);
   }
   function select(id) {
     S.sel = id;
@@ -413,7 +461,7 @@ export function createBoard(el, ctx) {
     setTool(t) { S.tool = t; el.dataset.tool = t; if (t !== 'measure') { meas = null; drawOverlay(); ctx.onMeasure && ctx.onMeasure(null) } },
     setAdjust, startCalib, setMapScale, setSquaresAcross, mapState, imgSize: () => ({ w: S.imgW, h: S.imgH }),
     setRemote(r) { remote = r || {}; drawOverlay() },
-    setFog, covered, refreshFogged, fogMode: m => { S.fogMode = { ...(S.fogMode || { t: 'r', k: 'rect' }), ...m } },
+    setFog, covered, refreshFogged, visionChanged, seen, fogMode: m => { S.fogMode = { ...(S.fogMode || { t: 'r', k: 'rect' }), ...m } },
     ping(x, y, c) {
       const e = document.createElement('div'); e.className = 'ping'; e.style.setProperty('--c', c || '#c9a0ff');
       e.style.transform = `translate(${x}px,${y}px)`; e.style.setProperty('--z', 1 / S.cam.z);
