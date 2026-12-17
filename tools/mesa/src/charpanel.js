@@ -44,6 +44,16 @@ export function createCharPanel(o) {
     if (!t.hp || t.hp.c !== h.c || t.hp.m !== h.m) o.saveHp(id, { c: h.c, m: h.m });
   }
 
+  // Lo poco que el DM necesita ver del personaje enlazado (pub/chars/<uid>): nombre, vida, AC, iniciativa y salvaciones.
+  let lastPub = null;
+  function publish() {
+    if (!o.publish) return;
+    const x = chosen(), c = x && !x.c.smp && linked() ? x.c : null;
+    const v = c ? { n: c.n || '', cls: c.cls || '', lvl: c.lvl || 0, hp: { c: c.hp.c ?? null, m: c.hp.m ?? null }, ac: c.ac, touch: c.touch, flat: c.flat, init: c.init, spd: c.spd, sv: c.sv } : null;
+    const k = JSON.stringify(v); if (k === lastPub) return; lastPub = k;
+    o.publish(v);
+  }
+
   function roll(label, d, bonus) { o.roll({ label, dice: [{ n: 1, d }], bonus }) }
 
   function draw() {
@@ -109,14 +119,14 @@ export function createCharPanel(o) {
     else if (r[0] === 'd') { const w = c.w[+r[1]], dm = parseDmg(w.dmg); if (dm) o.roll({ label: nm + ' · ' + w.n + ' dmg', dice: dm.dice, bonus: dm.bonus }) }
   });
   P.addEventListener('change', e => {
-    if (e.target.id === 'chsel') { ls(K, e.target.value); draw(); syncHp(true) }
-    else if (e.target.id === 'chlink') { ls(KL, e.target.checked ? '1' : '0'); if (e.target.checked) syncHp(true) }
+    if (e.target.id === 'chsel') { ls(K, e.target.value); draw(); syncHp(true); publish() }
+    else if (e.target.id === 'chlink') { ls(KL, e.target.checked ? '1' : '0'); if (e.target.checked) syncHp(true); publish() }
   });
   P.addEventListener('input', e => { if (e.target.id === 'chq') { q = e.target.value; drawSkills() } });
-  addEventListener('storage', e => { if (e.key === KEY) { sums = readSums(); draw(); syncHp() } });
+  addEventListener('storage', e => { if (e.key === KEY) { sums = readSums(); draw(); syncHp(); publish() } });
 
   return {
-    draw, syncHp,
+    draw, syncHp, publish,
     // Para poner el token del jugador con el nombre y la vida de su personaje.
     current: () => { const x = chosen(); return x && !x.c.smp ? x.c : null },
     linked,

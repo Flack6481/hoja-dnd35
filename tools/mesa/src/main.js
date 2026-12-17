@@ -96,7 +96,7 @@ function runRoom(room, meta, me0) {
   const later = [], R0 = room;
   room = { ...room, on: (...x) => { later.push(() => R0.on(...x)); return () => { } }, onChild: (...x) => { later.push(() => R0.onChild(...x)); return () => { } } };
   const uid = user.uid;
-  const st = { sheets: {}, meta, members: {}, presence: {}, mods: {}, scene: null, tool: 'select', pub: {}, dmt: {}, scenes: {}, folders: {}, pubScene: null, viewSid: null, view: {}, me: { ...me0 } };
+  const st = { sheets: {}, meta, members: {}, presence: {}, mods: {}, scene: null, tool: 'select', pub: {}, dmt: {}, scenes: {}, folders: {}, chars: {}, pubScene: null, viewSid: null, view: {}, me: { ...me0 } };
   const isDM = () => st.meta && st.meta.dm === uid;
   const plan = () => (st.meta && st.meta.plan) || 'free';
   const mod = id => modOn(st.mods, id, plan());
@@ -215,7 +215,7 @@ function runRoom(room, meta, me0) {
     drawMyTokBtn();
     if (board.S.sel && d[board.S.sel]) tokBar(board.S.sel, d[board.S.sel].t);
     const vh = $('#vhint'); if (vh) vh.hidden = !(!isDM() && mod('vision') && st.scene && st.scene.vis && st.scene.vis.on && !previewing() && !myTokId());
-    if (mod('hoja')) { chp.syncHp(); if (CHP.classList.contains('on')) chp.draw() }
+    if (mod('hoja')) { chp.syncHp(); chp.publish(); if (CHP.classList.contains('on')) chp.draw() }
   }
   const tok = id => st.view[id] && st.view[id].t;
   const pathOf = id => (st.view[id] && st.view[id].loc === 'dm' ? 'dm/tokens/' : 'pub/tokens/') + id;
@@ -225,6 +225,7 @@ function runRoom(room, meta, me0) {
     return p.catch(e => toast(errMsg(e)));
   }
   room.on('pub/tokens', v => { st.pub = v || {}; render() });
+  room.on('pub/chars', v => { st.chars = v || {}; if (board.S.sel && st.view[board.S.sel]) tokBar(board.S.sel, st.view[board.S.sel].t) });
   if (isDM()) room.on('dm/tokens', v => { st.dmt = v || {}; render() });
   if (isDM()) room.on('dm/sheets', v => { st.sheets = v || {}; drawSheet() });
 
@@ -324,7 +325,8 @@ function runRoom(room, meta, me0) {
   const chp = createCharPanel({
     el: CHP, code: room.code, roll: s => dice.roll(s), isDM,
     myTok: () => myTokId(), tok: id => st.pub[id],
-    saveHp: (id, hp) => saveTok(id, { hp }), close: () => closeChar()
+    saveHp: (id, hp) => saveTok(id, { hp }), close: () => closeChar(),
+    publish: v => room.set('pub/chars/' + uid, v ? { ...v, ts: Date.now() } : null).catch(() => { })
   });
   function toggleChar(force) {
     const on = force ?? !CHP.classList.contains('on');
@@ -421,8 +423,10 @@ function runRoom(room, meta, me0) {
     const hpUI = can && mod('hp') ? `<span class="tb-hp" title="Vida: puedes escribir -7 o +5 para restar o sumar"><b>HP</b><input data-h="c" inputmode="numeric" value="${hp.c ?? ''}" placeholder="—" aria-label="Vida actual"><i>/</i><input data-h="m" inputmode="numeric" value="${hp.m ?? ''}" placeholder="max" aria-label="Vida máxima">
       <select data-h="v" title="Qué ven los demás de esta barra" aria-label="Qué ven los demás"><option value="bar"${hvis === 'bar' ? ' selected' : ''}>Bar</option><option value="num"${hvis === 'num' ? ' selected' : ''}>Bar + numbers</option><option value="none"${hvis === 'none' ? ' selected' : ''}>Hidden</option></select></span>` : '';
     const vrUI = isDM() && t.owner && mod('vision') && st.scene && st.scene.vis && st.scene.vis.on ? `<label class="tb-vr" title="Radio de visión de este token en pies (vacío: el de la escena)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="2.6"/></svg><input data-h="vr" type="number" min="0" max="500" step="5" value="${t.vr ?? ''}" placeholder="${st.scene.vis.r ?? 60}" aria-label="Radio de visión en pies"><em>ft</em></label>` : '';
+    const ch = t.owner && mod('hoja') && (isDM() || t.owner === uid) ? st.chars[t.owner] : null;
+    const chUI = !t.owner || !mod('hoja') || !(isDM() || t.owner === uid) ? '' : ch ? `<span class="tb-ch" title="Enlazado a la hoja de ${esc(ch.n)}${ch.cls ? ' (' + esc(ch.cls) + ')' : ''}: la vida se actualiza sola cuando cambia en su hoja."><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg><b>AC ${ch.ac}</b><small>T ${ch.touch} · FF ${ch.flat} · Init ${ch.init < 0 ? '−' + -ch.init : '+' + ch.init}</small></span>` : `<span class="tb-ch off" title="${isDM() ? 'Ese jugador aún no abre su hoja en el navegador donde juega, o apagó el enlace.' : 'Abre el panel Character para enlazar tu hoja.'}">Sin hoja</span>`;
     const opUI = isDM() ? `<label class="tb-op" title="Opacidad para los jugadores"><span>Opacity</span><input type="range" min="0" max="100" step="5" value="${t.op ?? 100}" data-h="op"><output>${t.op ?? 100}%</output></label>` : '';
-    B.innerHTML = `<span class="tb-n" style="--c:${esc(t.color || '#c9a0ff')}"><i></i>${esc(t.name || 'Token')}${owner && t.owner !== uid ? `<small>${esc(owner.name)}</small>` : ''}</span>${visBtn}${hpUI}${vrUI}${opUI}${isDM() && !t.owner ? `<button type="button" class="btn sm${st.sheets[id] ? ' pri' : ''}" data-a="sheet" title="Ficha de esta criatura (solo la ves tú)">Sheet</button>` : ''}${can ? `<button type="button" class="btn sm" data-a="edit">Edit</button><button type="button" class="btn sm danger" data-a="del" title="Quitar este token">Remove</button>` : ''}`;
+    B.innerHTML = `<span class="tb-n" style="--c:${esc(t.color || '#c9a0ff')}"><i></i>${esc(t.name || 'Token')}${owner && t.owner !== uid ? `<small>${esc(owner.name)}</small>` : ''}</span>${visBtn}${chUI}${hpUI}${vrUI}${opUI}${isDM() && !t.owner ? `<button type="button" class="btn sm${st.sheets[id] ? ' pri' : ''}" data-a="sheet" title="Ficha de esta criatura (solo la ves tú)">Sheet</button>` : ''}${can ? `<button type="button" class="btn sm" data-a="edit">Edit</button><button type="button" class="btn sm danger" data-a="del" title="Quitar este token">Remove</button>` : ''}`;
     B.classList.add('on');
     B.onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.a === 'edit') tokDialog(id); else if (b.dataset.a === 'sheet') openSheet(id); else if (b.dataset.a === 'vis') toggleVis(id); else delTok(id) };
     B.onchange = e => {
@@ -438,6 +442,22 @@ function runRoom(room, meta, me0) {
       else if (h === 'vr') { const r = e.target.value.trim(); saveTok(id, { vr: r === '' ? null : Math.max(0, Math.min(500, Math.round(+r) || 0)) }) }
     };
     B.oninput = e => { if (e.target.dataset.h === 'op') e.target.nextElementSibling.textContent = e.target.value + '%' };
+  }
+  // El DM pone (o trae al centro) los tokens de los jugadores, enlazados a su hoja si la tienen abierta.
+  async function placePlayers(uids, bring) {
+    if (!isDM() || !uids.length) return;
+    const c = board.centerWorld(), cx = Math.floor(c.x / CELL), cy = Math.floor(c.y / CELL), u = {}, pv = previewing();
+    uids.forEach((k, i) => {
+      const pos = { x: cx - Math.floor(Math.min(uids.length, 4) / 2) + (i % 4), y: cy + Math.floor(i / 4) };
+      const have = Object.keys(st.pub).find(x => st.pub[x].owner === k);
+      if (have) { if (pv) u['scenes/' + viewSid() + '/start/' + have] = pos; else { u['pub/tokens/' + have + '/x'] = pos.x; u['pub/tokens/' + have + '/y'] = pos.y } return }
+      const m = st.members[k] || {}, ch = st.chars[k], key = room.key('pub/tokens');
+      const t = { name: (ch && ch.n) || m.name || 'Player', color: m.color || COLORS[0], size: 1, owner: k };
+      if (ch && ch.hp && ch.hp.m) t.hp = { c: ch.hp.c, m: ch.hp.m };
+      if (pv) { u['pub/tokens/' + key] = { ...t, ...spawnFor(key, active()) }; u['scenes/' + viewSid() + '/start/' + key] = pos }
+      else u['pub/tokens/' + key] = { ...t, ...pos };
+    });
+    try { await room.multi(u); toast(bring ? 'Ese jugador ya tenía token: lo traje aquí' : uids.length > 1 ? uids.length + ' jugadores en el mapa' : 'Jugador en el mapa') } catch (e) { toast(errMsg(e)) }
   }
   function toggleVis(id) {
     const v = st.view[id]; if (!v || !isDM()) return; const t = v.t;
@@ -458,15 +478,20 @@ function runRoom(room, meta, me0) {
     const t = id ? (tok(id) || st.pub[id]) : { name: '', color: COLORS[1], size: 1, owner: '' };
     const mem = Object.entries(st.members).filter(([k]) => k !== st.meta.dm);
     let img = t.img || '', pick = t.color || COLORS[0];
+    const hasTok = k => Object.values(st.pub).some(x => x.owner === k);
+    const noTok = mem.filter(([k]) => !hasTok(k));
     const w = dialog(id ? 'Edit token' : 'New token', `
+      ${isDM() && !id && mem.length ? `<section class="plq"><h4>Players</h4>${noTok.length ? `<div class="chips">${noTok.map(([k, m]) => `<button type="button" class="rl" data-pq="${esc(k)}" style="--c:${esc(m.color || '#c9a0ff')}"><i></i>${esc((st.chars[k] && st.chars[k].n) || m.name)}</button>`).join('')}${noTok.length > 1 ? '<button type="button" class="rl all" data-pq="*">All</button>' : ''}</div>
+        <p class="help">Pone el token del jugador al centro, con el nombre y la vida de su hoja si la tiene enlazada.</p>` : '<p class="help">Todos los jugadores ya tienen su token.</p>'}</section>` : ''}
       <div class="tkd"><button type="button" class="tk-pic" title="Imagen del token: toca para elegir, o pega/arrastra una imagen" style="--c:${esc(pick)}"><span>${esc(initials(t.name))}</span></button>
       <div class="tkd-f"><label class="fld"><span>Name</span><input id="tk-n" maxlength="40" value="${esc(t.name)}"></label>
       <div class="sw-row" role="radiogroup" aria-label="Color">${COLORS.map(c => `<button type="button" class="swc${c === pick ? ' on' : ''}" data-c="${c}" style="--c:${c}" aria-label="Color ${c}"></button>`).join('')}</div></div></div>
       ${isDM() ? `<div class="row2"><label class="fld"><span>Size</span><select id="tk-s">${SIZES.map(([n, v]) => `<option value="${v}"${(t.size || 1) === v ? ' selected' : ''}>${n}</option>`).join('')}</select></label>
-      <label class="fld"><span>Owner</span><select id="tk-o"><option value="">— DM —</option>${mem.map(([k, m]) => `<option value="${esc(k)}"${t.owner === k ? ' selected' : ''}>${esc(m.name)}</option>`).join('')}</select></label></div>
+      <label class="fld"><span>Owner</span><select id="tk-o"><option value="">— DM —</option>${mem.map(([k, m]) => `<option value="${esc(k)}"${t.owner === k ? ' selected' : ''}>${esc(m.name)}${!id && hasTok(k) ? ' (ya tiene token)' : ''}</option>`).join('')}</select></label></div>
       <p class="help">El dueño puede mover su token. Tú, como DM, puedes mover todos.</p>` : ''}
       <input type="file" id="tk-f" accept="image/*" hidden>
       <div class="dlg-a">${id ? '<button type="button" class="btn danger" id="tk-d">Remove</button>' : ''}<span></span><button type="button" class="btn pri" id="tk-ok">${id ? 'Save' : 'Add'}</button></div>`);
+    w.addEventListener('click', e => { const b = e.target.closest('[data-pq]'); if (!b) return; placePlayers(b.dataset.pq === '*' ? noTok.map(([k]) => k) : [b.dataset.pq]); w.close() });
     const pic = $('.tk-pic', w), fi = $('#tk-f', w);
     const showPic = async () => { pic.style.setProperty('--c', pick); if (img) { const u = await imgU(img).catch(() => ''); if (u) pic.innerHTML = `<img src="${esc(u)}" alt="">` } else pic.innerHTML = `<span>${esc(initials($('#tk-n', w).value))}</span>` };
     showPic();
@@ -480,9 +505,13 @@ function runRoom(room, meta, me0) {
     w.addEventListener('drop', e => { e.preventDefault(); useFile(e.dataTransfer.files[0]) });
     const del = $('#tk-d', w); if (del) del.onclick = () => { if (!del.dataset.sure) { del.dataset.sure = 1; del.textContent = 'Sure?'; return } room.multi({ [pathOf(id)]: null, ...(isDM() && st.sheets[id] ? { ['dm/sheets/' + id]: null } : {}) }).catch(er => toast(errMsg(er))); board.select(null); w.close() };
     $('#tk-ok', w).onclick = async () => {
-      const n = $('#tk-n', w).value.trim() || 'Token';
+      const ow = isDM() ? $('#tk-o', w).value || null : null;
+      const n = $('#tk-n', w).value.trim() || (ow && ((st.chars[ow] && st.chars[ow].n) || (st.members[ow] && st.members[ow].name))) || 'Token';
       const patch = { name: n, color: pick, img: img || null };
-      if (isDM()) { patch.size = +$('#tk-s', w).value || 1; patch.owner = $('#tk-o', w).value || null }
+      if (isDM()) { patch.size = +$('#tk-s', w).value || 1; patch.owner = ow }
+      // Un jugador tiene un solo token (es el que sigue al grupo y se enlaza con su hoja): si ya tiene, se trae aquí.
+      if (isDM() && !id && ow && hasTok(ow)) { placePlayers([ow], true); w.close(); return }
+      if (isDM() && !id && ow && st.chars[ow] && st.chars[ow].hp && st.chars[ow].hp.m) patch.hp = { c: st.chars[ow].hp.c, m: st.chars[ow].hp.m };
       try {
         const c = board.centerWorld(), pos = { x: Math.floor(c.x / CELL), y: Math.floor(c.y / CELL) };
         if (id) {

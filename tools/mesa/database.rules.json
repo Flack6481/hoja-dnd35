@@ -73,6 +73,12 @@
               ".write": "auth != null && !data.exists() && newData.child('u').val() === auth.uid && (root.child('rooms/'+$code+'/members/'+auth.uid).exists() || root.child('rooms/'+$code+'/meta/dm').val() === auth.uid)",
               ".validate": "newData.child('x').isNumber() && newData.child('y').isNumber()"
             }
+          },
+          "chars": {
+            "$uid": {
+              ".write": "auth != null && (auth.uid === $uid && root.child('rooms/'+$code+'/members/'+auth.uid).exists() || root.child('rooms/'+$code+'/meta/dm').val() === auth.uid)",
+              ".validate": "!newData.exists() || (newData.child('n').isString() && newData.child('n').val().length <= 80)"
+            }
           }
         },
         "dm": {
